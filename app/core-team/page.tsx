@@ -29,7 +29,7 @@ const TEAM_MEMBERS: TeamMember[] = [
     imageSrc: "/team/harshul.webp",
     socials: {
       linkedin: "https://www.linkedin.com/in/haru-l41n-pr0t0",
-      github: "https://github.com/Wired-Navi0x17",
+      github: "https://github.com/l41n-pr0t0",
     },
   },
   {
