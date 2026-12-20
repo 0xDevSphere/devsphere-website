@@ -1,0 +1,564 @@
+@import "tailwindcss";
+
+/* DevSphere v4. Monochrome print (DESIGN.md): four tones, no hue, 0 radius. */
+@theme {
+  --color-paper: #0c0c0b;
+  --color-tile: rgb(230 230 226 / 0.035); /* translucent: tiles sit on the burning tones */
+  --color-ink: #e6e6e2;
+  --color-ink-soft: #9b9b98;
+  --color-rule: #2c2c2a;
+
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-full: 0px;
+
+  --ease-ink: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+:root[data-theme="light"] {
+  --color-paper: #e6e6e2;
+  --color-tile: rgb(12 12 11 / 0.045);
+  --color-ink: #0c0c0b;
+  --color-ink-soft: #4a4a48;
+  --color-rule: #9b9b98;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    interpolate-size: allow-keywords;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  body {
+    /* Transparent so the fixed scene (z-index -1) shows through. */
+    background: transparent;
+    font-family: var(--font-sans);
+    font-stretch: 100%;
+    line-height: 1.6;
+    min-height: 100dvh;
+    margin: 0;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* ---------- Type ---------- */
+/* Display: Archivo at its widest and heaviest, set in capitals. */
+.display {
+  font-family: var(--font-sans);
+  font-stretch: 125%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  text-wrap: balance;
+}
+/* Thin counterpart used for the big list rows. */
+.display-thin {
+  font-family: var(--font-sans);
+  font-stretch: 110%;
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-ink-soft);
+}
+.tabular {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* ---------- Materials ---------- */
+/* Hard ink offset, only on things you press. Pressing collapses it like a stamp. */
+.press {
+  box-shadow: 4px 4px 0 var(--color-ink);
+  transition: transform 0.15s var(--ease-ink), box-shadow 0.15s var(--ease-ink), background-color 0.2s, color 0.2s;
+}
+.press:focus-visible {
+  outline-offset: 7px;
+}
+.press:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--color-ink);
+}
+
+/* Connect-style tile: hairline square; hover outlines it in ink. */
+.tile {
+  background: var(--color-tile);
+  outline: 1px solid var(--color-rule);
+  outline-offset: -1px;
+  transition: outline-color 0.2s var(--ease-ink);
+}
+@media (hover: hover) {
+  .tile:hover {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+  }
+}
+
+/* Ordered 2px dither, MNEMOS screentone. Never under body text at full strength. */
+.dither {
+  background-image: radial-gradient(var(--color-ink) 0.6px, transparent 0.8px);
+  background-size: 4px 4px;
+}
+
+/* ---------- Scene ---------- */
+#field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+}
+#sphere {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-ink);
+}
+#sphere.is-ready {
+  opacity: 1;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.bar {
+  background: color-mix(in oklab, var(--color-paper) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ---------- Links ---------- */
+.u-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s var(--ease-ink), color 0.2s;
+}
+.u-link:hover,
+.u-link:focus-visible,
+.u-link[aria-current="page"] {
+  background-size: 100% 1px;
+  color: var(--color-ink);
+}
+
+/* ---------- Program rows (dogstudio-style list) ---------- */
+.row-title {
+  transition: transform 0.6s var(--ease-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .row-title {
+    transform: translateX(1.25rem);
+  }
+}
+
+/* ---------- Portraits ---------- */
+/* Team: a Pintr line drawing over a hidden photo (see core-team.astro). */
+.portrait .photo {
+  filter: grayscale(1) contrast(1.08);
+  clip-path: polygon(0 0, 0 0, 0 0);
+}
+.plot path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The pen plots the portrait as it scrolls into view. */
+    .plot path {
+      animation: plot linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+  }
+}
+@keyframes plot {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* ---------- Programs (after Dogstudio's project list) ---------- */
+.prog-title,
+.prog-meta {
+  color: color-mix(in oklab, var(--color-ink) 28%, transparent);
+  transition: color 0.5s var(--ease-ink);
+}
+.prog.is-active .prog-title,
+.prog.is-active .prog-meta,
+.prog-title:focus-visible {
+  color: var(--color-ink);
+}
+.prog-panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.75rem);
+  transition: opacity 0.4s var(--ease-ink), transform 0.5s var(--ease-ink), visibility 0s 0.4s;
+}
+.prog-panel.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* ---------- GitHub parts ---------- */
+.branch {
+  font-family: var(--font-mono);
+  padding: 0.1em 0.45em;
+  background: color-mix(in oklab, var(--color-ink) 10%, transparent);
+  color: var(--color-ink);
+}
+.gh-label {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  border: 1px solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+/* PR timeline: the vertical line behind the event badges. */
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 2rem;
+  bottom: 2rem;
+  left: calc(1.25rem + 1.125rem - 0.5px);
+  width: 1px;
+  background: var(--color-rule);
+}
+@media (min-width: 768px) {
+  .timeline::before {
+    left: calc(1.75rem + 1.125rem - 0.5px);
+  }
+}
+
+/* ---------- Quote rail ---------- */
+.rail {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule) transparent;
+  overscroll-behavior-x: contain;
+}
+.rail > * {
+  scroll-snap-align: start;
+}
+
+/* ---------- FAQ ---------- */
+details.faq summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.faq summary::-webkit-details-marker {
+  display: none;
+}
+details.faq .faq-icon svg {
+  transition: transform 0.35s var(--ease-ink);
+}
+details.faq[open] .faq-icon svg {
+  transform: rotate(45deg);
+}
+details.faq::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 0.4s var(--ease-ink), content-visibility 0.4s allow-discrete;
+}
+details.faq[open]::details-content {
+  block-size: auto;
+}
+
+/* ---------- Prose (markdown pages) ---------- */
+.prose-ds {
+  max-width: 65ch;
+  line-height: 1.75;
+}
+.prose-ds > * + * {
+  margin-top: 1.1em;
+}
+.prose-ds p,
+.prose-ds li {
+  color: var(--color-ink-soft);
+}
+.prose-ds strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.prose-ds a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.prose-ds h2 {
+  font-stretch: 125%;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin-top: 2.6em;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-ink);
+}
+.prose-ds h3 {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-top: 1.8em;
+  color: var(--color-ink);
+}
+.prose-ds h3 + p {
+  margin-top: 0.4em;
+}
+.prose-ds ul,
+.prose-ds ol {
+  list-style: none;
+  padding-left: 0;
+}
+.prose-ds li {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.prose-ds ol {
+  counter-reset: s;
+}
+.prose-ds ol > li {
+  counter-increment: s;
+  padding-left: 2.25rem;
+  position: relative;
+}
+.prose-ds ol > li::before {
+  content: counter(s, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-ink);
+}
+
+/* ---------- Burn intro (StartUp01 port, see lib/burn.ts) ---------- */
+.burn-overlay {
+  display: none;
+}
+html[data-intro="on"] .burn-overlay {
+  display: block;
+}
+/* One extra viewport of scroll in which the sheet burns; scrolling back re-forms it. */
+html[data-intro="on"] .intro-spacer {
+  min-height: 200dvh;
+}
+/* The header waits under the sheet and slides in once the page is open. */
+html[data-sheet="covered"] [data-site-header],
+html[data-sheet="burning"] [data-site-header] {
+  transform: translateY(-110%);
+}
+[data-site-header] {
+  transition: transform 0.5s var(--ease-ink);
+}
+/* The wordmark is written in ink, glyph by glyph: outline traces, then the fill lands. */
+.wordmark path {
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark path {
+    fill-opacity: 0;
+    animation:
+      ink-draw 0.9s linear both,
+      ink-fill 0.45s var(--ease-ink) forwards;
+    animation-delay: calc(var(--g, 0) * 0.13s), calc(var(--g, 0) * 0.13s + 0.75s);
+  }
+  .ink-after {
+    opacity: 0;
+    animation: ink-fill 0.5s var(--ease-ink) 2.3s forwards;
+  }
+}
+@keyframes ink-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ink-fill {
+  to {
+    fill-opacity: 1;
+    opacity: 1;
+  }
+}
+
+/* ---------- Page navigation view transition ---------- */
+::view-transition-old(root) {
+  animation: vt-out 220ms var(--ease-ink) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 320ms var(--ease-ink) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+::view-transition-group(site-header),
+::view-transition-group(sphere) {
+  animation: none;
+}
+
+/* ---------- Ink bleed theme switch (codemure port, see lib/viewInk.ts) ---------- */
+/* The old page stays still; the new one is revealed by a clip-path animated from JS. */
+html.ink-vt::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+html.ink-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 2;
+  clip-path: circle(0px at var(--ink-x, 50%) var(--ink-y, 50%));
+}
+html.ink-vt::view-transition-group(root) {
+  animation-duration: var(--ink-duration, 2.2s);
+}
+/* Persisted elements (header, scene) carry their own transition names for page swaps;
+   during the ink they must be part of the root snapshot, or they would flip instantly. */
+html.ink-vt [data-astro-transition-scope] {
+  view-transition-name: none !important;
+}
+::view-transition-group(ink-probe),
+::view-transition-old(ink-probe),
+::view-transition-new(ink-probe) {
+  animation: none;
+  opacity: 0;
+}
+/* Fallback without View Transitions or with reduced motion: colours fade, only while switching. */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease,
+    border-color 0.45s ease,
+    outline-color 0.45s ease,
+    box-shadow 0.45s ease,
+    fill 0.45s ease !important;
+}
+
+/* ---------- Motion (opt-in) ---------- */
+/* Masked title lines: outer span clips, inner span rises. */
+.line-up > span {
+  display: block;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .line-up > span > span {
+    display: block;
+    animation: line-up 1s var(--ease-ink) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+  }
+  .fade-up {
+    animation: fade-up 0.9s var(--ease-ink) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes line-up {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  .marquee-track {
+    animation: marquee 40s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+}

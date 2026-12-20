@@ -1,0 +1,6 @@
+[
+  { "id": "workshops", "title": "Workshops", "commit": "feat: workshops", "body": "Hands-on sessions where you leave with something that runs. Smart contracts, Web3 tooling, Git and the open-source workflow, and the AI tools members actually use.", "points": ["Live coding, not slides", "Beginner and advanced tracks", "Recorded notes on GitHub"], "order": 1 },
+  { "id": "hackathons", "title": "Hackathons", "commit": "feat: hackathons", "body": "Weekend builds with a team you meet on the day. We run our own and take members to MLH and partner events.", "points": ["Team matching on arrival", "Mentors from the core team", "Judged on what ships"], "order": 2 },
+  { "id": "open-source", "title": "Open-source drives", "commit": "feat: open-source drives", "body": "Your first pull request to a real project, reviewed by someone who has merged hundreds. Hacktoberfest is the big one every October.", "points": ["Good-first-issue hunts", "PR review sessions", "Maintainer office hours"], "order": 3 },
+  { "id": "talks", "title": "Tech talks", "commit": "feat: tech talks", "body": "Webinars and in-person talks from alumni and people working in the industry, followed by open questions.", "points": ["Alumni and industry speakers", "Online and on campus"], "order": 4 }
+]

@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Section from "../components/Section.astro";
+import Btn from "../components/Btn.astro";
+import { settings } from "../lib/site";
+const site = await settings();
+const steps = [
+  ["Fill the form", "Name, course, year, and what you want to build. It takes about two minutes."],
+  ["Get added", "We add you to the member group, where events and workshops are announced first."],
+  ["Show up", "Come to the next workshop or hackathon. That is where you meet the team."],
+];
+---
+<Base title="Join" description="Join DevSphere, RV University's open source and Web3 club. Free for every RVU student.">
+  <PageHead
+    title="Join DevSphere"
+    deck="Free for every RV University student. No entrance test, no fee, no experience needed."
+  >
+    <div class="fade-up mt-9" style="--d:320ms"><Btn href={site.joinForm}>Open the join form</Btn></div>
+  </PageHead>
+
+  <Section label="Steps">
+    <ol class="grid gap-y-10 md:grid-cols-[1.2fr_1fr_1fr] md:gap-x-12">
+      {steps.map(([title, body]) => (
+        <li class="reveal border-t border-rule pt-6">
+          <h2 class="text-2xl font-extrabold uppercase [font-stretch:125%]">{title}</h2>
+          <p class="mt-3 max-w-[38ch] leading-relaxed text-ink-soft">{body}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section label="Safety">
+    <div class="max-w-[60ch] border-2 border-ink p-6 leading-relaxed text-ink-soft">
+      Nobody from DevSphere will ever ask you to pay to join. If someone does,
+      <a class="font-medium text-ink underline underline-offset-4" href="/safety/scam-warning">read the scam warning</a>
+      and write to
+      <a class="text-ink underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>.
+    </div>
+  </Section>
+</Base>

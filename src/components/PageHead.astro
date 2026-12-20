@@ -1,0 +1,14 @@
+---
+interface Props {
+  title: string;
+  deck?: string;
+}
+const { title, deck } = Astro.props;
+---
+<section data-stage="sub" data-tone="navy" class="relative flex min-h-[min(56dvh,36rem)] flex-col justify-end pt-28 pb-14 md:pb-20">
+  <h1 class="display line-up max-w-[18ch] text-[clamp(2.6rem,7vw,6.5rem)]">
+    <span class="pb-[0.04em]"><span>{title}</span></span>
+  </h1>
+  {deck && <p class="fade-up mt-8 max-w-[48ch] text-lg leading-relaxed text-ink-soft" style="--d:220ms">{deck}</p>}
+  <slot />
+</section>

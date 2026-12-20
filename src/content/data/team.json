@@ -1,0 +1,12 @@
+[
+  { "id": "amith", "name": "Amith Emmanuel", "role": "President", "group": "core", "photo": "../../assets/team/amith.webp", "order": 1 },
+  { "id": "harshul", "name": "Harshul Kala", "role": "Tech Lead", "group": "core", "photo": "../../assets/team/harshul.webp", "linkedin": "https://www.linkedin.com/in/haru-l41n-pr0t0", "github": "https://github.com/Wired-Navi0x17", "order": 2 },
+  { "id": "priyanka", "name": "N Priyanka", "role": "Secretary", "group": "core", "photo": "../../assets/team/priyanka.webp", "linkedin": "https://www.linkedin.com/in/priyanka-nagaraj-143033378", "order": 3 },
+  { "id": "maziha", "name": "Maziha Athaullah", "role": "Public Relations", "group": "core", "photo": "../../assets/team/maziha.webp", "order": 4 },
+  { "id": "rabiya", "name": "Rabiya", "role": "Core Team", "group": "core", "photo": "../../assets/team/rabiya.webp", "order": 5 },
+  { "id": "merin", "name": "Dr. Merin Thomas", "role": "Faculty Advisor", "group": "advisor", "photo": "../../assets/team/ProfMerin.webp", "linkedin": "https://www.linkedin.com/in/dr-merin-thomas/", "order": 6 },
+  { "id": "taufeeq", "name": "Taufeeq Riyaz", "role": "Founder and Advisor", "group": "advisor", "photo": "../../assets/team/Taufeeq.webp", "linkedin": "https://linkedin.com/in/taufeeq", "github": "https://github.com/0xtaufeeq", "order": 7 },
+  { "id": "samarth", "name": "Samarth Kadam", "role": "Advisor", "group": "advisor", "photo": "../../assets/team/sam.webp", "linkedin": "https://www.linkedin.com/in/samarth-kadam-008563331/", "github": "https://github.com/IamSamk", "order": 8 },
+  { "id": "ritam", "name": "Ritam Rao", "role": "Advisor", "group": "advisor", "photo": "../../assets/team/ritam.webp", "linkedin": "https://www.linkedin.com/in/ritam-rao-86503a2b6", "github": "https://github.com/RitamRoa", "order": 9 },
+  { "id": "yashas", "name": "Yashas", "role": "Advisor", "group": "advisor", "photo": "../../assets/team/yashas.webp", "order": 10 }
+]

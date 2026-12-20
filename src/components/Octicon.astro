@@ -1,0 +1,23 @@
+---
+// GitHub-style glyphs redrawn for this site: square nodes instead of round ones (no radius).
+interface Props {
+  name: "fork" | "commit" | "review" | "merge" | "pr" | "issue" | "check" | "code" | "copy" | "book" | "repo";
+  size?: number;
+  class?: string;
+}
+const { name, size = 16, class: cls } = Astro.props;
+const d: Record<Props["name"], string> = {
+  fork: "M3 2.5h2v2H3zM11 2.5h2v2h-2zM7 11.5h2v2H7zM4 4.5v1a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-1M8 7.5v4",
+  commit: "M1 8h5M10 8h5M6 6h4v4H6z",
+  review: "M2.5 8.5l3.5 3.5 7.5-8",
+  merge: "M3 2h2v2H3zM3 12h2v2H3zM11 9h2v2h-2zM4 4v8M4 4.5c0 3 3 5.5 7 5.5",
+  pr: "M3 2h2v2H3zM3 12h2v2H3zM11 12h2v2h-2zM4 4v8M12 12V6a2 2 0 0 0-2-2H7M8.5 2.5L7 4l1.5 1.5",
+  issue: "M2 2h12v12H2zM7 7h2v2H7z",
+  check: "M2 2h12v12H2zM5 8.2l2 2 4-4.4",
+  code: "M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4",
+  copy: "M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3",
+  book: "M2 2.5h4.5a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 0-1.5-1.5H2zM14 2.5H9.5A1.5 1.5 0 0 0 8 4v9.5A1.5 1.5 0 0 1 9.5 12H14z",
+  repo: "M3 2h10v9H3zM3 11v3l2-1.2L7 14v-3M6 5h4",
+};
+---
+<svg viewBox="0 0 16 16" width={size} height={size} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true" class={cls}><path d={d[name]} /></svg>

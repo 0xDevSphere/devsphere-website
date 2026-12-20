@@ -1,0 +1,58 @@
+[
+  {
+    "id": "sree",
+    "name": "Sree Govinth N",
+    "cohort": "BTech 2027",
+    "quote": "DevSphere embodies the idea of surrounding yourself with people who push you to be better. Every idea gets support and the right opportunities.",
+    "order": 1
+  },
+  {
+    "id": "busetty",
+    "name": "Busetty Sugnesh",
+    "cohort": "BTech 2028",
+    "quote": "DevSphere was where I first explored open source in a real way. More than just coding, it gave me a community to learn, share, and grow with.",
+    "order": 2
+  },
+  {
+    "id": "mahaveer",
+    "name": "Mahaveer Vaishnav",
+    "cohort": "BSc 2028",
+    "quote": "Being in touch with superb seniors, and learning and growing through their guidance, is the club's biggest asset.",
+    "order": 3
+  },
+  {
+    "id": "harshitha",
+    "name": "Harshitha CM",
+    "cohort": "BCA 2029",
+    "quote": "Attending the workshop was really helpful. I learned about Perplexity and its uses. The live examples made it even more interesting.",
+    "order": 4
+  },
+  {
+    "id": "rabiya",
+    "name": "Rabiya Basri",
+    "cohort": "BTech 2028",
+    "quote": "Beginners get the right guidance and support, and the community helps you learn by doing real projects. Everyone here is friendly and ready to help.",
+    "order": 5
+  },
+  {
+    "id": "pruthvi",
+    "name": "Pruthvi Krishna N.G.",
+    "cohort": "BTech 2029",
+    "quote": "I like how the admins help each other, and the webinars they conduct are amazing and helpful.",
+    "order": 6
+  },
+  {
+    "id": "adil",
+    "name": "S MD Adil Ahmed",
+    "cohort": "BTech 2028",
+    "quote": "The community is very supportive and helps you build skills through real projects and teamwork.",
+    "order": 7
+  },
+  {
+    "id": "amith",
+    "name": "Amith Emmanuel",
+    "cohort": "BCA 2029",
+    "quote": "The club doesn’t just focus on coding. It fosters a culture of learning, innovation, and teamwork. My experience here has strengthened my skills and confidence.",
+    "order": 8
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "site",
+    "name": "DevSphere",
+    "tagline": "Open source and Web3 club, RV University",
+    "description": "DevSphere is the open source and Web3 club of RV University. Free for every RVU student. We run workshops, hackathons and open-source drives, and mentor apprentices on real work.",
+    "email": "club_devsphere@rvu.edu.in",
+    "joinForm": "https://forms.gle/2AZjsRihYf9XME246",
+    "apprenticeForm": "https://forms.gle/4Hq9kaw7LiDNEE9D6",
+    "socials": [
+      { "label": "GitHub", "href": "https://github.com/0xDevSphere" },
+      { "label": "Instagram", "href": "https://instagram.com/devsphere.rvu" },
+      { "label": "LinkedIn", "href": "https://linkedin.com/company/99369297" }
+    ]
+  }
+]

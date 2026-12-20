@@ -1,0 +1,8 @@
+[
+  { "id": "l1", "type": "merge", "message": "core team 2025-26 into main", "order": 1 },
+  { "id": "l2", "type": "feat", "message": "apprenticeship program", "order": 2 },
+  { "id": "l3", "type": "feat", "message": "hacktoberfest contribution drive", "order": 3 },
+  { "id": "l4", "type": "docs", "message": "code of conduct", "order": 4 },
+  { "id": "l5", "type": "feat", "message": "workshops: smart contracts, git, AI tools", "order": 5 },
+  { "id": "l6", "type": "init", "message": "DevSphere, founded by Taufeeq Riyaz", "order": 6 }
+]

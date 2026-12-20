@@ -1,0 +1,8 @@
+[
+  { "id": "mlh", "name": "Major League Hacking", "logo": "/brand/mlh.svg", "order": 1 },
+  { "id": "github", "name": "GitHub", "logo": "/brand/github.svg", "order": 2 },
+  { "id": "digitalocean", "name": "DigitalOcean", "logo": "/brand/digitalocean.svg", "order": 3 },
+  { "id": "google", "name": "Google Developers", "logo": "/brand/google-developers.svg", "order": 4 },
+  { "id": "microsoft", "name": "Microsoft", "logo": "/brand/Microsoft-Logo-White.webp", "order": 5 },
+  { "id": "databricks", "name": "Databricks", "logo": "/brand/databricks.svg", "order": 6 }
+]

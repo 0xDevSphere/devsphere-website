@@ -1,0 +1,7 @@
+[
+  { "id": "what", "question": "What is DevSphere?", "answer": "RV University's open source and Web3 club. Students who build decentralized applications, write smart contracts, and contribute to open-source projects, together.", "order": 1 },
+  { "id": "experience", "question": "Do I need prior coding experience?", "answer": "No. Workshops start from zero, and every member can ask a core member for help. If you already ship code, the apprenticeship gives you harder work.", "order": 2 },
+  { "id": "activities", "question": "What does DevSphere run?", "answer": "Workshops on smart contracts and Web3 tooling, hackathons, open-source contribution drives, tech talks, and sessions with people from the industry.", "order": 3 },
+  { "id": "fee", "question": "Is there a membership fee?", "answer": "No. DevSphere is free for every RV University student, and so is every event. Anyone asking you to pay to join is not us. Read the scam warning.", "order": 4 },
+  { "id": "join", "question": "How do I join?", "answer": "Fill the join form. You can also turn up at any event and talk to the team.", "order": 5 }
+]

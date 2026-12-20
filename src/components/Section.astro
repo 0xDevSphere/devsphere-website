@@ -1,0 +1,14 @@
+---
+interface Props {
+  label: string;
+  stage?: string;
+  id?: string;
+  class?: string;
+  /** Background tone the page burns to while this section holds the viewport (lib/field.ts). */
+  tone?: "base" | "navy" | "oxblood" | "violet" | "graphite";
+}
+const { label, stage, id, class: cls = "", tone = "base" } = Astro.props;
+---
+<section id={id} data-stage={stage} data-tone={tone} class:list={["relative border-t border-rule py-[clamp(4rem,10vw,8rem)]", cls]} aria-label={label}>
+  <slot />
+</section>
