@@ -105,3 +105,14 @@ export async function pintr(file: string, seed: number, posY = 0.22): Promise<st
   cache.set(key, d);
   return d;
 }
+
+/** Every team member's portrait line, by id (from the same files and crop as the photos). */
+export async function teamPlots(): Promise<Record<string, string>> {
+  const { readFileSync } = await import("node:fs");
+  const { resolve } = await import("node:path");
+  const { hash } = await import("./hash");
+  const raw: { id: string; photo: string }[] = JSON.parse(readFileSync("src/content/data/team.json", "utf8"));
+  return Object.fromEntries(
+    await Promise.all(raw.map(async (m) => [m.id, await pintr(resolve("src/content/data", m.photo), parseInt(hash(m.id), 16))] as const)),
+  );
+}

@@ -47,10 +47,8 @@ for (const [w, h, tag] of [[1440, 900, "desktop"], [390, 844, "mobile"]]) {
   await settle(p, 3200);
   await shot(p, `${tag}-intro`);
 
-  await check(`${tag}: burn sheet covers the page and hides the header`, async () => {
+  await check(`${tag}: burn sheet covers the glass`, async () => {
     assert.equal(await p.evaluate(() => document.documentElement.dataset.sheet), "covered");
-    const top = await p.$eval("[data-site-header]", (el) => el.getBoundingClientRect().bottom);
-    assert.ok(top <= 0, `header visible (bottom ${top})`);
   });
 
   await check(`${tag}: scrolling burns the sheet open`, async () => {
@@ -66,53 +64,55 @@ for (const [w, h, tag] of [[1440, 900, "desktop"], [390, 844, "mobile"]]) {
 
   await check(`${tag}: scrolling back up re-forms the sheet`, async () => {
     await p.evaluate(() => scrollTo(0, 0));
-    await settle(p, 2500);
-    assert.equal(await p.evaluate(() => document.documentElement.dataset.sheet), "covered");
+    await p.waitForFunction(() => document.documentElement.dataset.sheet === "covered", null, { timeout: 8000 });
   });
 
-  await check(`${tag}: every stage renders without layout faults`, async () => {
-    await p.evaluate(() => scrollTo(0, innerHeight * 1.2));
-    await settle(p, 1500);
-    for (const s of ["programs", "track", "voices", "faq", "cta"]) {
-      await p.$eval(`[data-stage="${s}"]`, (el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - (el.dataset.stage === "track" ? 0 : innerHeight * 0.25)));
-      await settle(p, 1800);
-      await shot(p, `${tag}-${s}`);
+  await check(`${tag}: scrolling walks the hero through every zone`, async () => {
+    await p.waitForFunction(() => document.documentElement.classList.contains("play-ready"), null, { timeout: 20000 });
+    const seen = [];
+    for (const f of [0.02, 0.12, 0.25, 0.38, 0.5, 0.62, 0.74, 0.86, 0.94, 1]) {
+      await p.evaluate((f) => {
+        const q = document.querySelector("[data-quest]");
+        scrollTo(0, q.offsetTop + innerHeight + f * 10 * innerHeight);
+      }, f);
+      // the hero walks there (software GL is slow, so give it time)
+      await p.waitForFunction((f) => f === 1 ? document.querySelector('[data-badge="shipped"]').classList.contains("is-on") : true, f, { timeout: 30000 });
+      await settle(p, 2500);
+      const z = await p.evaluate(() => document.documentElement.dataset.zone);
+      if (seen.at(-1) !== z) seen.push(z), await shot(p, `${tag}-${z}`);
     }
-    await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
-    await settle(p, 1000);
-    await shot(p, `${tag}-footer`);
+    for (const z of ["camp", "programs", "track", "team", "faq", "gate"]) assert.ok(seen.includes(z), `never reached ${z}: ${seen}`);
+    const on = await p.evaluate(() => [document.documentElement.dataset.zone, document.querySelector(".panel.is-on")?.dataset.zone, scrollY, document.querySelector('[data-zone="gate"]').className]);
+    assert.equal(on[1], "gate", `gate panel not shown: ${on}`);
+    assert.ok(Number(await p.$eval("[data-count]", (el) => el.textContent)) > 0, "no commits picked up");
     await layoutChecks(p);
   });
 
-  await check(`${tag}: quote rail arrows advance the counter`, async () => {
-    await p.$eval("[data-rail]", (el) => el.scrollIntoView({ block: "center" }));
-    await p.click('[data-rail-step="1"]');
-    await settle(p, 900);
-    assert.equal(await p.$eval("[data-rail-at]", (el) => el.textContent), "2");
+  await check(`${tag}: walking unlocks badges and they persist`, async () => {
+    const saved = await p.evaluate(() => JSON.parse(localStorage.getItem("devsphere.quest")));
+    for (const b of ["forked", "merged", "shipped"]) assert.ok(saved.badges.includes(b), `missing badge ${b}`);
   });
 
   await check(`${tag}: ink bleed switches the theme through a view transition`, async () => {
-    await p.evaluate(() => scrollTo(0, innerHeight * 1.2));
-    await settle(p, 1200);
     const before = await p.evaluate(() => document.documentElement.dataset.theme);
     await p.evaluate(() => document.querySelector("[data-theme-toggle]").click());
     await settle(p, 120);
     assert.ok(await p.evaluate(() => document.documentElement.classList.contains("ink-vt")), "ink-vt not active");
     await settle(p, 700);
     await shot(p, `${tag}-ink`);
-    await settle(p, 2000);
-    assert.ok(!(await p.evaluate(() => document.documentElement.classList.contains("ink-vt"))), "ink-vt stuck");
+    await p.waitForFunction(() => !document.documentElement.classList.contains("ink-vt"), null, { timeout: 15000 });
     assert.notEqual(await p.evaluate(() => document.documentElement.dataset.theme), before);
     await shot(p, `${tag}-light`);
   });
 
-  await check(`${tag}: programs switch the active program`, async () => {
-    await p.$eval("#programs", (el) => el.scrollIntoView());
-    await settle(p, 800);
-    await p.click("[data-program='2'] button");
-    await settle(p, 300);
-    assert.equal(await p.$eval("[data-program='2'] button", (b) => b.getAttribute("aria-pressed")), "true");
-    assert.ok(await p.$eval("#field", (c) => c.width > 0), "burning background not mounted");
+  await check(`${tag}: reduced motion gets the plain page`, async () => {
+    const q = await browser.newPage({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
+    await q.goto(`${BASE}/`, { waitUntil: "networkidle" });
+    await settle(q, 800);
+    assert.ok(!(await q.evaluate(() => document.documentElement.classList.contains("play"))), "game mounted");
+    assert.equal(await q.$$eval("[data-zone]", (els) => els.filter((e) => e.getBoundingClientRect().height > 0).length), 8);
+    await layoutChecks(q);
+    await q.close();
   });
 
   await check(`${tag}: no dev toolbar`, async () => assert.equal(await p.$("astro-dev-toolbar"), null));

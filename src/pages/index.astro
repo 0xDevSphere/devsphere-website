@@ -1,86 +1,45 @@
 ---
 import Base from "../layouts/Base.astro";
-import Section from "../components/Section.astro";
 import Btn from "../components/Btn.astro";
-import { settings, ordered } from "../lib/site";
-import { hash } from "../lib/hash";
 import Octicon from "../components/Octicon.astro";
-import { Image } from "astro:assets";
-import type { ImageMetadata } from "astro";
-
-// Optional hero illustration: drop one image into src/assets/hero/ (line art on light paper).
-const heroArt = Object.values(import.meta.glob<{ default: ImageMetadata }>("../assets/hero/*.{png,jpg,jpeg,webp,avif}", { eager: true }))[0]?.default;
+import { settings, ordered } from "../lib/site";
+import { teamPlots } from "../lib/pintr";
+import { hash } from "../lib/hash";
+import { COMMITS } from "../game/zones.js";
 
 const site = await settings();
-const [programs, log, testimonials, faq, partners] = await Promise.all([
+const [programs, testimonials, faq, partners, team] = await Promise.all([
   ordered("programs"),
-  ordered("log"),
   ordered("testimonials"),
   ordered("faq"),
   ordered("partners"),
+  ordered("team"),
 ]);
-const [lead, ...quotes] = testimonials;
+const plots = await teamPlots();
 const github = site.socials.find((s) => s.label === "GitHub")?.href ?? "https://github.com/0xDevSphere";
-// Per-logo height so the marks read at the same optical size (MLH and DigitalOcean are heavy, Databricks is faint).
-const logoHeight: Record<string, string> = { mlh: "h-6", github: "h-7", digitalocean: "h-5", google: "h-7", microsoft: "h-6", databricks: "h-8" };
-// Programs: tone the page burns to and the shape the scene takes (shape, scatter).
-const tones = ["blue", "wine", "indigo", "slate"];
-const shapes: [number, number][] = [[0, 0], [0, 0.7], [1, 0], [2, 0]];
-const icons = ["fork", "commit", "review", "merge"] as const;
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+const handle = (url?: string) => url?.match(/github\.com\/([^/?#]+)/)?.[1];
 const steps = [
   ["git fork", "Apply", "Any member can apply to the track with one form."],
   ["git commit", "Ship with a mentor", "Real tasks matched to what you want to learn."],
   ["git review", "Monthly review", "Every task earns points. The best work is featured each month."],
   ["git merge", "Lead", "After three months, apply for the core team."],
 ];
+const stepIcons = ["fork", "commit", "review", "merge"] as const;
+const badges = [
+  ["first-commit", "First commit"],
+  ["forked", "Forked"],
+  ["reviewed", "Reviewed"],
+  ["merged", "Merged"],
+  ["met-team", "Met the team"],
+  ["shipped", "Pushed to main"],
+] as const;
 ---
 <Base>
-  <!-- Hero, pinned while the intro sheet burns away -->
-  <div class="intro-spacer relative -mt-16">
-    <section data-stage={heroArt ? "hero-art" : "hero"} data-tone="base" data-intro-inert class="hero-frame sticky top-0 flex min-h-[100dvh] flex-col pt-20 pb-5 md:pb-7" aria-label="Introduction">
-      {heroArt && (
-        <div class="hero-art pointer-events-none absolute inset-y-0 right-[-1.25rem] left-[-1.25rem] -z-10 md:right-[-2.5rem] md:left-[-2.5rem]" aria-hidden="true">
-          <Image src={heroArt} alt="" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" class="size-full object-cover object-[70%_50%]" />
-        </div>
-      )}
-      <div class="mono flex items-center gap-5 pt-4 text-[0.7rem] uppercase tracking-[0.16em]">
-        <span class="h-px flex-1 bg-ink/60" aria-hidden="true"></span>
-        <p class="hidden sm:block">RV University <span class="px-2 text-ink-soft">//</span> Open source <span class="px-2 text-ink-soft">//</span> Web3 <span class="px-2 text-ink-soft">//</span> Community</p>
-        <p class="sm:hidden">RV University</p>
-      </div>
-
-      <div class="flex flex-1 flex-col justify-end pb-12 md:justify-center md:pb-0">
-        <h1 class="display line-up max-w-[15ch] text-[clamp(2.5rem,5.4vw,5.6rem)]">
-          <span class="pb-[0.04em]"><span style="--i:0">Build in public,</span></span>
-          <span class="pb-[0.04em]"><span class="text-ink-soft" style="--i:1">ship your first</span></span>
-          <span class="pb-[0.04em]"><span style="--i:2">pull request.<span class="type-cursor" aria-hidden="true">_</span></span></span>
-        </h1>
-        <p class="mono fade-up mt-8 max-w-[44ch] border-l border-ink/70 pl-5 text-[0.92rem] leading-relaxed text-ink-soft" style="--d:420ms">
-          The open source and Web3 club at RV University. Workshops, hackathons and code
-          reviews, free for every student.
-        </p>
-        <div class="fade-up mt-9 flex flex-wrap gap-4" style="--d:520ms">
-          <Btn href="/join">Join DevSphere</Btn>
-          <Btn href="/apprenticeship" variant="line">Apprenticeship</Btn>
-        </div>
-      </div>
-
-      <div class="mono flex items-center gap-5 pt-4 text-[0.7rem] uppercase tracking-[0.16em]">
-        <ul class="flex flex-wrap gap-x-4 sm:gap-x-5">
-          {site.socials.map((s) => <li><a class="u-link inline-flex min-h-11 items-center" href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
-        </ul>
-        <span class="hidden h-px flex-1 bg-ink/60 sm:block" aria-hidden="true"></span>
-        <p class="tabular ml-auto shrink-0 whitespace-nowrap sm:ml-0"><span class="hidden sm:inline">Bengaluru, IN <span class="px-2 text-ink-soft">//</span> </span><span data-ist>--:--</span> IST</p>
-      </div>
-    </section>
-  </div>
-
-  <!-- Burn intro (StartUp01 port): a HUD printed on a sheet (lib/hud.ts); scrolling burns it -->
-  <div class="burn-overlay fixed inset-0 z-[45] bg-ink text-paper" data-burn role="dialog" aria-label="Introduction">
+  <!-- Burn intro (StartUp01 port): a HUD printed on a sheet over the glass (lib/hud.ts); scrolling burns it -->
+  <div class="burn-overlay bg-ink text-paper" data-burn role="dialog" aria-label="Introduction">
     <canvas class="pointer-events-none absolute inset-0 size-full"></canvas>
     <h2 class="sr-only">DevSphere, the open source and Web3 club of RV University</h2>
-    <div data-burn-labels class="mono absolute inset-x-0 bottom-0 flex items-center justify-between gap-6 px-8 pb-9 text-xs uppercase tracking-[0.22em] md:px-16 md:pb-12">
+    <div data-burn-labels class="mono absolute inset-x-0 bottom-0 flex items-center justify-between gap-6 px-6 pb-6 text-xs uppercase tracking-[0.22em] md:px-14 md:pb-10">
       <p class="ink-after flex items-center gap-3 border-b border-current pb-1">
         Scroll to open
         <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3.5l5 4 5-4" /><path d="M3 8.5l5 4 5-4" /></svg>
@@ -92,360 +51,170 @@ const steps = [
     </div>
   </div>
 
-  <!-- Programs, after Dogstudio's project list: hover (or scroll on touch) picks one;
-       the page burns to its tone and the scene takes its shape. -->
-  <Section id="programs" label="Programs" stage="programs" tone="blue" class="border-t-0 py-[clamp(5rem,13vw,11rem)]">
-    <h2 class="mono pl-[7.5rem] text-[0.7rem] uppercase tracking-[0.34em] text-ink-soft md:pl-[14rem]">Programs</h2>
-    <ol data-programs class="mt-10 md:mt-14">
-      {programs.map((p, i) => (
-        <li data-program={i} data-tone={tones[i % tones.length]} data-shape={shapes[i % shapes.length][0]} data-explode={shapes[i % shapes.length][1]} class:list={["prog grid grid-cols-[6.5rem_1fr] gap-x-4 md:grid-cols-[12rem_1fr] md:gap-x-8", i === 0 && "is-active"]}>
-          <span class="prog-meta mono pt-[0.9em] text-right text-[0.65rem] uppercase tracking-[0.3em] md:pt-[2.1em]">{hash(p.data.commit)}</span>
-          <h3>
-            <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-controls={`program-${p.id}`} class="prog-title display-thin block py-2 text-left text-[clamp(2.4rem,7.6vw,7.4rem)] leading-[1.02] md:py-3">
-              {p.data.title}
-            </button>
-          </h3>
-          <div class="prog-body col-start-2 pb-8 md:hidden">
-            <p class="max-w-[46ch] leading-relaxed text-ink-soft">{p.data.body}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-    <div class="mt-14 hidden md:grid md:grid-cols-[12rem_1fr] md:gap-x-8">
-      <div class="col-start-2 grid justify-self-end" aria-live="polite">
-        {programs.map((p, i) => (
-          <div id={`program-${p.id}`} data-program-panel={i} class:list={["prog-panel col-start-1 row-start-1 max-w-[46ch]", i === 0 && "is-active"]}>
-            <p class="mono text-xs text-ink-soft">{p.data.commit}</p>
-            <p class="mt-3 leading-relaxed">{p.data.body}</p>
-            <ul class="mono mt-5 space-y-1 text-xs uppercase tracking-[0.1em] text-ink-soft">
-              {p.data.points.map((pt) => <li>{pt}</li>)}
-            </ul>
-          </div>
-        ))}
+  <!-- The level (src/game): the canvas fills the glass; scroll length is the walk -->
+  <div class="quest" data-quest>
+    <div class="intro-spacer" aria-hidden="true"></div>
+    <div class="quest-view" aria-hidden="true"><canvas data-quest-canvas tabindex="-1"></canvas></div>
+
+    <!-- HUD: where you are, what you have done -->
+    <div class="hud mono" data-hud aria-live="polite">
+      <p class="hud-repo"><Octicon name="repo" size={14} /> 0xDevSphere / devsphere <span class="branch" data-branch>main</span> <span class="text-ink-soft">@harshul, tech lead</span></p>
+      <div class="hud-graph" aria-label="Contributions">
+        <ol class="graph" data-graph>{COMMITS.map(() => <li></li>)}</ol>
+        <p><span class="tabular" data-count>0</span> / {COMMITS.length} contributions</p>
       </div>
     </div>
-  </Section>
-
-  <!-- Club history, from the git log -->
-  <div class="marquee relative -mx-5 overflow-hidden border-y border-rule bg-paper py-4 md:-mx-10" aria-label="Club history">
-    <ol class="marquee-track mono flex w-max gap-14 pl-14 text-xs uppercase tracking-[0.12em] whitespace-nowrap">
-      {[0, 1].map((copy) =>
-        log.map((e) => (
-          <li class="flex gap-3" aria-hidden={copy === 1 ? "true" : undefined}>
-            <span class="tabular text-ink-soft">{hash(e.data.message)}</span>
-            <span>{e.data.type}: {e.data.message}</span>
-          </li>
-        ))
-      )}
-    </ol>
-  </div>
-
-  <!-- Apprenticeship: a pull request from you into the core team -->
-  <Section id="track" label="Apprenticeship">
-    <div class="grid gap-8 md:grid-cols-12 md:items-end">
-      <h2 class="display text-[clamp(2.2rem,5vw,4.6rem)] md:col-span-7">Fork. Commit. Review. Merge.</h2>
-      <p class="max-w-[42ch] leading-relaxed text-ink-soft md:col-span-5 md:justify-self-end">
-        The apprenticeship works like a branch. You split off with a mentor, ship tasks, get
-        reviewed every month, and after three months you can merge into the core team.
-      </p>
+    <p class="toast mono" data-toast role="status" aria-live="polite"></p>
+    <div class="pad" data-pad aria-hidden="true">
+      <button type="button" data-key="ArrowLeft" aria-label="Walk left"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M10 3L4 8l6 5z" /></svg></button>
+      <button type="button" data-key="ArrowRight" aria-label="Walk right"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M6 3l6 5-6 5z" /></svg></button>
+      <button type="button" data-key="Space" aria-label="Jump"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 3l5 6H3z" /></svg></button>
     </div>
 
-    <div data-stage="track" class="h-[64dvh] min-h-[22rem]" aria-hidden="true"></div>
-
-    <article class="reveal border border-rule bg-paper">
-      <header class="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-rule p-5 md:p-7">
-        <span class="mono inline-flex items-center gap-2 bg-ink px-3 py-1.5 text-xs font-medium uppercase tracking-[0.08em] text-paper"><Octicon name="pr" size={14} />Open</span>
-        <h3 class="text-xl font-semibold tracking-[-0.01em] md:text-2xl">Apprenticeship track</h3>
-        <p class="mono w-full text-xs leading-relaxed text-ink-soft">
-          you want to merge into <span class="branch">core-team</span> from <span class="branch">apprentice/you</span>
+    <!-- Panels: one per zone. In play only the hero's zone shows; as text they all do. -->
+    <div class="panels">
+      <section class="panel panel-hero" data-zone="camp" aria-label="DevSphere" data-intro-inert>
+        <p class="panel-tag mono">RV University <span>//</span> Open source <span>//</span> Web3 <span>//</span> Community</p>
+        <h1 class="display mt-5 max-w-[14ch] text-[clamp(2.2rem,4.6vw,4.8rem)]">Build in public, <span class="text-ink-soft">ship your first</span> pull request.<span class="type-cursor" aria-hidden="true">_</span></h1>
+        <p class="mono mt-6 max-w-[44ch] border-l border-ink/70 pl-5 text-[0.88rem] leading-relaxed text-ink-soft">
+          The open source and Web3 club at RV University. Workshops, hackathons and code reviews, free for every student.
         </p>
-      </header>
-      <div class="grid lg:grid-cols-[1fr_17rem]">
-        <ol class="timeline relative p-5 md:p-7">
-          {steps.map(([cmd, title, body], i) => (
-            <li class="relative grid grid-cols-[2.25rem_1fr] gap-4 pb-6 last:pb-0">
-              <span class:list={["relative z-10 flex size-9 items-center justify-center border", i === steps.length - 1 ? "border-ink bg-ink text-paper" : "border-rule bg-paper text-ink"]}>
-                <Octicon name={icons[i]} />
-              </span>
-              <div class="border border-rule">
-                <p class="mono flex items-center justify-between gap-3 border-b border-rule bg-tile px-4 py-2.5 text-xs text-ink-soft">
-                  <span>{cmd}</span><span class="tabular">{hash(cmd)}</span>
-                </p>
-                <div class="p-4 md:p-5">
-                  <h4 class="font-semibold">{title}</h4>
-                  <p class="mt-1.5 max-w-[60ch] text-[0.95rem] leading-relaxed text-ink-soft">{body}</p>
-                </div>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <Btn href="/join">Join DevSphere</Btn>
+          <Btn href="/apprenticeship" variant="line">Apprenticeship</Btn>
+        </div>
+        <p class="play-hint mono mt-8 text-xs uppercase tracking-[0.14em] text-ink-soft">Scroll to walk the repo <span>//</span> or take over: <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></p>
+      </section>
+
+      <section class="panel" data-zone="programs" aria-label="Programs">
+        <p class="panel-tag mono">Workshop hall <span>//</span> {programs.length} rooms lit</p>
+        <ol class="mt-4" data-list="programs">
+          {programs.map((p, i) => (
+            <li class:list={["prog", i === 0 && "is-on"]} data-item={i}>
+              <h2 class="prog-title display-thin text-[clamp(1.9rem,3.6vw,3.6rem)] leading-[1.05]">{p.data.title}</h2>
+              <div class="prog-body">
+                <p class="mono text-xs text-ink-soft">{p.data.commit} {hash(p.data.commit)}</p>
+                <p class="mt-2 max-w-[46ch] leading-relaxed">{p.data.body}</p>
+                <ul class="mono mt-3 flex flex-wrap gap-1.5">{p.data.points.map((pt) => <li class="gh-label">{pt}</li>)}</ul>
               </div>
             </li>
           ))}
         </ol>
-        <aside class="mono border-t border-rule p-5 text-xs md:p-7 lg:border-t-0 lg:border-l" aria-label="Details">
-          <dl class="divide-y divide-rule">
-            <div class="pb-4"><dt class="text-ink-soft">Reviewers</dt><dd class="mt-2">Core team</dd></div>
-            <div class="py-4"><dt class="text-ink-soft">Labels</dt><dd class="mt-2 flex flex-wrap gap-1.5">{["mentorship", "open-source", "web3"].map((l) => <span class="gh-label">{l}</span>)}</dd></div>
-            <div class="py-4"><dt class="text-ink-soft">Review</dt><dd class="mt-2">Monthly</dd></div>
-            <div class="pt-4"><dt class="text-ink-soft">Merge after</dt><dd class="mt-2">Three months</dd></div>
-          </dl>
-        </aside>
-      </div>
-      <footer class="flex flex-col gap-4 border-t border-rule p-5 sm:flex-row sm:items-center sm:justify-between md:p-7">
-        <p class="flex items-center gap-3 text-sm text-ink-soft"><Octicon name="check" />One form opens your branch.</p>
-        <div class="flex flex-wrap gap-4">
-          <Btn href={site.apprenticeForm}>Apprentice form</Btn>
-          <Btn href="/apprenticeship" variant="line">Read the guide</Btn>
+      </section>
+
+      <section class="panel" data-zone="track" aria-label="Apprenticeship">
+        <article class="box">
+          <header class="box-head">
+            <span class="badge"><Octicon name="pr" size={14} />Open</span>
+            <h2 class="text-lg font-semibold md:text-xl">Apprenticeship track</h2>
+            <p class="mono w-full text-xs text-ink-soft">merge <span class="branch">apprentice/you</span> into <span class="branch">core-team</span></p>
+          </header>
+          <ol class="timeline relative p-4 md:p-5" data-list="steps">
+            {steps.map(([cmd, title, body], i) => (
+              <li class="step" data-item={i}>
+                <span class="step-icon"><Octicon name={stepIcons[i]} /></span>
+                <div>
+                  <p class="mono text-xs text-ink-soft">{cmd} <span class="tabular">{hash(cmd)}</span></p>
+                  <h3 class="font-semibold">{title}</h3>
+                  <p class="text-sm leading-relaxed text-ink-soft">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <footer class="box-foot"><Btn href={site.apprenticeForm}>Apprentice form</Btn></footer>
+        </article>
+      </section>
+
+      <section class="panel" data-zone="team" aria-label="Core team">
+        <p class="panel-tag mono">Contributors <span>//</span> {team.length} by the fire</p>
+        <ul class="mt-4" data-list="team">
+          {team.map((m, i) => (
+            <li class:list={["member", i === 0 && "is-on"]} data-item={i} data-id={m.id}>
+              <svg viewBox="0 0 180 240" class="member-plot" aria-hidden="true"><path d={plots[m.id]} fill="none" stroke="currentColor" stroke-width="0.35" stroke-linejoin="round" /></svg>
+              <div>
+                <h2 class="display text-[clamp(1.5rem,2.6vw,2.4rem)]">{m.data.name}</h2>
+                <p class="mono mt-2 text-xs uppercase tracking-[0.12em] text-ink-soft">{m.data.role}{m.id === "harshul" && <span class="play-only"> // you are playing</span>}</p>
+                <p class="mono mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {m.data.github && <a class="u-link" href={m.data.github} target="_blank" rel="noopener">@{handle(m.data.github)}</a>}
+                  {m.data.linkedin && <a class="u-link" href={m.data.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <a href="/core-team" class="u-link mono mt-5 inline-block text-xs uppercase tracking-[0.14em]">Everyone, with photos</a>
+      </section>
+
+      <section class="panel" data-zone="voices" aria-label="Members">
+        <p class="panel-tag mono">Notes on the boards <span>//</span> from members</p>
+        <ul class="mt-4" data-list="voices">
+          {testimonials.map((q, i) => (
+            <li class:list={["quote", i === 0 && "is-on"]} data-item={i}>
+              <blockquote class="text-[clamp(1.2rem,2.3vw,2rem)] font-medium leading-[1.2] tracking-[-0.015em]">“{q.data.quote}”</blockquote>
+              <p class="mono mt-4 text-xs uppercase tracking-[0.14em] text-ink-soft">{q.data.name}, {q.data.cohort}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="quote-nav mono mt-5 flex items-center gap-2 text-xs">
+          <button type="button" class="key-btn" data-quote="-1" aria-label="Previous note"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5" /></svg></button>
+          <button type="button" class="key-btn" data-quote="1" aria-label="Next note"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5" /></svg></button>
+          <span class="tabular text-ink-soft"><span data-quote-at>1</span> / {testimonials.length}</span>
         </div>
-      </footer>
-    </article>
-  </Section>
+      </section>
 
-  <!-- Members: review comments -->
-  <Section id="voices" label="Members" stage="voices">
-    <figure class="max-w-[30ch] lg:max-w-[34ch]">
-      <blockquote class="text-[clamp(1.7rem,3.6vw,3.2rem)] font-medium leading-[1.1] tracking-[-0.025em]">
-        “{lead.data.quote}”
-      </blockquote>
-      <figcaption class="mono mt-8 text-xs uppercase tracking-[0.14em] text-ink-soft">
-        {lead.data.name}, {lead.data.cohort}
-      </figcaption>
-    </figure>
+      <section class="panel" data-zone="partners" aria-label="Partners">
+        <p class="panel-tag mono">Banners <span>//</span> with support from</p>
+        <ul class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {partners.map((p) => (
+            <li class="logo-tile"><img src={p.data.logo} alt={p.data.name} loading="lazy" decoding="async" /></li>
+          ))}
+        </ul>
+      </section>
 
-    <div class="mt-16 flex items-center justify-between gap-4" data-rail-controls>
-      <p class="mono tabular text-xs text-ink-soft" aria-live="polite"><span data-rail-at>1</span> / {quotes.length}</p>
-      <div class="flex gap-2">
-        <button type="button" data-rail-step="-1" class="inline-flex size-11 items-center justify-center border border-rule hover:border-ink disabled:opacity-30" aria-label="Previous quote">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M14 8H3" /><path d="M7 4L3 8l4 4" /></svg>
-        </button>
-        <button type="button" data-rail-step="1" class="inline-flex size-11 items-center justify-center border border-rule hover:border-ink disabled:opacity-30" aria-label="Next quote">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M2 8h11" /><path d="M9 4l4 4-4 4" /></svg>
-        </button>
-      </div>
-    </div>
-    <ul data-rail class="rail mt-5 -mx-5 flex gap-3 overflow-x-auto px-5 pb-4 md:-mx-10 md:px-10" aria-label="More from members">
-      {quotes.map((q) => (
-        <li class="flex w-[min(22rem,84vw)] shrink-0 flex-col border border-rule bg-paper">
-          <p class="mono flex items-center gap-3 border-b border-rule bg-tile px-4 py-3 text-xs">
-            <span class="flex size-6 shrink-0 items-center justify-center bg-ink text-[0.6rem] font-medium text-paper" aria-hidden="true">{initials(q.data.name)}</span>
-            <span class="min-w-0 truncate"><span class="font-medium">{q.data.name}</span> <span class="text-ink-soft">commented</span></span>
-            <span class="gh-label ml-auto shrink-0">{q.data.cohort}</span>
-          </p>
-          <p class="flex-1 p-5 leading-relaxed">“{q.data.quote}”</p>
-        </li>
-      ))}
-    </ul>
-  </Section>
+      <section class="panel" data-zone="faq" aria-label="FAQ">
+        <div class="box">
+          <p class="box-head mono text-xs font-medium"><Octicon name="issue" size={14} />{faq.length} Open issues</p>
+          {faq.map((f, i) => (
+            <details class="issue" name="faq">
+              <summary><Octicon name="issue" size={14} /><span>{f.data.question}<span class="mono block text-xs text-ink-soft">#{i + 1} opened by devsphere</span></span></summary>
+              <p class="px-4 pb-4 text-sm leading-relaxed text-ink-soft md:pl-10">{f.data.answer}</p>
+            </details>
+          ))}
+        </div>
+        <p class="mono mt-3 text-xs text-ink-soft">Anything else: <a class="u-link text-ink" href={`mailto:${site.email}`}>{site.email}</a></p>
+      </section>
 
-  <!-- Partners: logo tiles -->
-  <Section label="Partners" class="py-[clamp(3rem,7vw,5rem)]">
-    <div class="grid gap-10 lg:grid-cols-12">
-      <h2 class="display text-[clamp(1.8rem,3.4vw,3rem)] lg:col-span-4">Partners</h2>
-      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8">
-        {partners.map((p) => (
-          <li class="reveal tile flex h-28 items-center justify-center bg-[#121211] px-6">
-            <img src={p.data.logo} alt={p.data.name} loading="lazy" decoding="async" class:list={["w-auto max-w-[8.5rem] object-contain", logoHeight[p.id] ?? "h-7"]} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  </Section>
-
-  <!-- FAQ: an issue list; each answer is the first comment -->
-  <Section id="faq" label="FAQ" stage="faq" class="py-[clamp(3.5rem,8vw,6rem)]">
-    <div class="grid gap-12 lg:grid-cols-12">
-      <div class="lg:col-span-4">
-        <h2 class="display text-[clamp(2.2rem,5vw,4.6rem)]">FAQ</h2>
-        <p class="mt-6 max-w-[32ch] leading-relaxed text-ink-soft">
-          Anything else:{" "}
-          <a class="u-link text-ink" href={`mailto:${site.email}`}>{site.email}</a>
-        </p>
-      </div>
-      <div class="border border-rule bg-paper lg:col-span-8">
-        <p class="mono flex items-center gap-2 border-b border-rule bg-tile px-4 py-3 text-xs font-medium"><Octicon name="issue" size={14} />{faq.length} Open</p>
-        {faq.map((f, i) => (
-          <details id={`faq-${f.id}`} class="faq scroll-mt-24 border-b border-rule last:border-b-0" name="faq">
-            <summary class="grid min-h-16 grid-cols-[1.25rem_1fr_auto] items-start gap-3 px-4 py-4">
-              <Octicon name="issue" class="mt-1" />
-              <span>
-                <span class="block text-base font-semibold tracking-[-0.01em] md:text-lg">{f.data.question}</span>
-                <span class="mono mt-1 block text-xs text-ink-soft">#{i + 1} opened by devsphere</span>
-              </span>
-              <span class="faq-icon flex size-9 shrink-0 items-center justify-center border border-rule" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10" /><path d="M3 8h10" /></svg>
-              </span>
-            </summary>
-            <div class="mx-4 mb-5 border border-rule md:ml-12">
-              <p class="mono border-b border-rule bg-tile px-4 py-2.5 text-xs"><span class="font-medium">devsphere</span> <span class="text-ink-soft">commented</span></p>
-              <p class="max-w-[60ch] p-4 leading-relaxed text-ink-soft">{f.data.answer}</p>
-            </div>
-          </details>
-        ))}
-      </div>
-    </div>
-  </Section>
-
-  <!-- Close: the sphere reforms behind the last line -->
-  <section data-stage="cta" data-tone="base" class="flex min-h-[100dvh] flex-col justify-end border-t border-rule pt-32 pb-24" aria-label="Join">
-    <h2 class="display text-[clamp(3rem,11.5vw,11rem)]">git push<br />origin you</h2>
-    <div class="mt-12 flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-      <div class="max-w-md">
-        <p class="max-w-[38ch] leading-relaxed text-ink-soft">One form, two minutes. No fee and no entrance test.</p>
-        <div class="mt-8 flex flex-wrap gap-4">
+      <section class="panel" data-zone="gate" aria-label="Join">
+        <p class="panel-tag mono">main <span>//</span> the last step</p>
+        <h2 class="display mt-4 text-[clamp(2.4rem,6vw,5.6rem)]">git push<br />origin you</h2>
+        <p class="mt-4 max-w-[38ch] leading-relaxed text-ink-soft">One form, two minutes. No fee and no entrance test.</p>
+        <div class="mt-6 flex flex-wrap items-center gap-4">
           <Btn href="/join">Join DevSphere</Btn>
+          <a href={github} target="_blank" rel="noopener" class="u-link mono text-sm">{github.replace("https://", "")}</a>
         </div>
-      </div>
-      <div class="w-full max-w-md border border-rule bg-paper">
-        <p class="mono flex items-center gap-2 border-b border-rule bg-tile px-4 py-3 text-xs font-medium"><Octicon name="code" size={14} />Code</p>
-        <div class="p-4">
-          <p class="mono text-xs text-ink-soft">Our projects live on GitHub</p>
-          <div class="mt-3 flex">
-            <a href={github} target="_blank" rel="noopener" class="mono min-w-0 flex-1 truncate border border-rule px-3 py-2.5 text-sm hover:border-ink">{github.replace("https://", "")}</a>
-            <button type="button" data-copy={github} class="inline-flex size-11 shrink-0 items-center justify-center border border-l-0 border-rule hover:border-ink" aria-label="Copy GitHub link">
-              <Octicon name="copy" />
-            </button>
-          </div>
-          <p data-copied class="mono mt-2 h-4 text-xs text-ink-soft" aria-live="polite"></p>
-        </div>
-      </div>
+        <ul class="badges mono mt-7" data-badges>
+          {badges.map(([id, label]) => <li data-badge={id}>{label}</li>)}
+        </ul>
+      </section>
     </div>
-  </section>
+  </div>
 </Base>
 
 <script>
   import { runBurn } from "../lib/burn";
+  import { mountHome } from "../lib/home";
 
-  // Live clock, as on the ECell site.
-  const ist = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false });
-  const tick = () => document.querySelectorAll("[data-ist]").forEach((el) => (el.textContent = ist.format(new Date())));
-  setInterval(tick, 15_000);
-
-  let stopBurn: (() => void) | null = null;
-
-  function mount() {
-    tick();
-    // Burn: part of the home page's scroll on every visit.
+  let stop: (() => void)[] = [];
+  document.addEventListener("astro:page-load", () => {
+    const quest = document.querySelector<HTMLElement>("[data-quest]");
+    if (!quest) return;
     const overlay = document.querySelector<HTMLElement>("[data-burn]");
-    const spacer = document.querySelector<HTMLElement>(".intro-spacer");
-    if (document.documentElement.dataset.intro === "on" && overlay && spacer) {
-      stopBurn = runBurn(overlay, spacer, overlay.querySelector("[data-burn-skip]"));
-    }
-
-    // Quote rail: arrows and a position counter.
-    const rail = document.querySelector<HTMLElement>("[data-rail]");
-    const at = document.querySelector("[data-rail-at]");
-    const prev = document.querySelector<HTMLButtonElement>('[data-rail-step="-1"]');
-    const next = document.querySelector<HTMLButtonElement>('[data-rail-step="1"]');
-    if (rail && at && prev && next) {
-      const items = [...rail.children] as HTMLElement[];
-      // Nearest card to the rail's left edge (the last one once the rail is at its end).
-      const index = () => {
-        if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) return items.length - 1;
-        let best = 0;
-        items.forEach((el, i) => {
-          const d = Math.abs(el.offsetLeft - items[0].offsetLeft - rail.scrollLeft);
-          if (d < Math.abs(items[best].offsetLeft - items[0].offsetLeft - rail.scrollLeft)) best = i;
-        });
-        return best;
-      };
-      const update = () => {
-        const i = index();
-        at.textContent = String(i + 1);
-        prev.disabled = rail.scrollLeft <= 4;
-        next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4;
-      };
-      const step = (d: number) => {
-        const i = Math.min(items.length - 1, Math.max(0, index() + d));
-        rail.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: "smooth" });
-      };
-      prev.onclick = () => step(-1);
-      next.onclick = () => step(1);
-      rail.addEventListener("scroll", update, { passive: true });
-      update();
-    }
-
-    openFaq();
-    mountPrograms();
-
-    // Copy buttons (the Code box).
-    document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => {
-      b.onclick = async () => {
-        const out = b.closest("div")?.parentElement?.querySelector("[data-copied]");
-        try {
-          await navigator.clipboard.writeText(b.dataset.copy!);
-          if (out) out.textContent = "Copied";
-        } catch {
-          if (out) out.textContent = "Copy failed: select the link instead";
-        }
-        setTimeout(() => out && (out.textContent = ""), 2000);
-      };
-    });
-  }
-
-  // Programs (after Dogstudio): the hovered program lights up, the page burns to its tone
-  // from the cursor and the scene takes its shape. Touch screens pick by scroll instead.
-  let programsIO: IntersectionObserver | null = null;
-  function mountPrograms() {
-    programsIO?.disconnect();
-    const list = document.querySelector<HTMLElement>("[data-programs]");
-    const section = list?.closest("section");
-    if (!list || !section) return;
-    const rows = [...list.querySelectorAll<HTMLElement>("[data-program]")];
-    const panels = [...document.querySelectorAll<HTMLElement>("[data-program-panel]")];
-    let active = 0;
-    let engaged = false;
-    const send = (tone: string | null, hint: unknown, x?: number, y?: number) => {
-      document.dispatchEvent(new CustomEvent("tone", { detail: { tone, x, y } }));
-      document.dispatchEvent(new CustomEvent("stagehint", { detail: hint }));
-    };
-    const activate = (i: number, x?: number, y?: number) => {
-      if (i === active && engaged) return;
-      active = i;
-      engaged = true;
-      rows.forEach((r, j) => {
-        r.classList.toggle("is-active", j === i);
-        r.querySelector("button")?.setAttribute("aria-pressed", String(j === i));
-      });
-      panels.forEach((p, j) => p.classList.toggle("is-active", j === i));
-      const r = rows[i];
-      send(r.dataset.tone!, { shape: Number(r.dataset.shape), explode: Number(r.dataset.explode) }, x, y);
-    };
-    const release = () => {
-      if (!engaged) return;
-      engaged = false;
-      send(null, null);
-    };
-    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-    rows.forEach((r, i) => {
-      if (fine) r.addEventListener("pointerenter", (e) => activate(i, e.clientX, e.clientY));
-      r.querySelector("button")!.addEventListener("click", (e) => {
-        const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
-        activate(i, e.clientX || b.left + 40, e.clientY || b.top + b.height / 2);
-      });
-    });
-    programsIO = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.target === section) {
-            if (!e.isIntersecting) release();
-          } else if (!fine && e.isIntersecting) {
-            activate(rows.indexOf(e.target as HTMLElement));
-          }
-        }
-      },
-      { rootMargin: "-42% 0px -42% 0px" },
-    );
-    programsIO.observe(section);
-    if (!fine) rows.forEach((r) => programsIO!.observe(r));
-  }
-
-  // FAQ: a shared link to one answer opens it.
-  function openFaq() {
-    const el = location.hash && document.getElementById(location.hash.slice(1));
-    if (el instanceof HTMLDetailsElement) el.open = true;
-  }
-  addEventListener("hashchange", openFaq);
-
-  document.addEventListener("astro:page-load", mount);
+    const spacer = quest.querySelector<HTMLElement>(".intro-spacer");
+    if (document.documentElement.dataset.intro === "on" && overlay && spacer) stop.push(runBurn(overlay, spacer, overlay.querySelector("[data-burn-skip]")));
+    stop.push(mountHome(quest));
+  });
   document.addEventListener("astro:before-swap", () => {
-    stopBurn?.();
-    stopBurn = null;
+    stop.forEach((f) => f());
+    stop = [];
   });
 </script>

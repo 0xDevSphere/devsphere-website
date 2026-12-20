@@ -138,11 +138,13 @@ export function runBurn(overlay: HTMLElement, spacer: HTMLElement, skipBtn: HTML
   // 1.25x is visually identical for a noise field and roughly halves GPU work on retina.
   const resize = () => {
     const dpr = Math.min(devicePixelRatio || 1, 1.25);
-    canvas.width = Math.round(innerWidth * dpr);
-    canvas.height = Math.round(innerHeight * dpr);
+    // The sheet fills the TV's glass, not the window.
+    const w = overlay.clientWidth || innerWidth, h = overlay.clientHeight || innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uRes, canvas.width, canvas.height);
-    hud.size(innerWidth, innerHeight, dpr);
+    hud.size(w, h, dpr);
     kick();
   };
 

@@ -4,7 +4,7 @@ import "@fontsource-variable/archivo/standard.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "../styles/global.css";
-import Header from "../components/Header.astro";
+import Tv from "../components/Tv.astro";
 import Footer from "../components/Footer.astro";
 import { settings } from "../lib/site";
 
@@ -63,12 +63,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body class="text-ink">
     <canvas id="field" aria-hidden="true" transition:persist="field"></canvas>
-    <canvas
-      id="sphere"
-      role="img"
-      aria-label="A cloud of points shaped like a sphere. On the home page it unrolls into a git branch graph, then an orbit, as you scroll."
-      transition:persist="sphere"
-      transition:name="sphere"></canvas>
     <div class="grain" aria-hidden="true"></div>
     <a
       href="#main"
@@ -76,7 +70,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     >
       Skip to content
     </a>
-    <Header />
+    <Tv />
     <main id="main" class="mx-auto w-full max-w-[1440px] px-5 md:px-10">
       <slot />
     </main>
@@ -90,16 +84,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         field.dataset.mounted = "1";
         mountField(field);
       }
-    </script>
-    <script>
-      // three.js loads after first paint; the page is complete without it.
-      const canvas = document.getElementById("sphere") as HTMLCanvasElement | null;
-      const boot = () =>
-        import("../lib/sphere")
-          .then(({ mountSphere }) => canvas && mountSphere(canvas))
-          .catch(() => canvas?.remove()); // no WebGL: no scene, nothing else changes
-      if ("requestIdleCallback" in window) requestIdleCallback(boot, { timeout: 1200 });
-      else setTimeout(boot, 300);
     </script>
   </body>
 </html>

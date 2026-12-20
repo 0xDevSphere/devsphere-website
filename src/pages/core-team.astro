@@ -5,19 +5,11 @@ import PageHead from "../components/PageHead.astro";
 import Section from "../components/Section.astro";
 import Btn from "../components/Btn.astro";
 import { ordered } from "../lib/site";
-import { pintr } from "../lib/pintr";
-import { hash } from "../lib/hash";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { teamPlots } from "../lib/pintr";
 
 const team = await ordered("team");
 // Pintr-style line portraits, drawn from the same files and crop as the photos.
-const raw: { id: string; photo: string }[] = JSON.parse(readFileSync("src/content/data/team.json", "utf8"));
-const lines = Object.fromEntries(
-  await Promise.all(
-    raw.map(async (m) => [m.id, await pintr(resolve("src/content/data", m.photo), parseInt(hash(m.id), 16))] as const),
-  ),
-);
+const lines = await teamPlots();
 const handle = (url?: string) => url?.match(/github\.com\/([^/?#]+)/)?.[1];
 const groups = [
   { key: "core", title: "Core team" },
