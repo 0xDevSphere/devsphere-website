@@ -4,8 +4,8 @@ interface Props {
   stage?: string;
   id?: string;
   class?: string;
-  /** Background tone the page burns to while this section holds the viewport (lib/field.ts). */
-  tone?: "base" | "navy" | "oxblood" | "violet" | "graphite";
+  /** Backdrop tone while this section holds the viewport (lib/field.ts). */
+  tone?: "base" | "blue" | "wine" | "indigo" | "slate";
 }
 const { label, stage, id, class: cls = "", tone = "base" } = Astro.props;
 ---

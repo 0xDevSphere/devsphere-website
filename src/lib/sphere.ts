@@ -24,6 +24,7 @@ const CAM_Z = 8;
 // (desktop) or half-width (mobile). The renderer resolves them to world units.
 const DESKTOP: Record<string, Stage> = {
   hero: { shape: 0, x: 0.55, y: 0.02, s: 0.56, a: 1, explode: 0 },
+  "hero-art": { shape: 0, x: 0.55, y: 0.02, s: 0.56, a: 0, explode: 0.8 }, // the illustration holds the hero
   programs: { shape: 0, x: 0.5, y: 0, s: 0.5, a: 0.55, explode: 0.1 },
   track: { shape: 1, x: 0, y: 0.08, s: 0.0, a: 1, explode: 0 },
   voices: { shape: 2, x: 0.64, y: 0, s: 0.48, a: 0.8, explode: 0 },
@@ -33,6 +34,7 @@ const DESKTOP: Record<string, Stage> = {
 };
 const MOBILE: Record<string, Stage> = {
   hero: { shape: 0, x: 0.62, y: 0.62, s: 0.82, a: 0.5, explode: 0 },
+  "hero-art": { shape: 0, x: 0.62, y: 0.62, s: 0.82, a: 0, explode: 0.8 },
   programs: { shape: 0, x: 0, y: 0, s: 0.8, a: 0.16, explode: 0.4 },
   track: { shape: 1, x: 0, y: 0, s: 0.0, a: 0.55, explode: 0 },
   voices: { shape: 2, x: 0, y: 0.1, s: 0.9, a: 0.3, explode: 0 },

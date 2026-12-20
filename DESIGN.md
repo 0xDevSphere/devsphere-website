@@ -65,6 +65,12 @@ scroll, tap targets ≥ 44px.
   keyframes on `::view-transition-new(root)`, 2.2s smootherstep, from the click point or from the
   toggle when using the keyboard. A colour cross-fade takes over without View Transitions or with
   reduced motion. Port of MNEMOS-ZERO's `viewInk.ts`.
+- **Backdrop** (`lib/field.ts`): after Dogstudio, the Programs list owns colour. Hovering a
+  program (scrolling to it on touch) cross-fades the whole backdrop to that program's deep
+  gradient (blue, wine, indigo, slate) over 1.2s with a soft light behind the scene; every
+  other section stays on the plain paper tone. No splashes.
+- **Hero**: corner-bracket frame, tag strip, typed cursor. An optional illustration (line
+  art on light paper) goes in `src/assets/hero/`; it is inverted to light lines in dark mode.
 - CSS animates only transform/opacity; all motion sits behind `prefers-reduced-motion`.
 
 ## 7. Anti-patterns (BANNED)
