@@ -17,6 +17,7 @@ export async function documents() {
   return Promise.all(
     pages.map(async (p) => ({
       id: p.id === "apprenticeship" ? "apprentice-guide" : p.id.split("/").pop()!,
+      path: `/${p.id}`,
       title: p.data.title,
       deck: p.data.deck,
       Content: (await render(p)).Content,

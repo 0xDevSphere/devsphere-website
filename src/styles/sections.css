@@ -16,9 +16,6 @@ section {
 }
 /* the headline stands in the field on a screen */
 .board {
-  --wood: #7d5b55;
-  --wood-lit: #a27a68;
-  --wood-dark: #4b3642;
   position: relative;
   width: min(720px, 49vw);
 }
@@ -44,6 +41,7 @@ section {
   mask-repeat: no-repeat;
 }
 .cap {
+  position: relative;
   height: 18px;
   background: linear-gradient(var(--wood-lit) 6px, var(--wood) 6px 12px, var(--wood-dark) 12px);
 }

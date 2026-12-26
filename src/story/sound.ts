@@ -1,8 +1,7 @@
 // The valley's sounds: loops that fade with the hour, the season and the place. Recordings from Moodist (public/sounds/CREDITS.md).
 export type Place = { hour: number; inside: number; stop: number; season: string; fest: string };
 type Mix = Partial<Record<string, number>>;
-const KEY = "devsphere-sound",
-  CALLS = new Set(["owl", "wolf"]); // calls: once in a while, not on a loop
+const CALLS = new Set(["owl", "wolf"]); // calls: once in a while, not on a loop
 
 /** How loud each recording should be, 0 to 1. */
 export function mix({ hour, inside, stop, season, fest }: Place, burning = false): Mix {
@@ -39,14 +38,9 @@ export function mix({ hour, inside, stop, season, fest }: Place, burning = false
 }
 
 export function startSound(place: () => Place | undefined, buttons: HTMLElement[]) {
-  let on = false,
+  let on = false, // every visit starts muted, whatever was chosen last time
     ctx: AudioContext | null = null,
     master: GainNode;
-  try {
-    on = localStorage.getItem(KEY) === "on";
-  } catch {
-    /* private mode */
-  }
   const tracks = new Map<string, { gain: GainNode; buffer?: AudioBuffer; next: number }>();
   const show = () =>
     buttons.forEach((b) => {
@@ -108,11 +102,6 @@ export function startSound(place: () => Place | undefined, buttons: HTMLElement[
     b.addEventListener("click", (e) => {
       on = !on;
       e.stopPropagation();
-      try {
-        localStorage.setItem(KEY, on ? "on" : "off");
-      } catch {
-        /* private mode */
-      }
       show();
       if (on) wake();
       else ctx?.suspend();

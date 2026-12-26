@@ -46,17 +46,16 @@
   background: #5a0f1e;
   border-color: #2a0810;
 }
-[data-fest="halloween"] .board {
+[data-fest="halloween"] {
   --wood: #35253a;
   --wood-lit: #4d3850;
   --wood-dark: #0b0810;
 }
 [data-fest="halloween"][data-sky="night"] .house {
-  background: repeating-linear-gradient(90deg, #2a1f30 0 21px, #1f1625 21px 24px);
-  border-color: #0b0810;
-}
-[data-fest="halloween"] .house > h3 {
-  background: repeating-linear-gradient(0deg, #0000 0 12px, #0b0810 12px 15px), #251b2b;
+  --wall: #2a1f30;
+  --seam: #1f1625;
+  --roof: #251b2b;
+  --roof-dark: #0b0810;
 }
 [data-fest="halloween"] .person img {
   filter: grayscale(0.85) contrast(1.15) brightness(0.8);
@@ -149,7 +148,7 @@
     max-width: 170px;
   }
 }
-[data-sky="night"]:not([data-fest="halloween"]) .board {
+[data-sky="night"]:not([data-fest="halloween"]) {
   --wood: #55425f;
   --wood-lit: #75607c;
   --wood-dark: #2a2140;

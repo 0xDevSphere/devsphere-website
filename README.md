@@ -68,12 +68,21 @@ Events, team, notices and festival dates are edited in the admin panel at `/admi
 
 ## Where things are
 
+To change a section, open its file in `src/components/sections/` and the style file with the same subject. To add one, create
+the file, list it in `src/pages/index.astro`, and give it a place in `build()` in `src/story/index.ts`. Run `pnpm format` before you commit.
+
 | Path | What is there |
 |---|---|
-| `src/pages/index.astro` | The page: words, dialogs, menus |
-| `src/story/` | The valley: world, birds, people, welcome wall, sound, puzzles |
+| `src/pages/index.astro` | The home page: only the list of its parts, in order |
+| `src/components/sections/` | One file for each section: hero, programs, calendar, team and so on |
+| `src/components/shell/` | What surrounds them: header, footer, loader, welcome wall, dialogs |
+| `src/components/seo/`, `src/lib/seo.ts` | What search engines read |
+| `src/pages/[...page].astro` | Longer pages at their own address, from `src/content/pages/` |
+| `src/scripts/` | What the page does in the browser, one file for each job; `home.ts` starts it |
+| `src/styles/` | One file for each subject. `global.css` sets the order; phones are in `phone.css` |
+| `src/story/` | The valley: engine (`index.ts`), shaders, hours and seasons (`light.ts`), world, birds, sound, puzzles |
 | `src/lib/` | Git rules, stored content and its checks |
-| `src/pages/admin.astro`, `src/pages/api/` | The admin panel and its server part |
+| `src/pages/admin.astro`, `src/scripts/admin/`, `src/pages/api/` | The admin panel and its server part |
 | `docs/` | Requirements: [PRD.md](docs/PRD.md), [Word](docs/DevSphere-PRD.docx), [PDF](docs/DevSphere-PRD.pdf). Edit the first; `uv run --with python-docx scripts/prd.py` makes the other two |
 | [DESIGN.md](DESIGN.md) | Colours, type and the rules of the world |
 

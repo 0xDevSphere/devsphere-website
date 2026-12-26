@@ -8,8 +8,6 @@ dialog {
   width: min(760px, calc(100vw - 28px));
   max-height: 86dvh;
   margin: auto;
-  border: 0;
-  border-bottom: 6px solid var(--edge);
   color: var(--ink);
   background: var(--paper);
   overflow: auto;

@@ -5,7 +5,7 @@
 | Product | DevSphere club website, version 2 |
 | Author | Harshul Kala, Tech Lead, DevSphere |
 | Organisation | DevSphere, RV University |
-| Document version | 2.0, 26 December 2026 |
+| Document version | 2.1, 27 December 2026 |
 | Status | For review. Not yet approved by the core team |
 | Preview | https://devsphere-web-web.kiseki-kiroku.workers.dev |
 | Source code | https://github.com/l41n-pr0t0/DevSphere-web-web |
@@ -108,11 +108,11 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 | P3 | Explain in plain words why a command was refused | Must | Verified |
 | P4 | Remember progress on the visitor's own device | Should | Verified |
 | P5 | Give an award card with the visitor's GitHub username after all five | Must | Verified |
-| P6 | Let the visitor claim an award by emailing the card to the club | Must | Verified |
+| P6 | Let the visitor claim an award by emailing the card to the club, with or without a mail app | Must | Verified |
 | P7 | Publish what the awards are and how often they are given | Must | Open: club to decide |
 | P8 | Open the arcade only when the visitor asks for it | Must | Verified |
 
-The puzzles run in the visitor's browser and no results are stored on a server. Solving all five creates an award card on the visitor's device, and a button opens an email to the club with their GitHub profile filled in. The club inbox is the only record of claims.
+The puzzles run in the visitor's browser and no results are stored on a server. Solving all five creates an award card on the visitor's device, and a button opens an email to the club in Gmail with their GitHub profile filled in. The club inbox is the only record of claims.
 
 A visitor with technical skill could produce a card without solving the puzzles. Before giving a prize, a core member should ask the claimant to solve one puzzle in person. The scheme suits small awards and should not be used for prizes of real value.
 
@@ -161,6 +161,7 @@ A visitor with technical skill could produce a card without solving the puzzles.
 | Q4 | Fit every common phone and tablet, upright and sideways | Must | Partial: 136 simulated sizes pass; real devices pending |
 | Q5 | Work in Chrome, Edge, Firefox and Safari | Must | Partial: Chrome only so far |
 | Q6 | Stay readable when a dark-mode browser extension is on | Should | Partial: check with an extension pending |
+| Q7 | Give search engines a title, description and address for each page, a sitemap, and facts about the club, its questions and events | Should | Verified |
 
 ### 5.9 Seasons, festivals and sound
 
@@ -168,7 +169,7 @@ A visitor with technical skill could produce a card without solving the puzzles.
 |---|---|---|---|
 | A1 | Show winter, spring, summer or autumn by date | Must | Verified |
 | A2 | Dress the site for New Year, Holi, Eid al-Fitr, Halloween, Diwali and Christmas | Must | Partial: Eid dates are estimates |
-| A3 | Offer ambient sound that follows the hour, season and place, muted until the visitor turns it on | Must | Verified |
+| A3 | Offer ambient sound that follows the hour, season and place, muted at the start of every visit until the visitor turns it on | Must | Verified |
 | A4 | Open each visit with a welcome screen that clears when the visitor scrolls or presses Enter | Must | Verified |
 | A5 | Let visitors choose the time, season and festival on the welcome screen | Must | Verified |
 | A6 | Give each festival its own trees, decorations and falling petals, powder, leaves or snow | Must | Built |
@@ -260,3 +261,4 @@ The site is ready to launch when:
 | 1.2 | 26 December 2026 | Requirements for the built version |
 | 1.3 | 26 December 2026 | Restoring earlier saves; browser tests on GitHub |
 | 2.0 | 26 December 2026 | Restructured for core team review: evidence for each requirement, launch criteria, ownership risk, decisions |
+| 2.1 | 27 December 2026 | Changes after the first core team feedback: club logo, team list, wooden boards, new phone layout, award email. Search engine support and hosting on Vercel |

@@ -38,3 +38,4 @@ Full-stack · Smart contracts · DevRel · Design · Product · Infra / DevOps �
 ## Don't know anyone yet?
 
 Start by joining our events and contributing. That is how every current core member got here.
+Or write to us at [club_devsphere@rvu.edu.in](mailto:club_devsphere@rvu.edu.in?subject=Referral%20question).

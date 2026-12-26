@@ -480,13 +480,13 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     return a.x + (b.x - a.x) * (a.i === b.i ? t : t * (0.6 + 0.4 * t * (3 - 2 * t)));
   };
   await document.fonts.ready;
+  root.classList.add("story"); // before measuring: it changes the size of the sections
   layout();
   for (let f = 0; f < BEATS; f++) {
     flying(lead, f, { hero: true });
     flying(birds[0].s, f, {});
   }
   progress(0.95);
-  root.classList.add("story");
 
   const mouse = { x: -999, y: -999 };
   addEventListener(

@@ -14,7 +14,7 @@ At the end the raven lands on the tower and the beacon comes on. It set out alon
 **The branch you travel**: line, commits, flock and lights all follow how far you have come.
 
 ## Time
-Sky, sun, moon phase and page colours follow the visitor's own clock (`CLOCK` in `src/story/index.ts`; night is 18:18 to
+Sky, sun, moon phase and page colours follow the visitor's own clock (`CLOCK` in `src/story/light.ts`; night is 18:18 to
 05:36). The clock in the header moves the valley to any
 hour until it is told to use the visitor's time again. `?hour=21` in the address starts at another time.
 
@@ -43,7 +43,8 @@ Students walk the lane, stop, sit, use phones, cheer when a lamp lights and wave
 with the wind. The raven carries a soul lantern (cold blue fire); at the end it hangs in the tower and lights the beacon.
 
 ## Screens
-Wide: words beside the scene. Tall (`STACK` in `index.ts`, same rule in `global.css`): scene on top, words below. Sideways
+Wide: words beside the scene. Tall (`STACK` in `src/story/light.ts`, same rule in `src/styles/phone.css`): scene on top, and each card held at the
+bottom of the screen while the raven arrives, so no screen is empty. Sideways
 phones: narrower cards. `node tests/ui.mjs sizes` checks every phone and tablet size, both ways up.
 
 ## Palette
@@ -53,6 +54,13 @@ Muted, never neon. No green, no orange, no monochrome.
 
 ## Type
 Jersey 10 (headings, buttons, names) and Familjen Grotesk (everything read). Nothing else.
+
+## Boards
+Every box is a wooden board with one frame (`--wood`, `--frame` in `base.css`), like the one with the headline. Never a plain box with a coloured
+line on one side. In winter snow lies on them as an uneven drift. The team's two houses share one wall and one roof colour.
+
+## Logo
+The club's own mark (`src/components/Logo.astro`), top left on every page and as the browser icon. The raven is the guide, not the logo.
 
 ## Rules
 Square corners · no index numbers or decorative dots near headings · no filler or invented numbers ·

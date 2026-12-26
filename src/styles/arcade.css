@@ -216,6 +216,9 @@ output.won {
   border: 0;
   border-bottom: 5px solid var(--alt-edge);
 }
+.award .small {
+  margin-top: 14px;
+}
 .award canvas {
   display: block;
   width: 100%;

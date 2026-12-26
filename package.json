@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "db": "sh scripts/db.sh",
+    "format": "prettier --write .",
     "test": "node --test tests/git.test.ts",
     "test:ui": "node tests/ui.mjs",
     "test:admin": "node tests/admin.mjs"

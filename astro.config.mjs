@@ -17,9 +17,5 @@ export default defineConfig({
     "/login": { status: 302, destination: "/" },
     "/core-team": "/#team",
     "/join": "/#join",
-    "/apprenticeship": "/#apprenticeship",
-    "/careers": "/#careers",
-    "/code-of-conduct": "/#code-of-conduct",
-    "/safety/scam-warning": "/#scam-warning",
   },
 });

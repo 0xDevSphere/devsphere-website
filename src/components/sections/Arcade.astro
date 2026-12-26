@@ -62,8 +62,14 @@ const site = await settings();
           <a class="btn" download="devsphere-git-award.png" data-save>
             Save the card
           </a>
-          <a class="btn alt" data-claim data-mail={site.email}>
-            Email it to claim
+          <a class="btn alt" data-claim data-mail={site.email} target="_blank" rel="noopener">
+            Claim in Gmail
+          </a>
+        </p>
+        <p class="small">
+          Save the card, then attach it to your mail. Not on Gmail? Write to{" "}
+          <a class="linkish" data-write>
+            {site.email}
           </a>
         </p>
       </div>

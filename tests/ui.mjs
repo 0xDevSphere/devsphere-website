@@ -153,7 +153,7 @@ const parts = async () => {
       assert.match(await box.locator("[data-save]").getAttribute("href"), /^data:image\/png/);
       assert.match(
         decodeURIComponent(await box.locator("[data-claim]").getAttribute("href")),
-        /^mailto:club_devsphere@rvu\.edu\.in[\s\S]*github\.com\/octocat/,
+        /^https:\/\/mail\.google\.com\/[\s\S]*to=club_devsphere@rvu\.edu\.in[\s\S]*github\.com\/octocat/,
       );
       await box.getByRole("button", { name: "Leave" }).click();
     },
@@ -219,6 +219,10 @@ const sizes = async () => {
       const p = await open({ viewport: { width: 1280, height: 800 }, hasTouch: true });
       await ready(p);
       await p.evaluate(() => document.querySelectorAll("main details").forEach((d) => (d.open = true)));
+      // snow lies over the frames on purpose: only words that are cut off matter here
+      await p.addStyleTag({
+        content: "main .card::before { display: none !important; } .gate { transition: none !important; }",
+      });
       for (const s of all.filter((_, i) => i % 2 === half)) {
         const [width, height] = s.split("x").map(Number);
         await p.setViewportSize({ width, height });
@@ -429,6 +433,22 @@ const valley = async () => {
       await m.close();
     },
   );
+  await check("on a phone there is always something to read: no screen without a card", async () => {
+    const bare = await q.evaluate(async () => {
+      const out = [];
+      for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += innerHeight / 4) {
+        scrollTo({ top: y, behavior: "instant" });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const seen = [...document.querySelectorAll("main .card, .house, .rest, footer")].reduce((sum, e) => {
+          const b = e.getBoundingClientRect();
+          return sum + Math.max(0, Math.min(innerHeight, b.bottom) - Math.max(50, b.top));
+        }, 0);
+        if (seen < 90) out.push(`${Math.round(y)} px: ${Math.round(seen)}`);
+      }
+      return out;
+    });
+    assert.deepEqual(bare, []);
+  });
   await check("phone menu opens, jumps and closes", async () => {
     await q.locator(".menu summary").tap();
     await q.locator(".menu a", { hasText: "Team" }).tap();
@@ -504,6 +524,10 @@ const world = async () => {
       await p.locator(".tools-top > [data-sound]").click();
       assert.equal((await playing()).on, false);
       assert.equal(await p.locator(".tools-top > [data-sound]").getAttribute("aria-pressed"), "false");
+      await p.locator(".tools-top > [data-sound]").click();
+      await p.reload();
+      await ready(p);
+      assert.equal((await playing()).on, false, "a new visit starts muted");
     },
   );
   await check("every season and festival can be tried on, without errors", async () => {
@@ -653,6 +677,39 @@ const fallbacks = async () => {
   await p.close();
   const q = await open({ viewport: { width: 1280, height: 800 } }, "/#scam-warning");
   await check("old addresses open their document", () => q.waitForSelector("#scam-warning[open]"));
+  await check("search engines get the pages, the facts and one address for each", async () => {
+    const text = async (path) => (await fetch(BASE + path)).text();
+    const map = await text("/sitemap.xml"),
+      paths = [...map.matchAll(/<loc>https:\/\/[^/]+(.*?)<\/loc>/g)].map((m) => m[1]);
+    assert.deepEqual(paths.sort(), ["/", "/apprenticeship", "/careers", "/code-of-conduct", "/safety/scam-warning"]);
+    assert.match(await text("/robots.txt"), /Sitemap: https:/);
+    const titles = new Set();
+    for (const path of paths) {
+      const html = await text(path);
+      assert.equal(new URL(/rel="canonical" href="([^"]+)"/.exec(html)[1]).pathname, path);
+      assert.equal(html.match(/<h1/g).length, 1, path);
+      titles.add(/<title>([^<]+)/.exec(html)[1]);
+    }
+    assert.equal(titles.size, paths.length);
+    const facts = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(await text("/"))[1])[
+      "@graph"
+    ];
+    assert.deepEqual(
+      facts.slice(0, 3).map((f) => f["@type"]),
+      ["Organization", "WebSite", "FAQPage"],
+    );
+  });
+  await check("page links open a dialog on the home page and work alone", async () => {
+    const h = await open({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+    await h.locator('footer [data-open="careers"]').click();
+    await h.waitForSelector("#careers[open]");
+    assert.equal(new URL(h.url()).pathname, "/");
+    await h.goto(`${BASE}/careers`);
+    await noOverflow(h);
+    await h.locator('footer a[href="/code-of-conduct"]').click();
+    await h.waitForURL("**/code-of-conduct");
+    await h.close();
+  });
   await q.close();
   const r = await browser.newPage();
   await r.goto(`${BASE}/missing-page`);

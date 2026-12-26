@@ -1,0 +1,13 @@
+{
+  "name": "DevSphere, RV University",
+  "short_name": "DevSphere",
+  "description": "The open source and Web3 club of RV University.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#fbf4e6",
+  "theme_color": "#28325a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -13,7 +13,7 @@
     width: min(680px, 100%);
     max-height: max(66svh, min(100svh - 56px, 660px));
     margin: auto auto 0;
-    padding: 0 16px calc(12px + env(safe-area-inset-bottom));
+    padding: 0 12px calc(8px + env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
     transform-origin: bottom;
@@ -78,10 +78,6 @@
     display: block;
     min-width: 0;
   }
-  section {
-    align-items: flex-end;
-    padding-block: 74svh 50svh;
-  }
   .card,
   .track .card,
   .voices .card,
@@ -90,10 +86,114 @@
     width: min(680px, 100%);
     margin-inline: auto;
   }
+  :root {
+    --frame: 8px;
+  }
+  /* one screen per section: the picture above, its card held at the bottom of the screen while the raven arrives */
+  section {
+    display: block;
+    min-height: 0;
+    padding-block: 0;
+  }
+  .story :is(.stop, .track) > .wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 118svh;
+    padding-top: 26svh;
+  }
+  .story :is(.stop, .track) .card {
+    position: sticky;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  html:not(.story) section {
+    padding-block: 28px;
+  }
+  .card {
+    padding: 16px 18px 18px;
+  }
+  .card > * + * {
+    margin-top: 10px;
+  }
+  .card > .acts {
+    margin-top: 16px;
+  }
+  h2 {
+    font-size: clamp(38px, 11vw, 60px);
+  }
   .hero {
-    align-items: flex-start;
-    padding-block: calc(78px + env(safe-area-inset-top)) 0;
-    min-height: 120svh;
+    padding-block: calc(70px + env(safe-area-inset-top)) 0;
+  }
+  .story .hero {
+    min-height: 100svh;
+  }
+  .board .rest {
+    margin-top: max(24svh, 100svh - 470px);
+    padding: 16px 18px 18px;
+    background: var(--paper);
+    border: var(--frame) solid var(--wood);
+    border-top-color: var(--wood-lit);
+    outline: 3px solid var(--wood-dark);
+    outline-offset: -3px;
+  }
+  .team {
+    padding-block: 40svh 0;
+  }
+  .house {
+    margin-top: 44px;
+  }
+  .story .last > .wrap {
+    min-height: 104svh;
+  }
+  footer {
+    padding: 14px 0 0;
+  }
+  footer .bar {
+    padding: 8px 18px calc(10px + env(safe-area-inset-bottom));
+  }
+  /* the arcade's card is part of the row here, so it does not wait for the raven */
+  .story .gate {
+    transform: none;
+    transition: none;
+  }
+  /* the header is one bar, so nothing shows between its parts */
+  header.top {
+    inset: 0 0 auto;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    background: #28325a;
+    pointer-events: auto;
+  }
+  header.top::before {
+    inset: 100% 0 auto;
+  }
+  .tools-top,
+  .logo {
+    color: #fbf4e6;
+    background: none;
+  }
+  .tools-top :is(.dial, .menu nav) {
+    color: var(--ink);
+  }
+  .tools-top > details[open] > summary,
+  .tools-top > details > summary:hover {
+    color: #28325a;
+    background: #fbf4e6;
+  }
+  .dial,
+  .menu nav {
+    top: 50px;
+  }
+  .partners .logos {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .partners .logos li {
+    height: 74px;
+    padding: 8px 10px;
+  }
+  .week,
+  .days {
+    gap: 3px;
   }
   .board,
   .board[data-stand] {
@@ -122,12 +222,6 @@
     border: 8px solid var(--wood);
     border-bottom-color: var(--wood-dark);
   }
-  .board .rest {
-    margin-top: 40svh;
-    padding: 20px;
-    background: var(--paper);
-    border-bottom: 6px solid var(--edge);
-  }
   .lead {
     margin-top: 0;
   }
@@ -141,15 +235,6 @@
   }
   .say {
     font-size: 22px;
-  }
-  .team {
-    padding-block: 66svh 30svh;
-  }
-  .last {
-    min-height: 130svh;
-  }
-  footer {
-    padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 600px) {
@@ -170,6 +255,19 @@
   }
   .house ul {
     gap: 12px;
+    padding-top: 18px;
+  }
+  .person:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    grid-template: auto auto 1fr / calc(50% - 6px) minmax(0, 1fr);
+  }
+  .person:last-child:nth-child(odd) > :first-child {
+    grid-row: 1 / -1;
+    border-bottom: 0;
+    border-right: 4px solid var(--wood-dark);
+  }
+  .person:last-child:nth-child(odd) {
+    padding-bottom: 0;
   }
   .person h4 {
     font-size: 25px;
@@ -186,6 +284,12 @@
 }
 /* phones on their side: less air around everything */
 @media (min-aspect-ratio: 1/1) and (max-height: 560px) and (min-width: 481px) {
+  :root {
+    --frame: 8px;
+  }
+  .card {
+    padding: 14px 16px 16px;
+  }
   section {
     min-height: 230svh;
     padding-block: 76px;

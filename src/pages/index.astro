@@ -20,6 +20,8 @@ import Faq from "../components/sections/Faq.astro";
 import Join from "../components/sections/Join.astro";
 import { publicSite } from "../lib/store";
 import { spans } from "../lib/schema";
+import { homeFacts } from "../lib/seo";
+import Facts from "../components/seo/Facts.astro";
 
 export const prerender = false; // events, team and notice come from the admin panel
 
@@ -36,6 +38,7 @@ const data = JSON.stringify({ events: live.events, notice: live.notice, feasts }
 
 <Base>
   <FirstPaint slot="head" feasts={feasts} />
+  <Facts slot="head" facts={await homeFacts(live, Astro.site!)} />
 
   <Loader />
   <Welcome live={live} />

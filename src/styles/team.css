@@ -4,38 +4,46 @@
   padding-block: 40svh 60svh;
 }
 .house {
+  --wall: #eadfcd;
+  --seam: #decfb9;
+  --roof: #4f6690;
+  --roof-dark: #3e5279;
   margin-top: 120px;
-  padding: 0 clamp(14px, 2vw, 28px) 26px;
-  background: repeating-linear-gradient(90deg, #f1e4d0 0 21px, #e5d4be 21px 24px);
-  border-bottom: 9px solid #7a84a3;
+  padding: 0 clamp(14px, 2vw, 28px) 30px;
+  background: repeating-linear-gradient(var(--wall) 0 45px, var(--seam) 45px 48px);
+  border: solid var(--wood-dark);
+  border-width: 0 4px 10px;
 }
+/* shingles: every second row is shifted by half */
 .house > h3 {
-  margin-inline: calc(clamp(14px, 2vw, 28px) * -1 - 14px);
-  padding: 20px 34px 22px;
+  margin-inline: calc(clamp(14px, 2vw, 28px) * -1 - 18px);
+  padding: 20px 38px 24px;
   font: 400 46px/1 var(--pixel);
   color: #fbf4e6;
   background:
-    repeating-linear-gradient(0deg, #0000 0 12px, #33436a 12px 15px),
-    repeating-linear-gradient(90deg, #465a85 0 27px, #3d507a 27px 30px);
-  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
-}
-.house:last-child > h3 {
-  background:
-    repeating-linear-gradient(0deg, #0000 0 12px, #4b3d55 12px 15px),
-    repeating-linear-gradient(90deg, #7d7180 0 27px, #736777 27px 30px);
+    linear-gradient(var(--roof-dark) 0 0) 0 100% / 100% 6px no-repeat,
+    repeating-linear-gradient(#0000 0 14px, var(--roof-dark) 14px 16px),
+    conic-gradient(from 270deg at 2px 16px, var(--roof-dark) 25%, #0000 0) 0 0 / 36px 32px,
+    conic-gradient(from 270deg at 2px 16px, var(--roof-dark) 25%, #0000 0) 18px 16px / 36px 32px,
+    var(--roof);
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 100%, 0 100%);
 }
 .house ul {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 30px clamp(12px, 1.6vw, 24px);
   padding-top: 32px;
 }
 .person {
+  flex: 1 1 180px;
+  max-width: 270px;
   position: relative;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template: auto auto 1fr auto / minmax(0, 1fr);
   background: var(--paper);
   padding-bottom: 8px;
+  border: 4px solid var(--wood-dark);
   transition: transform 0.14s steps(3);
 }
 .nophoto {
@@ -53,8 +61,7 @@
   aspect-ratio: 1;
   image-rendering: pixelated;
   background: #b7d0dc;
-  border: 8px solid #47527a;
-  border-bottom: 12px solid #2b3350;
+  border-bottom: 4px solid var(--wood-dark);
 }
 .person:hover {
   transform: translateY(-6px);
@@ -88,6 +95,7 @@
 }
 .links {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   min-height: 48px;
 }
@@ -134,7 +142,10 @@
   }
 }
 [data-sky="night"] .house {
-  background: repeating-linear-gradient(90deg, #6c6a92 0 21px, #5d5b85 21px 24px);
+  --wall: #46548a;
+  --seam: #3e4b7e;
+  --roof: #33426f;
+  --roof-dark: #28355d;
 }
 [data-sky="night"] .person img {
   background: #8fa9c4;
@@ -142,14 +153,13 @@
 [data-sky="night"] .person:hover img {
   background: #f7cf6b;
 }
-@media (max-width: 1100px) {
-  .house ul {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
 @media (max-width: 640px) {
   .house ul {
-    grid-template-columns: 1fr 1fr;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .person {
+    max-width: none;
   }
   .house > h3 {
     font-size: 38px;

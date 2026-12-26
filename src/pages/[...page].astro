@@ -1,0 +1,45 @@
+---
+// The longer pages (src/content/pages) at their own address: /careers, /safety/scam-warning and so on.
+// On the home page the same text opens in a dialog.
+import { getCollection, render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Logo from "../components/Logo.astro";
+import Footer from "../components/shell/Footer.astro";
+import "../styles/document.css";
+
+export async function getStaticPaths() {
+  return (await getCollection("pages")).map((entry) => ({ params: { page: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { title, deck, description, cta } = entry.data;
+const { Content } = await render(entry);
+---
+
+<Base title={`${title} | DevSphere`} description={description}>
+  <header class="top">
+    <a class="logo" href="/" aria-label="DevSphere, home page">
+      <Logo />
+      DevSphere
+    </a>
+  </header>
+  <main class="document">
+    <article class="card">
+      <h1>{title}</h1>
+      <p>
+        <strong>{deck}</strong>
+      </p>
+      <Content />
+      <p class="acts">
+        {cta && (
+          <a class="btn" href={cta.href} target="_blank" rel="noopener">
+            {cta.label}
+          </a>
+        )}
+        <a class="btn alt" href="/">
+          Back to the home page
+        </a>
+      </p>
+    </article>
+  </main>
+  <Footer />
+</Base>

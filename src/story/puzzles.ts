@@ -218,8 +218,15 @@ export function startPuzzles(
     b.imageSmoothingEnabled = false;
     b.drawImage(c, 0, 0, 1280, 720);
     $<HTMLAnchorElement>("[data-save]").href = big.toDataURL("image/png");
-    const mail = $<HTMLAnchorElement>("[data-claim]");
-    mail.href = `mailto:${mail.dataset.mail}?subject=${encodeURIComponent("Git puzzle award claim")}&body=${encodeURIComponent(`Hi DevSphere,\n\nI solved all five Git puzzles on ${day}.\nMy GitHub: https://github.com/${who}\n\nMy award card is attached.\n`)}`;
+    // Gmail in the browser first: mailto does nothing for visitors who have no mail app set up
+    const claim = $<HTMLAnchorElement>("[data-claim]"),
+      to = claim.dataset.mail!,
+      subject = encodeURIComponent("Git puzzle award claim"),
+      body = encodeURIComponent(
+        `Hi DevSphere,\n\nI solved all five Git puzzles on ${day}.\nMy GitHub: https://github.com/${who}\n\nMy award card is attached.\n`,
+      );
+    claim.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${subject}&body=${body}`;
+    $<HTMLAnchorElement>("[data-write]").href = `mailto:${to}?subject=${subject}&body=${body}`;
   };
   start(level);
   return { pick: (i: number) => start(LEVELS[i]) };

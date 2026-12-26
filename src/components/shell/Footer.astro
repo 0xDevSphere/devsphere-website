@@ -15,7 +15,7 @@ const docs = await documents();
         </li>
       ))}
       <li>
-        <a href={`mailto:${site.email}`}>Email</a>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
       </li>
     </ul>
     <ul>
@@ -23,9 +23,9 @@ const docs = await documents();
         .filter((d) => !["apprentice-guide", "scam-warning"].includes(d.id))
         .map((d) => (
           <li>
-            <button type="button" data-open={d.id}>
+            <a href={d.path} data-open={d.id}>
               {d.title}
-            </button>
+            </a>
           </li>
         ))}
     </ul>

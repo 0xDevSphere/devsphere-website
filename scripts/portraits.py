@@ -11,7 +11,7 @@ N, SS = 72, 8                  # portrait size in px, and how much larger we wor
 EYE_Y, FACE_H = 0.43, 0.36     # where the eyes sit, and forehead-to-chin as a share of the picture
 COLORS = 22
 # a few photos need light: gamma, saturation
-TUNE = {"sam": (1.55, 0.9), "priyanka": (1.15, 1.05), "amith": (1.15, 1.05), "Taufeeq": (1.3, 0.8), "yashas": (1.15, 1.1), "rabiya": (1.15, 1.05)}
+TUNE = {"aishwarya": (0.85, 1.0), "sam": (1.55, 0.9), "priyanka": (1.15, 1.05), "amith": (1.15, 1.05), "Taufeeq": (1.3, 0.8), "yashas": (1.15, 1.1)}
 RELIGHT = {"sam": (143, 148), "amith": (142, 149), "priyanka": (144, 150)}   # Lab a, b of the skin
 
 mesh = mp.solutions.face_mesh.FaceMesh(static_image_mode=True, min_detection_confidence=0.2)

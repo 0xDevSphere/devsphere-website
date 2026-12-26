@@ -39,13 +39,14 @@
     "bio": "Handles the club's public relations."
   },
   {
-    "id": "rabiya",
-    "name": "Rabiya",
-    "role": "Core Team",
+    "id": "aishwarya",
+    "name": "Aishwarya Kandukuri",
+    "role": "Design Lead",
     "group": "core",
-    "photo": "/team/rabiya.png",
+    "photo": "/team/aishwarya.png",
+    "linkedin": "https://www.linkedin.com/in/aishwarya-kandukuri-9423703a8",
     "order": 5,
-    "bio": "Part of the core team that runs the club."
+    "bio": "Leads the club's design work."
   },
   {
     "id": "merin",
@@ -66,7 +67,9 @@
     "linkedin": "https://linkedin.com/in/taufeeq",
     "github": "https://github.com/0xtaufeeq",
     "order": 7,
-    "bio": "Founded DevSphere and now advises the team."
+    "bio": "Founded DevSphere and now advises the team.",
+    "x": "https://x.com/0xtaufeeq",
+    "instagram": "https://instagram.com/0xtaufeeq"
   },
   {
     "id": "samarth",
@@ -88,7 +91,8 @@
     "linkedin": "https://www.linkedin.com/in/ritam-rao-86503a2b6",
     "github": "https://github.com/RitamRoa",
     "order": 9,
-    "bio": "Advises the core team."
+    "bio": "Advises the core team.",
+    "instagram": "https://www.instagram.com/ritam.roa"
   },
   {
     "id": "yashas",

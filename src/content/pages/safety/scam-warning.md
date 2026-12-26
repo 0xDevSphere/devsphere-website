@@ -24,7 +24,7 @@ We have received reports of people impersonating DevSphere and asking for paymen
 1. Do not pay or share personal information.
 2. Take screenshots and save the scammer's profile link.
 3. Report the account on the platform.
-4. Tell us at [club_devsphere@rvu.edu.in](mailto:club_devsphere@rvu.edu.in).
+4. Tell us at [club_devsphere@rvu.edu.in](mailto:club_devsphere@rvu.edu.in?subject=Report%20Scam%20-%20DevSphere).
 
 ## Payments and membership
 

@@ -16,6 +16,8 @@ const team = defineCollection({
     photo: z.string(), // the pixel portrait in public/team, made by scripts/portraits.py
     linkedin: z.url().optional(),
     github: z.url().optional(),
+    instagram: z.url().optional(),
+    x: z.url().optional(),
     order: z.number(),
   }),
 });
