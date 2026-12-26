@@ -5,18 +5,19 @@ import { z } from "astro/zod";
 // Every editable piece of the site lives in src/content/. Components never
 // hardcode copy. A git-based CMS (see CMS.md) edits these files directly.
 
+// The team here is the starting point; once someone saves in /admin, the saved copy is shown instead.
 const team = defineCollection({
   loader: file("src/content/data/team.json"),
-  schema: ({ image }) =>
-    z.object({
+  schema: z.object({
       name: z.string(),
       role: z.string(),
       group: z.enum(["core", "advisor"]),
-      photo: image(),
+      bio: z.string(),
+      photo: z.string(), // the pixel portrait in public/team, made by scripts/portraits.py
       linkedin: z.url().optional(),
       github: z.url().optional(),
       order: z.number(),
-    }),
+  }),
 });
 
 const testimonials = defineCollection({
@@ -31,7 +32,7 @@ const testimonials = defineCollection({
 
 const faq = defineCollection({
   loader: file("src/content/data/faq.json"),
-  schema: z.object({ question: z.string(), answer: z.string(), order: z.number() }),
+  schema: z.object({ question: z.string(), short: z.string(), answer: z.string(), order: z.number() }),
 });
 
 const programs = defineCollection({

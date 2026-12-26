@@ -1,16 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
-import PageHead from "../components/PageHead.astro";
-import Btn from "../components/Btn.astro";
 ---
-<Base title="Not found">
-  <PageHead
-    title="fatal: no such ref"
-    deck="That page doesn't exist, or it moved when the site was rebuilt."
-  >
-    <div class="fade-up mt-9 flex flex-wrap gap-3" style="--d:320ms">
-      <Btn href="/" >Back to main</Btn>
-      <Btn href="/core-team" variant="line">Meet the team</Btn>
-    </div>
-  </PageHead>
+<Base title="Page not found | DevSphere">
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>This page flew off</h1>
+        <div class="card"><p>The address is wrong, or the page moved when the site was rebuilt.</p><p class="acts"><a class="btn" href="/">Back to DevSphere</a></p></div>
+      </div>
+    </section>
+  </main>
 </Base>

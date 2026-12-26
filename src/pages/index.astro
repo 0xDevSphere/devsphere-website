@@ -1,220 +1,366 @@
 ---
+import { getCollection, render } from "astro:content";
 import Base from "../layouts/Base.astro";
-import Btn from "../components/Btn.astro";
-import Octicon from "../components/Octicon.astro";
 import { settings, ordered } from "../lib/site";
-import { teamPlots } from "../lib/pintr";
-import { hash } from "../lib/hash";
-import { COMMITS } from "../game/zones.js";
+import { LEVELS } from "../lib/git";
+import Links from "../components/Links.astro";
+import { publicSite } from "../lib/store";
+import { spans } from "../lib/schema";
+
+export const prerender = false; // events, team and notice come from the admin panel
 
 const site = await settings();
-const [programs, testimonials, faq, partners, team] = await Promise.all([
-  ordered("programs"),
-  ordered("testimonials"),
-  ordered("faq"),
-  ordered("partners"),
-  ordered("team"),
+const [programs, voices, faq, partners, pages, live] = await Promise.all([
+  ordered("programs"), ordered("testimonials"), ordered("faq"), ordered("partners"), getCollection("pages"), publicSite(),
 ]);
-const plots = await teamPlots();
-const github = site.socials.find((s) => s.label === "GitHub")?.href ?? "https://github.com/0xDevSphere";
-const handle = (url?: string) => url?.match(/github\.com\/([^/?#]+)/)?.[1];
+const { team } = live, feasts = spans(live.festivals);
+const data = JSON.stringify({ events: live.events, notice: live.notice, feasts }).replaceAll("<", "\\u003c");
+const docs = await Promise.all(pages.map(async (p) => ({ id: p.id === "apprenticeship" ? "apprentice-guide" : p.id.split("/").pop()!, title: p.data.title, deck: p.data.deck, Content: (await render(p)).Content })));
+
 const steps = [
   ["git fork", "Apply", "Any member can apply to the track with one form."],
   ["git commit", "Ship with a mentor", "Real tasks matched to what you want to learn."],
   ["git review", "Monthly review", "Every task earns points. The best work is featured each month."],
   ["git merge", "Lead", "After three months, apply for the core team."],
 ];
-const stepIcons = ["fork", "commit", "review", "merge"] as const;
-const badges = [
-  ["first-commit", "First commit"],
-  ["forked", "Forked"],
-  ["reviewed", "Reviewed"],
-  ["merged", "Merged"],
-  ["met-team", "Met the team"],
-  ["shipped", "Pushed to main"],
-] as const;
+const groups = [["core", "Core team"], ["advisor", "Founders and advisors"]] as const;
+// what the club does, as a branch: it leaves main, does the work and comes back
+const path = [["Learn Git", "#workshops"], ["Build at a hackathon", "#hackathons"], ["Merge a pull request", "#open-source"], ["Lead the next batch", "#apprenticeship"]];
+const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticeship", "#apprenticeship"], ["Puzzles", "#puzzles"], ["Team", "#team"], ["FAQ", "#faq"]];
 ---
 <Base>
-  <!-- Burn intro (StartUp01 port): a HUD printed on a sheet over the glass (lib/hud.ts); scrolling burns it -->
-  <div class="burn-overlay bg-ink text-paper" data-burn role="dialog" aria-label="Introduction">
-    <canvas class="pointer-events-none absolute inset-0 size-full"></canvas>
-    <h2 class="sr-only">DevSphere, the open source and Web3 club of RV University</h2>
-    <div data-burn-labels class="mono absolute inset-x-0 bottom-0 flex items-center justify-between gap-6 px-6 pb-6 text-xs uppercase tracking-[0.22em] md:px-14 md:pb-10">
-      <p class="ink-after flex items-center gap-3 border-b border-current pb-1">
-        Scroll to open
-        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3.5l5 4 5-4" /><path d="M3 8.5l5 4 5-4" /></svg>
-      </p>
-      <button type="button" data-burn-skip class="flex min-h-11 items-center gap-3 border-b border-current uppercase">
-        Skip intro
-        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11" /><path d="M9 4l4 4-4 4" /></svg>
-      </button>
+  <script is:inline slot="head" define:vars={{ feasts }}>
+    // Day or night follows the visitor's own clock (?hour=21 shows another time). Set before the first paint.
+    (function () { var q = parseFloat(new URLSearchParams(location.search).get("hour")), d = new Date(), h = q >= 0 && q < 24 ? q : d.getHours() + d.getMinutes() / 60; document.documentElement.dataset.sky = h < 5.6 || h >= 18.3 ? "night" : "day"; })();
+    // The season and festival follow the visitor's date (?season=winter&festival=diwali shows another).
+    window.__feasts = feasts;
+    window.__today = function (d) { var m = d.getMonth(), t = d.getFullYear() + "-" + ("0" + (m + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), f = feasts.filter(function (x) { return x[2] <= t && t <= x[3]; })[0]; return { season: ["winter", "spring", "summer", "autumn"][Math.floor(((m + 1) % 12) / 3)], fest: f ? f[0] : "" }; };
+    (function () { var n = window.__today(new Date()), q = new URLSearchParams(location.search), d = document.documentElement.dataset; d.season = q.get("season") || n.season; d.fest = q.get("festival") || n.fest; })();
+    // The loader only shows when the valley can run; everything below it is plain HTML.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("boot");
+    history.scrollRestoration = "manual";
+  </script>
+
+  <div id="loader" role="status"><canvas width="152" height="56" aria-hidden="true"></canvas><p><span class="sr">Loading </span><span data-pct>0</span>%</p></div>
+  <script is:inline>
+    // A raven walks the wire and the lamps come on behind it as the real work finishes. Inline, so it paints first.
+    (function () {
+      var root = document.documentElement, box = document.getElementById("loader"), g = box.querySelector("canvas").getContext("2d"), out = box.querySelector("[data-pct]");
+      var bird = ["............###...", "...........#o###..", "...........#######", "..........yyyy..##", "........##yyyy....", "......#######.....", "....########......", "..#########.......", "####..##..........", "......#.#........."], tone = { "#": "#28325a", y: "#e2b23c", o: "#f6ead6" };
+      var goal = 0.05, now = 0, done;
+      function wire(x) { return Math.round(26 + 14 * 4 * (x / 152) * (1 - x / 152) * 0.5); }
+      function leave() { root.classList.remove("boot"); if (done) { done(); done = null; } }
+      function tick(t) {
+        if (!root.classList.contains("boot")) return;
+        now = Math.min(goal, now + Math.max(0.006, (goal - now) * 0.12));
+        g.clearRect(0, 0, 152, 56);
+        for (var x = 0; x < 152; x++) { g.fillStyle = "#28325a"; g.fillRect(x, wire(x), 1, 1); }
+        for (var i = 0; i < 8; i++) { var X = 10 + i * 19, Y = wire(X), on = now * 152 > X; g.fillStyle = "#28325a"; g.fillRect(X, Y, 1, 4); g.fillRect(X - 3, Y + 4, 7, 9); g.fillStyle = on ? "#f2c14e" : "#c9b7ae"; g.fillRect(X - 2, Y + 6, 5, 6); }
+        var bx = Math.round(now * 134), hop = Math.floor(t / 110) % 2 && now < 1 ? 1 : 0;
+        bird.forEach(function (r, y) { for (var x = 0; x < r.length; x++) if (tone[r[x]]) { g.fillStyle = tone[r[x]]; g.fillRect(bx + x, wire(bx + 8) - 10 + y - hop, 1, 1); } });
+        out.textContent = Math.round(now * 100);
+        if (now >= 1 && done) return leave();
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      window.__load = { set: function (p) { goal = Math.max(goal, p); }, end: function (cb) { goal = 1; done = cb; if (!root.classList.contains("boot")) leave(); }, skip: leave };
+      setTimeout(leave, 9000); // never hold the page hostage
+    })();
+  </script>
+
+  <div id="welcome"><canvas aria-hidden="true"></canvas><div><button type="button" class="btn" data-enter>Enter</button><p>or scroll</p></div></div>
+  <canvas id="valley" aria-hidden="true"></canvas>
+  <script is:inline type="application/json" id="live" set:html={data}></script>
+  <a class="sr skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="logo" href="#main" aria-label="DevSphere, top of page">
+      <svg viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fbf4e6" d="M6 0h3v1h1v1h2v1h-2v1h-1v2h-1v1h-1v1h-3v1h-4v-1h1v-1h2v-2h1v-1h1v-1h1z" /><path fill="#e2b23c" d="M5 3h4v1h-4z" /><path fill="#28325a" d="M8 1h1v1h-1z" /></svg>
+      DevSphere
+    </a>
+    <p class="lit" aria-hidden="true" hidden><svg viewBox="0 0 10 14" shape-rendering="crispEdges"><path fill="#7381a8" d="M4 0h2v1h1v2h1v1h1v1H1V4h1V3h1V1h1zM1 5h8v9H1z" /><path fill="#3fbfc6" d="M2 6h6v6H2z" /><path fill="#e8fffc" d="M4 8h2v4H4z" /></svg><span></span></p>
+    <div class="tools-top">
+      <nav class="nav" aria-label="Main">{menu.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
+      <details class="clock">
+        <summary aria-label="Change the time, season or festival">
+          <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#28325a" d="M7 1h10v2h3v3h2v3h1v6h-1v3h-2v3h-3v2H7v-2H4v-3H2v-3H1V9h1V6h2V3h3z" /><path fill="#fbf4e6" d="M8 4h8v1h2v2h2v3h1v4h-1v3h-2v2h-2v1H8v-1H6v-2H4v-3H3v-4h1V7h2V5h2z" /><path data-hand="hour" fill="#28325a" d="M11 7h2v6h-2z" /><path data-hand="minute" fill="#a83a63" d="M11 4h2v9h-2z" /></svg>
+          <time data-now></time>
+        </summary>
+        <div class="dial">
+          <label for="hour">Time in the valley</label>
+          <input id="hour" type="range" min="0" max="23.75" step="0.25" />
+          <label for="season">Season</label>
+          <select id="season"><option value="">Today’s season</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option></select>
+          <label for="fest">Festival</label>
+          <select id="fest"><option value="auto">Today’s festival, if any</option><option value="">None</option>{live.festivals.map((f) => <option value={f.id}>{f.name}</option>)}</select>
+          <p class="acts"><button type="button" class="btn alt" data-real>Back to now</button><button type="button" class="btn alt sound small-only" data-sound aria-pressed="true"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 2h2v12H7v-1H6v-1H5v-1H1V5h4V4h1V3h1z" /><path class="waves" d="M11 5h1v1h1v4h-1v1h-1V9h1V7h-1zM13 3h1v1h1v8h-1v1h-1v-2h1V5h-1z" /><path class="cross" d="M10 5h2v2h2V5h2v2h-2v2h2v2h-2V9h-2v2h-2V9h2V7h-2z" /></svg>Sound</button></p>
+        </div>
+      </details>
+      <button type="button" class="sound" data-sound aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 2h2v12H7v-1H6v-1H5v-1H1V5h4V4h1V3h1z" /><path class="waves" d="M11 5h1v1h1v4h-1v1h-1V9h1V7h-1zM13 3h1v1h1v8h-1v1h-1v-2h1V5h-1z" /><path class="cross" d="M10 5h2v2h2V5h2v2h-2v2h2v2h-2V9h-2v2h-2V9h2V7h-2z" /></svg></button>
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main, small screens">{menu.map(([t, h]) => <a href={h}>{t}</a>)}</nav>
+      </details>
+      <a class="join" href="#join">Join</a>
     </div>
-  </div>
+  </header>
 
-  <!-- The level (src/game): the canvas fills the glass; scroll length is the walk -->
-  <div class="quest" data-quest>
-    <div class="intro-spacer" aria-hidden="true"></div>
-    <div class="quest-view" aria-hidden="true"><canvas data-quest-canvas tabindex="-1"></canvas></div>
-
-    <!-- HUD: where you are, what you have done -->
-    <div class="hud mono" data-hud aria-live="polite">
-      <p class="hud-repo"><Octicon name="repo" size={14} /> 0xDevSphere / devsphere <span class="branch" data-branch>main</span> <span class="text-ink-soft">@harshul, tech lead</span></p>
-      <div class="hud-graph" aria-label="Contributions">
-        <ol class="graph" data-graph>{COMMITS.map(() => <li></li>)}</ol>
-        <p><span class="tabular" data-count>0</span> / {COMMITS.length} contributions</p>
+  <main id="main">
+    <section class="hero" data-stop>
+      <div class="wrap">
+        <div class="board">
+          <h1>Open source starts with one small commit</h1>
+          <div class="rest">
+            <p class="lead">RV University’s open source and Web3 club. Learn Git, build at hackathons, get real work merged. Free for every RVU student.</p>
+            <p class="acts"><a class="btn" href={site.joinForm} target="_blank" rel="noopener">Join DevSphere</a><a class="btn alt" href="#puzzles">Play a Git puzzle</a></p>
+            <ol class="path" aria-label="What you do here">{path.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ol>
+          </div>
+        </div>
+        <a class="cloth" href="#calendar" data-notice hidden></a>
       </div>
+    </section>
+
+    <div id="programs">
+      {programs.map((p, i) => (
+        <section class:list={["stop", i % 2 === 0 && "right"]} id={p.id} data-stop>
+          <div class="wrap">
+            <div class="card">
+              <h2>{p.data.title}</h2>
+              <p>{p.data.body}</p>
+              <details class="term"><summary>What to expect<svg viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v4h4v2h-4v4h-2v-4h-4v-2h4z" /></svg></summary><ul>{p.data.points.map((x, i) => <li style={`--i:${i}`}>{x}</li>)}</ul></details>
+            </div>
+          </div>
+        </section>
+      ))}
     </div>
-    <p class="toast mono" data-toast role="status" aria-live="polite"></p>
-    <div class="pad" data-pad aria-hidden="true">
-      <button type="button" data-key="ArrowLeft" aria-label="Walk left"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M10 3L4 8l6 5z" /></svg></button>
-      <button type="button" data-key="ArrowRight" aria-label="Walk right"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M6 3l6 5-6 5z" /></svg></button>
-      <button type="button" data-key="Space" aria-label="Jump"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 3l5 6H3z" /></svg></button>
-    </div>
 
-    <!-- Panels: one per zone. In play only the hero's zone shows; as text they all do. -->
-    <div class="panels">
-      <section class="panel panel-hero" data-zone="camp" aria-label="DevSphere" data-intro-inert>
-        <p class="panel-tag mono">RV University <span>//</span> Open source <span>//</span> Web3 <span>//</span> Community</p>
-        <h1 class="display mt-5 max-w-[14ch] text-[clamp(2.2rem,4.6vw,4.8rem)]">Build in public, <span class="text-ink-soft">ship your first</span> pull request.<span class="type-cursor" aria-hidden="true">_</span></h1>
-        <p class="mono mt-6 max-w-[44ch] border-l border-ink/70 pl-5 text-[0.88rem] leading-relaxed text-ink-soft">
-          The open source and Web3 club at RV University. Workshops, hackathons and code reviews, free for every student.
-        </p>
-        <div class="mt-8 flex flex-wrap gap-4">
-          <Btn href="/join">Join DevSphere</Btn>
-          <Btn href="/apprenticeship" variant="line">Apprenticeship</Btn>
+    <section class="stop right calendar" id="calendar" data-stop>
+      <div class="wrap">
+        <div class="card">
+          <h2>What’s on</h2>
+          <div class="month"><button type="button" data-prev aria-label="Month before"><svg viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 0h2v2H6v2H4v2h2v2h2v2H6V8H4V6H2V4h2V2h2z" /></svg></button><h3 data-month aria-live="polite"></h3><button type="button" data-next aria-label="Month after"><svg viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0H2v2h2v2h2v2H4v2H2v2h2V8h2V6h2V4H6V2H4z" /></svg></button></div>
+          <div class="week" aria-hidden="true">{["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => <span>{d}</span>)}</div>
+          <div class="days" data-days></div>
+          <ul data-list></ul>
         </div>
-        <p class="play-hint mono mt-8 text-xs uppercase tracking-[0.14em] text-ink-soft">Scroll to walk the repo <span>//</span> or take over: <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></p>
-      </section>
+      </div>
+    </section>
 
-      <section class="panel" data-zone="programs" aria-label="Programs">
-        <p class="panel-tag mono">Workshop hall <span>//</span> {programs.length} rooms lit</p>
-        <ol class="mt-4" data-list="programs">
-          {programs.map((p, i) => (
-            <li class:list={["prog", i === 0 && "is-on"]} data-item={i}>
-              <h2 class="prog-title display-thin text-[clamp(1.9rem,3.6vw,3.6rem)] leading-[1.05]">{p.data.title}</h2>
-              <div class="prog-body">
-                <p class="mono text-xs text-ink-soft">{p.data.commit} {hash(p.data.commit)}</p>
-                <p class="mt-2 max-w-[46ch] leading-relaxed">{p.data.body}</p>
-                <ul class="mono mt-3 flex flex-wrap gap-1.5">{p.data.points.map((pt) => <li class="gh-label">{pt}</li>)}</ul>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section class="panel" data-zone="track" aria-label="Apprenticeship">
-        <article class="box">
-          <header class="box-head">
-            <span class="badge"><Octicon name="pr" size={14} />Open</span>
-            <h2 class="text-lg font-semibold md:text-xl">Apprenticeship track</h2>
-            <p class="mono w-full text-xs text-ink-soft">merge <span class="branch">apprentice/you</span> into <span class="branch">core-team</span></p>
-          </header>
-          <ol class="timeline relative p-4 md:p-5" data-list="steps">
-            {steps.map(([cmd, title, body], i) => (
-              <li class="step" data-item={i}>
-                <span class="step-icon"><Octicon name={stepIcons[i]} /></span>
-                <div>
-                  <p class="mono text-xs text-ink-soft">{cmd} <span class="tabular">{hash(cmd)}</span></p>
-                  <h3 class="font-semibold">{title}</h3>
-                  <p class="text-sm leading-relaxed text-ink-soft">{body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <footer class="box-foot"><Btn href={site.apprenticeForm}>Apprentice form</Btn></footer>
-        </article>
-      </section>
-
-      <section class="panel" data-zone="team" aria-label="Core team">
-        <p class="panel-tag mono">Contributors <span>//</span> {team.length} by the fire</p>
-        <ul class="mt-4" data-list="team">
-          {team.map((m, i) => (
-            <li class:list={["member", i === 0 && "is-on"]} data-item={i} data-id={m.id}>
-              <svg viewBox="0 0 180 240" class="member-plot" aria-hidden="true"><path d={plots[m.id]} fill="none" stroke="currentColor" stroke-width="0.35" stroke-linejoin="round" /></svg>
-              <div>
-                <h2 class="display text-[clamp(1.5rem,2.6vw,2.4rem)]">{m.data.name}</h2>
-                <p class="mono mt-2 text-xs uppercase tracking-[0.12em] text-ink-soft">{m.data.role}{m.id === "harshul" && <span class="play-only"> // you are playing</span>}</p>
-                <p class="mono mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                  {m.data.github && <a class="u-link" href={m.data.github} target="_blank" rel="noopener">@{handle(m.data.github)}</a>}
-                  {m.data.linkedin && <a class="u-link" href={m.data.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <a href="/core-team" class="u-link mono mt-5 inline-block text-xs uppercase tracking-[0.14em]">Everyone, with photos</a>
-      </section>
-
-      <section class="panel" data-zone="voices" aria-label="Members">
-        <p class="panel-tag mono">Notes on the boards <span>//</span> from members</p>
-        <ul class="mt-4" data-list="voices">
-          {testimonials.map((q, i) => (
-            <li class:list={["quote", i === 0 && "is-on"]} data-item={i}>
-              <blockquote class="text-[clamp(1.2rem,2.3vw,2rem)] font-medium leading-[1.2] tracking-[-0.015em]">“{q.data.quote}”</blockquote>
-              <p class="mono mt-4 text-xs uppercase tracking-[0.14em] text-ink-soft">{q.data.name}, {q.data.cohort}</p>
-            </li>
-          ))}
-        </ul>
-        <div class="quote-nav mono mt-5 flex items-center gap-2 text-xs">
-          <button type="button" class="key-btn" data-quote="-1" aria-label="Previous note"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5" /></svg></button>
-          <button type="button" class="key-btn" data-quote="1" aria-label="Next note"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5" /></svg></button>
-          <span class="tabular text-ink-soft"><span data-quote-at>1</span> / {testimonials.length}</span>
+    <section class="track right" id="apprenticeship" data-stop>
+      <div class="wrap">
+        <div class="card">
+          <h2>Apprenticeship</h2>
+          <p>Three months of real tasks with a mentor.</p>
+          <ol class="steps">{steps.map(([cmd, t, b]) => <li><details class="term" name="step"><summary><code>{cmd}</code><span>{t}</span><svg viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v4h4v2h-4v4h-2v-4h-4v-2h4z" /></svg></summary><p style="--i:0">{b}</p></details></li>)}</ol>
+          <p class="acts"><a class="btn" href={site.apprenticeForm} target="_blank" rel="noopener">Apply as an apprentice</a><button class="btn alt" type="button" data-open="apprentice-guide">How it works</button></p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="panel" data-zone="partners" aria-label="Partners">
-        <p class="panel-tag mono">Banners <span>//</span> with support from</p>
-        <ul class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {partners.map((p) => (
-            <li class="logo-tile"><img src={p.data.logo} alt={p.data.name} loading="lazy" decoding="async" /></li>
-          ))}
-        </ul>
-      </section>
+    <section class="puzzles" id="puzzles" data-stop>
+      <p class="sr">You walk into the arcade.</p>
+      <div class="wrap">
+        <div class="card">
+          <h2>Git puzzles</h2>
+          <p>Make your graph match the goal. Beat all five machines to claim an award.</p>
+          <div class="levels" role="group" aria-label="Puzzles">{LEVELS.map((l) => <button type="button" data-level={l.id} aria-pressed="false">{l.title}</button>)}</div>
+          <p class="goal" data-goal></p>
+          <div class="graphs"><figure><figcaption>Yours</figcaption><div data-yours></div></figure><figure data-aim><figcaption>Goal</figcaption><div data-target></div></figure></div>
+          <output data-says></output>
+          <div class="moves" data-moves></div>
+          <p class="tools"><button type="button" class="linkish" data-undo>Undo</button><button type="button" class="linkish" data-again>Start again</button></p>
+          <form class="award" hidden>
+            <label for="gh">Your GitHub username</label>
+            <div><input id="gh" name="gh" required maxlength="39" pattern="[A-Za-z0-9](-?[A-Za-z0-9])*" autocomplete="username" spellcheck="false" title="Letters, numbers and single hyphens" /><button class="btn">Make my card</button></div>
+            <div class="done" hidden><canvas width="320" height="180" role="img" aria-label="Your award card"></canvas><p class="acts"><a class="btn" download="devsphere-git-award.png" data-save>Save the card</a><a class="btn alt" data-claim data-mail={site.email}>Email it to claim</a></p></div>
+          </form>
+        </div>
+      </div>
+    </section>
 
-      <section class="panel" data-zone="faq" aria-label="FAQ">
-        <div class="box">
-          <p class="box-head mono text-xs font-medium"><Octicon name="issue" size={14} />{faq.length} Open issues</p>
-          {faq.map((f, i) => (
-            <details class="issue" name="faq">
-              <summary><Octicon name="issue" size={14} /><span>{f.data.question}<span class="mono block text-xs text-ink-soft">#{i + 1} opened by devsphere</span></span></summary>
-              <p class="px-4 pb-4 text-sm leading-relaxed text-ink-soft md:pl-10">{f.data.answer}</p>
+    <section class="team" id="team" data-stop>
+      <div class="wrap">
+        <div class="card">
+          <h2>The people who run it</h2>
+        </div>
+        {groups.map(([group, label]) => (
+          <div class="house">
+            <h3>{label}</h3>
+            <ul>
+              {team.filter((m) => m.group === group).map((m) => (
+                <li class="person">
+                  {m.photo ? <img src={m.photo} alt="" width="72" height="72" loading="lazy" /> : <span class="nophoto" aria-hidden="true">{m.name[0]}</span>}
+                  <h4><button type="button" data-open={`who-${m.id}`}>{m.name}</button></h4>
+                  <p class="role">{m.role}</p>
+                  <Links person={m} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="stop voices" data-stop>
+      <div class="wrap">
+        <div class="card">
+          <h2>What members say</h2>
+          <fieldset>
+            <legend class="sr">Pick a member to read their note</legend>
+            <div class="notes">{voices.map((v) => <figure data-note={v.id}><blockquote>“{v.data.quote}”</blockquote><figcaption>{v.data.name}, {v.data.cohort}</figcaption></figure>)}</div>
+            <div class="names">{voices.map((v, i) => <label><input type="radio" name="note" value={v.id} checked={i === 0} />{v.data.name}</label>)}</div>
+          </fieldset>
+          <style is:inline set:html={voices.map((v) => `fieldset:has([value="${v.id}"]:checked) [data-note="${v.id}"]`).join(",") + "{visibility:visible}"}></style>
+        </div>
+      </div>
+    </section>
+
+    <section class="stop mid" data-stop>
+      <div class="wrap">
+        <div class="card">
+          <h2>Supported by</h2>
+          <ul class="logos">{partners.map((p) => <li><img src={p.data.logo} alt={p.data.name} loading="lazy" decoding="async" /></li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="stop right faq" id="faq" data-stop>
+      <div class="wrap">
+        <div class="card">
+          <h2>Ask the owl</h2>
+          {faq.map((f) => (
+            <details name="faq" data-short={f.data.short}>
+              <summary>{f.data.question}<svg viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v4h4v2h-4v4h-2v-4h-4v-2h4z" /></svg></summary>
+              <p>{f.data.answer}{f.id === "fee" && <> <button type="button" class="linkish" data-open="scam-warning">Read the scam warning</button></>}{f.id === "join" && <> <a href={site.joinForm} target="_blank" rel="noopener">Open the join form</a></>}{f.id === "activities" && <> <a href="#programs">See the programs</a></>}</p>
             </details>
           ))}
+          <div class="still">
+            <h3>Still curious? The raven is waiting.</h3>
+            <p class="acts"><a class="btn" href={site.joinForm} target="_blank" rel="noopener">Join DevSphere</a></p>
+            <p>Or write to <a href={`mailto:${site.email}`}>{site.email}</a></p>
+          </div>
         </div>
-        <p class="mono mt-3 text-xs text-ink-soft">Anything else: <a class="u-link text-ink" href={`mailto:${site.email}`}>{site.email}</a></p>
-      </section>
+      </div>
+    </section>
 
-      <section class="panel" data-zone="gate" aria-label="Join">
-        <p class="panel-tag mono">main <span>//</span> the last step</p>
-        <h2 class="display mt-4 text-[clamp(2.4rem,6vw,5.6rem)]">git push<br />origin you</h2>
-        <p class="mt-4 max-w-[38ch] leading-relaxed text-ink-soft">One form, two minutes. No fee and no entrance test.</p>
-        <div class="mt-6 flex flex-wrap items-center gap-4">
-          <Btn href="/join">Join DevSphere</Btn>
-          <a href={github} target="_blank" rel="noopener" class="u-link mono text-sm">{github.replace("https://", "")}</a>
+    <section class="stop last" id="join" data-stop>
+      <div class="wrap">
+        <div class="card">
+          <h2>Make your first commit with us</h2>
+          <p>One form, two minutes. No fee and no entrance test.</p>
+          <p class="acts"><a class="btn" href={site.joinForm} target="_blank" rel="noopener">Join DevSphere</a></p>
+          <p class="small">We never ask for money. <button type="button" class="linkish" data-open="scam-warning">Scam warning</button></p>
         </div>
-        <ul class="badges mono mt-7" data-badges>
-          {badges.map(([id, label]) => <li data-badge={id}>{label}</li>)}
-        </ul>
-      </section>
-    </div>
+      </div>
+    </section>
+  </main>
+
+  <div aria-hidden="true">
+    <p class="say" data-say="raven" data-at="0">I light the lamps here. Scroll, and fly with me.</p>
+    <p class="say" data-say="raven" data-at="1">First lamp lit. Everyone starts here.</p>
+    <p class="say" data-say="raven" data-at="2">The barn is on. They build all night.</p>
+    <p class="say" data-say="raven" data-at="3">One window for every commit.</p>
+    <p class="say" data-say="raven" data-at="4">Shh. The owl is about to start.</p>
+    <p class="say" data-say="raven" data-at="5">I pin up what is coming.</p>
+    <p class="say" data-say="raven" data-at="6">Climb this one with a mentor.</p>
+    <p class="say" data-say="raven" data-at="7">Five machines inside. Come on in.</p>
+    <p class="say" data-say="raven" data-at="8">These are the people I fly for.</p>
+    <p class="say" data-say="raven" data-at="9">My friends carry members’ notes.</p>
+    <p class="say" data-say="raven" data-at="10">This is where our power comes from.</p>
+    <p class="say" data-say="raven" data-at="11">Stuck? The owl knows.</p>
+    <p class="say" data-say="raven" data-at="12">Last lamp lit. The next one is yours.</p>
+    <p class="say" data-say="owl">Ask me anything.</p>
   </div>
+
+  <footer>
+    <div class="wrap bar">
+      <ul>{site.socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}<li><a href={`mailto:${site.email}`}>Email</a></li></ul>
+      <ul>{docs.map((d) => <li><button type="button" data-open={d.id}>{d.title}</button></li>)}</ul>
+    </div>
+  </footer>
+
+  {team.map((m) => (
+    <dialog class="who" id={`who-${m.id}`} aria-labelledby={`who-${m.id}-t`}>
+      <div class="head"><h2 id={`who-${m.id}-t`}>{m.name}</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v2h2v2h2v-2h2v-2h2v2h-2v2h-2v2h2v2h2v2h-2v-2h-2v-2h-2v2h-2v2h-2v-2h2v-2h2v-2h-2v-2h-2z" /></svg></button></form></div>
+      <div class="body">{m.photo ? <img src={m.photo} alt="" width="72" height="72" loading="lazy" /> : <span class="nophoto" aria-hidden="true">{m.name[0]}</span>}<div><h3>{m.role}</h3><p>{m.bio}</p><Links person={m} /></div></div>
+    </dialog>
+  ))}
+  {docs.map((d) => (
+    <dialog id={d.id} aria-labelledby={`${d.id}-t`}>
+      <div class="head"><h2 id={`${d.id}-t`}>{d.title}</h2><form method="dialog"><button aria-label="Close"><svg viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v2h2v2h2v-2h2v-2h2v2h-2v2h-2v2h2v2h2v2h-2v-2h-2v-2h-2v2h-2v2h-2v-2h2v-2h2v-2h-2v-2h-2z" /></svg></button></form></div>
+      <div class="body"><p><strong>{d.deck}</strong></p><d.Content /></div>
+    </dialog>
+  ))}
 </Base>
 
 <script>
-  import { runBurn } from "../lib/burn";
-  import { mountHome } from "../lib/home";
+  import { clock24, dress, hourNow, startStory } from "../story/index";
+  import { startPuzzles } from "../story/puzzles";
+  import { startWelcome } from "../story/welcome";
+  import { iso, nice, startCalendar, type Span } from "../story/calendar";
+  import { startSound } from "../story/sound";
 
-  let stop: (() => void)[] = [];
-  document.addEventListener("astro:page-load", () => {
-    const quest = document.querySelector<HTMLElement>("[data-quest]");
-    if (!quest) return;
-    const overlay = document.querySelector<HTMLElement>("[data-burn]");
-    const spacer = quest.querySelector<HTMLElement>(".intro-spacer");
-    if (document.documentElement.dataset.intro === "on" && overlay && spacer) stop.push(runBurn(overlay, spacer, overlay.querySelector("[data-burn-skip]")));
-    stop.push(mountHome(quest));
+  type Story = Exclude<Awaited<ReturnType<typeof startStory>>, false>;
+  declare global { interface Window { __load: { set(p: number): void; end(cb: () => void): void; skip(): void }; __story?: Story; __sound?: object; __today(d: Date): typeof dress.now } }
+  const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!, root = document.documentElement;
+  const live = JSON.parse($("#live").textContent!) as { events: { title: string; date: string; until: string; time: string; place: string; link: string; note: string; announce: boolean }[]; notice: { text: string; link: string; until: string }; feasts: Span[] };
+
+  const open = (id?: string) => { const d = id && document.getElementById(id); if (d instanceof HTMLDialogElement) d.showModal(); };
+  document.addEventListener("click", (e) => {
+    const el = e.target as Element;
+    open(el.closest<HTMLElement>("[data-open]")?.dataset.open);
+    if (el instanceof HTMLDialogElement) el.close(); // the backdrop
   });
-  document.addEventListener("astro:before-swap", () => {
-    stop.forEach((f) => f());
-    stop = [];
-  });
+  // the owl gives the short answer; the card gives the full one
+  const owl = $('[data-say="owl"]'), answers = [...document.querySelectorAll<HTMLDetailsElement>(".faq details")];
+  answers.forEach((d) => d.addEventListener("toggle", () => { owl.textContent = answers.find((x) => x.open)?.dataset.short ?? "Ask me anything."; if (d.open) window.__story?.nod(); }));
+
+  // the balloon: the next event of the coming month, otherwise the club's notice
+  const today = iso(new Date()), soon = iso(new Date(Date.now() + 31 * 864e5)), cloth = $<HTMLAnchorElement>(".cloth");
+  const next = live.events.filter((e) => e.announce && (e.until || e.date) >= today && e.date <= soon).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+  if (next) cloth.textContent = `${next.title}, ${next.date <= today ? "on now" : nice(next.date)}`;
+  else if (live.notice.text && (live.notice.until || "9999") >= today) { cloth.textContent = live.notice.text; cloth.href = live.notice.link || "#calendar"; if (/^https:/.test(live.notice.link)) { cloth.target = "_blank"; cloth.rel = "noopener"; } }
+  if (cloth.textContent) { cloth.hidden = false; cloth.dataset.cloth = ""; }
+  startCalendar($<HTMLElement>("#calendar"), live.events, live.feasts);
+
+  // the clock: shows the valley's time, and moves it. Season and festival can be tried on as well.
+  const box = $<HTMLDetailsElement>(".clock"), range = box.querySelector("input")!, now = box.querySelector("[data-now]")!, hands = box.querySelectorAll<SVGElement>("[data-hand]"), season = $<HTMLSelectElement>("#season"), fest = $<HTMLSelectElement>("#fest");
+  const tell = () => {
+    const h = hourNow(), m = Math.round(h * 60) % 1440, text = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    now.textContent = text; range.setAttribute("aria-valuetext", text); if (document.activeElement !== range || clock24.set === null) range.value = String(h);
+    hands[0].style.transform = `rotate(${m / 2}deg)`; hands[1].style.transform = `rotate(${(m % 60) * 6}deg)`;
+    if (!window.__story) root.dataset.sky = h < 5.6 || h >= 18.3 ? "night" : "day";
+    dress.now = window.__today(new Date());
+    const s = window.__story, lit = $<HTMLElement>(".lit"), n = s ? s.lamps() : 0; if (s) { lit.hidden = false; lit.lastElementChild!.textContent = `${n} of 13 lamps lit`; }
+  };
+  const GREET: Record<string, string> = { christmas: "Merry Christmas!", newyear: "Happy New Year!", diwali: "Happy Diwali!", holi: "Happy Holi!", eid: "Eid Mubarak!", halloween: "Happy Halloween!" }, hello = $('[data-say="raven"][data-at="0"]'), plain = hello.textContent!;
+  const wear = () => { dress.season = (season.value || null) as typeof dress.season; dress.fest = fest.value === "auto" ? null : fest.value; const f = dress.fest ?? dress.now.fest; hello.textContent = GREET[f] ? `${GREET[f]} ${plain}` : plain; if (!window.__story) { root.dataset.season = dress.season ?? dress.now.season; root.dataset.fest = f; } };
+  range.addEventListener("input", () => { clock24.set = range.valueAsNumber; tell(); });
+  season.addEventListener("change", wear); fest.addEventListener("change", wear);
+  box.querySelector("[data-real]")!.addEventListener("click", () => { const d = new Date(); clock24.set = d.getHours() + d.getMinutes() / 60; season.value = ""; fest.value = "auto"; wear(); tell(); clock24.set = null; });
+  tell(); setInterval(tell, 1000);
+  { const q = new URLSearchParams(location.search); if (q.has("season")) season.value = q.get("season")!; if (q.has("festival")) fest.value = q.get("festival")!; if (season.selectedIndex < 0) season.value = ""; if (fest.selectedIndex < 0) fest.value = "auto"; wear(); }
+  const drops = [...document.querySelectorAll<HTMLDetailsElement>("header details")]; // one open at a time, closed by a press elsewhere, a link or Escape
+  document.addEventListener("click", (e) => drops.forEach((d) => { if (!d.contains(e.target as Node) || (e.target as Element).closest(".menu a")) d.open = false; }));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") drops.forEach((d) => { if (d.open) { d.open = false; d.querySelector("summary")!.focus(); } }); });
+
+  const sound = startSound(() => window.__story?.place(), [...document.querySelectorAll<HTMLElement>("[data-sound]")]); window.__sound = sound;
+  let last: Parameters<Story["arcade"]> | undefined;
+  const puzzles = startPuzzles($<HTMLElement>("#puzzles"), (...a) => { last = a; window.__story?.arcade(...a); if (a[2] === "win") window.__story?.cheer(); sound.blip(a[2]); });
+  // pressing a machine in the room picks its puzzle; the buttons on the card do the same
+  const room = (e: MouseEvent) => e.composedPath().some((n) => n instanceof Element && n.matches(".card, header, dialog, footer")) ? -1 : (window.__story?.machineAt(e.clientX, e.clientY) ?? -1);
+  document.addEventListener("click", (e) => { const i = room(e); if (i >= 0) puzzles.pick(i); });
+  document.addEventListener("pointermove", (e) => { root.style.cursor = room(e) >= 0 ? "pointer" : ""; }, { passive: true });
+
+  const doc = document.getElementById(location.hash.slice(1)) instanceof HTMLDialogElement; // old page addresses redirect here (public/_redirects)
+  open(location.hash.slice(1));
+  if (root.classList.contains("boot"))
+    startStory($<HTMLCanvasElement>("#valley"), window.__load.set)
+      .then(async (story) => {
+        if (!story) return window.__load.skip();
+        window.__story = story; if (last) story.arcade(last[0], last[1], "pick");
+        if (!doc) { root.classList.add("welcome"); if (!(await startWelcome($<HTMLElement>("#welcome"), () => document.dispatchEvent(new Event("entered"))))) root.classList.remove("welcome"); }
+        window.__load.end(() => {});
+      })
+      .catch((e) => { console.error(e); root.classList.remove("story", "welcome"); window.__load.skip(); });
 </script>

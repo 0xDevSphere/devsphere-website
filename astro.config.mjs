@@ -1,16 +1,14 @@
 // @ts-check
 import { defineConfig } from "astro/config";
-import tailwindcss from "@tailwindcss/vite";
+import cloudflare from "@astrojs/cloudflare";
 
-// Fully static build, served from dist/ by a Cloudflare Worker (wrangler.jsonc).
-// When the CMS lands (see CMS.md), add @astrojs/cloudflare and opt only the
-// admin route out of prerendering; public pages stay static.
+// Static files plus a small Cloudflare Worker (src/worker.ts) for the home page, the calendar data and the admin panel.
 export default defineConfig({
   site: "https://0xdevsphere.vercel.app",
   output: "static",
+  adapter: cloudflare({ imageService: "passthrough" }),
+  session: false, // the admin login keeps its own sessions in the Store
   // The floating Astro dev toolbar overlaps the page in development.
   devToolbar: { enabled: false },
-  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   build: { inlineStylesheets: "always" },
-  vite: { plugins: [tailwindcss()] },
 });

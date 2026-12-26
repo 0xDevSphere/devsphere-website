@@ -1,0 +1,125 @@
+---
+import Base from "../layouts/Base.astro";
+// Only the login form is public. Every read and write goes through /api, which checks the session.
+---
+<Base title="Admin | DevSphere" noindex>
+  <main id="admin">
+    <form id="login" class="card" hidden>
+      <h1>Admin</h1>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required />
+      <button class="btn">Sign in</button>
+      <p class="msg" role="alert"></p>
+    </form>
+    <div id="desk" hidden>
+      <header>
+        <h1>DevSphere admin</h1>
+        <p><a href="/" target="_blank">See the site</a><button type="button" class="linkish" data-out>Sign out</button></p>
+      </header>
+      <div class="tabs" role="tablist" aria-label="What to change"></div>
+      <section role="tabpanel" id="panel" tabindex="-1"></section>
+      <div class="save"><p class="msg" role="status"></p><button type="button" class="btn alt" data-discard>Undo changes</button><button type="button" class="btn" data-save>Save</button></div>
+    </div>
+  </main>
+</Base>
+
+<style is:global>
+  body:has(#admin) { background: #dfe6ea; }
+  #admin { width: min(980px, 100% - 28px); margin: 0 auto; padding: 24px 0 130px; } #admin section { display: block; min-height: 0; padding: 0; } #admin h1 { font-size: clamp(38px, 7vw, 60px); line-height: 1; color: var(--ink); max-width: none; }
+  #admin [hidden] { display: none; } #login { margin: 12vh auto 0; width: min(420px, 100%); display: grid; }
+  #desk > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 20px; } #desk > header p { display: flex; gap: 20px; } #desk > header :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 20px; } .tabs button { min-height: 50px; padding: 2px 20px 6px; font: 400 27px/1 var(--pixel); background: var(--paper); } .tabs [aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  #admin .hint { max-width: 62ch; margin-bottom: 16px; } #admin h2 { margin: 26px 0 12px; font-size: 36px; line-height: 1; }
+  .item { margin-bottom: 12px; padding: 18px; background: var(--paper); border-bottom: 5px solid var(--edge); display: grid; gap: 14px; }
+  .fields { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 14px; } .f { grid-column: span 3; display: grid; gap: 4px; align-content: start; } .f.s2 { grid-column: span 2; } .f.s6 { grid-column: span 6; } .f > span { font-weight: 700; font-size: .95rem; }
+  #admin :is(input:not([type="checkbox"], [type="file"]), select, textarea) { width: 100%; min-height: 46px; padding: 9px 12px; font: 500 1rem/1.4 "Familjen Grotesk Variable", sans-serif; color: var(--ink); background: #fff; border: 2px solid #a9b2c6; } #admin textarea { min-height: 72px; resize: vertical; } #admin .bad { border-color: #a83a63 !important; background: #fdeef3 !important; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; } .check input { width: 22px; height: 22px; accent-color: #28325a; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .row .name { font: 400 30px/1 var(--pixel); margin-right: auto; } .row button { min-height: 44px; padding: 0 14px; font-weight: 700; background: var(--alt); } .row button:hover { background: var(--hover); } .row button:disabled { opacity: .4; cursor: default; } .row .del { color: #8d2a50; }
+  .face { display: flex; align-items: center; gap: 14px; } .face :is(img, .nophoto) { width: 96px; height: 96px; image-rendering: pixelated; background: #b7d0dc; border: 0; font-size: 60px; } .face label { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 700; background: var(--alt); cursor: pointer; } .face label:focus-within { outline: 3px solid var(--teal); } .face input { position: absolute; opacity: 0; width: 1px; }
+  .save { position: fixed; inset: auto 0 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px max(14px, calc(50vw - 490px)) calc(12px + env(safe-area-inset-bottom)); background: #28325a; color: #fbf4e6; } .save .msg { margin-right: auto; font-weight: 600; } .msg.err { color: #8d2a50; font-weight: 700; } .save .msg.err { color: #ffc4d6; } .btn:disabled { opacity: .5; cursor: default; }
+  @media (max-width: 640px) { .f, .f.s2 { grid-column: span 6; } .save .msg { width: 100%; } }
+</style>
+
+<script>
+  import type { Site } from "../lib/schema";
+  type Team = Site["team"][number]; type Ev = Site["events"][number];
+  const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
+  const login = $<HTMLFormElement>("#login"), desk = $("#desk"), panel = $("#panel"), tabs = $(".tabs"), note = $(".save .msg"), save = $<HTMLButtonElement>("[data-save]"), undo = $<HTMLButtonElement>("[data-discard]");
+  let site: Site, clean = "", tab = 0;
+  const dirty = () => !!site && JSON.stringify(site) !== clean, id = () => crypto.randomUUID().slice(0, 8), localDay = (d = new Date()) => d.toLocaleDateString("en-CA");
+  const call = async (path: string, method = "GET", body?: BodyInit) => { const r = await fetch(path, { method, body, headers: typeof body === "string" ? { "content-type": "application/json" } : {} }).catch(() => null); const data = await r?.json().catch(() => null); return { ok: !!r?.ok, status: r?.status ?? 0, data: data ?? { error: "No connection to the server. Nothing was saved." } }; };
+  const tell = (text = "", bad = false) => { note.textContent = text || (dirty() ? "You have changes that are not saved yet." : "Everything is saved."); note.classList.toggle("err", bad); save.disabled = undo.disabled = !dirty(); };
+
+  const el = (tag: string, props: Record<string, unknown> = {}, ...kids: (Node | string)[]) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e ? ((e as unknown as Record<string, unknown>)[k] = v) : e.setAttribute(k, String(v)); e.append(...kids); return e; };
+  const btn = (text: string, on: () => void, cls = "", label = "") => el("button", { type: "button", className: cls, onclick: on, ...(label && { ariaLabel: label }) }, text);
+  /** A labelled field that writes straight into the draft. `path` lets the server's answer point at it. */
+  const field = <O extends object>(o: O, key: keyof O & string, label: string, path: string, opt: { type?: string; size?: string; max?: number; options?: [string, string][]; area?: boolean; hint?: string; again?: boolean } = {}) => {
+    const c = el(opt.options ? "select" : opt.area ? "textarea" : "input", { ...(opt.options || opt.area ? {} : { type: opt.type ?? "text" }), ...(opt.max && { maxLength: opt.max }), "data-path": path, ...(opt.hint && { placeholder: opt.hint }) }) as HTMLInputElement;
+    opt.options?.forEach(([v, t]) => c.append(el("option", { value: v }, t))); c.value = String(o[key]);
+    c.addEventListener(opt.options ? "change" : "input", () => { (o as Record<string, unknown>)[key] = c.value; c.classList.remove("bad"); tell(); if (opt.again) draw(); });
+    return el("label", { className: `f ${opt.size ?? ""}` }, el("span", {}, label), c);
+  };
+  const tick = <O extends object>(o: O, key: keyof O & string, label: string) => { const c = el("input", { type: "checkbox", checked: !!o[key] }) as HTMLInputElement; c.onchange = () => { (o as Record<string, unknown>)[key] = c.checked; tell(); }; return el("label", { className: "check" }, c, label); };
+  const hint = (t: string) => el("p", { className: "hint" }, t);
+
+  const events = () => {
+    const list = site.events, now = localDay(), past = (e: Ev) => (e.until || e.date) < now;
+    const show = (e: Ev) => { const p = `events.${list.indexOf(e)}`; return el("div", { className: "item", "data-id": e.id },
+      el("div", { className: "fields" }, field(e, "title", "Name", `${p}.title`, { size: "s6", max: 80, hint: "Git workshop" }), field(e, "date", "Day", `${p}.date`, { type: "date", size: "s2" }), field(e, "until", "Last day, if longer than one", `${p}.until`, { type: "date", size: "s2" }), field(e, "time", "Time", `${p}.time`, { size: "s2", max: 40, hint: "4 pm to 6 pm" }), field(e, "place", "Place", `${p}.place`, { max: 80 }), field(e, "link", "Sign-up link", `${p}.link`, { type: "url", hint: "https://" }), field(e, "note", "One or two lines about it", `${p}.note`, { size: "s6", max: 240, area: true })),
+      el("div", { className: "row" }, tick(e, "announce", "Show on the balloon in the month before"), el("span", { className: "name" }), btn("Remove", () => { list.splice(list.indexOf(e), 1); draw(); }, "del", `Remove ${e.title || "this event"}`))); };
+    const by = [...list].sort((a, b) => (a.date < b.date ? -1 : 1)), next = by.filter((e) => !past(e)), old = by.filter(past).reverse();
+    return [hint("Events appear in the calendar on the site. The next one also flies under the balloon."), el("p", {}, btn("Add an event", () => { list.push({ id: id(), title: "", date: now, until: "", time: "", place: "", link: "", note: "", announce: true }); draw(); panel.querySelector<HTMLInputElement>(`[data-id="${list.at(-1)!.id}"] input`)?.focus(); }, "btn")), el("h2", {}, "Coming up"), ...(next.length ? next.map(show) : [hint("Nothing planned yet. Add your first event above.")]), ...(old.length ? [el("h2", {}, "Past"), ...old.map(show)] : [])];
+  };
+
+  /** Crops to a square and shrinks to the site's 72 px portrait here, so the original photo never leaves this device. */
+  const portrait = async (file: File) => {
+    const pic = await createImageBitmap(file), s = Math.min(pic.width, pic.height), mid = Object.assign(document.createElement("canvas"), { width: 288, height: 288 }), g = mid.getContext("2d")!; g.imageSmoothingQuality = "high"; g.drawImage(pic, (pic.width - s) / 2, (pic.height - s) * 0.2, s, s, 0, 0, 288, 288);
+    const c = Object.assign(document.createElement("canvas"), { width: 72, height: 72 }), k = c.getContext("2d")!; k.imageSmoothingQuality = "high"; k.drawImage(mid, 0, 0, 72, 72); const d = k.getImageData(0, 0, 72, 72); for (let i = 0; i < d.data.length; i++) if (i % 4 < 3) d.data[i] = Math.round(d.data[i] / 12) * 12; k.putImageData(d, 0, 0);
+    return new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/png"));
+  };
+  const team = () => {
+    const show = (m: Team) => {
+      const all = site.team, p = `team.${all.indexOf(m)}`, mates = all.filter((x) => x.group === m.group), at = mates.indexOf(m), swap = (d: number) => { const a = all.indexOf(m), b = all.indexOf(mates[at + d]); [all[a], all[b]] = [all[b], all[a]]; draw(); };
+      const pick = el("input", { type: "file", accept: "image/*" }) as HTMLInputElement; pick.onchange = async () => { const f = pick.files?.[0]; if (!f) return; tell("Making the portrait…"); const png = await portrait(f).catch(() => null); if (!png) return tell("That file could not be read as a picture.", true); const r = await call("/api/photo", "POST", png); if (r.status === 401) return start(); if (!r.ok) return tell(r.data.error, true); m.photo = r.data.photo; draw(); };
+      return el("div", { className: "item", "data-id": m.id },
+        el("div", { className: "row" }, el("span", { className: "name" }, m.name || "New person"), (() => { const b = btn("Move up", () => swap(-1), "", `Move ${m.name} up`) as HTMLButtonElement; b.disabled = at === 0; return b; })(), (() => { const b = btn("Move down", () => swap(1), "", `Move ${m.name} down`) as HTMLButtonElement; b.disabled = at === mates.length - 1; return b; })(), btn("Remove", () => { all.splice(all.indexOf(m), 1); draw(); }, "del", `Remove ${m.name || "this person"}`)),
+        el("div", { className: "face" }, m.photo ? el("img", { src: m.photo, alt: "" }) : el("span", { className: "nophoto" }, (m.name || "?")[0]), el("label", {}, m.photo ? "Change photo" : "Add a photo", pick)),
+        el("div", { className: "fields" }, field(m, "name", "Name", `${p}.name`, { max: 60 }), field(m, "role", "Position", `${p}.role`, { max: 60, hint: "Secretary" }), field(m, "group", "Shown under", `${p}.group`, { options: [["core", "Core team"], ["advisor", "Founders and advisors"]], again: true }), field(m, "bio", "One line about them", `${p}.bio`, { max: 240 }), field(m, "github", "GitHub", `${p}.github`, { type: "url", hint: "https://github.com/" }), field(m, "linkedin", "LinkedIn", `${p}.linkedin`, { type: "url", hint: "https://www.linkedin.com/in/" }), field(m, "instagram", "Instagram", `${p}.instagram`, { type: "url", hint: "https://www.instagram.com/" }), field(m, "x", "X (Twitter)", `${p}.x`, { type: "url", hint: "https://x.com/" })));
+    };
+    const add = (group: Team["group"]) => btn("Add a person", () => { site.team.push({ id: id(), name: "", role: "", group, bio: "", photo: "", github: "", linkedin: "", instagram: "", x: "" }); draw(); panel.querySelector<HTMLInputElement>(`[data-id="${site.team.at(-1)!.id}"] .fields input`)?.focus(); }, "btn");
+    return [hint("Photos are turned into pixel portraits on your own device. A square picture with the face in the middle works best. Empty links are not shown."), ...([["core", "Core team"], ["advisor", "Founders and advisors"]] as const).flatMap(([g, t]) => [el("h2", {}, t), ...site.team.filter((m) => m.group === g).map(show), add(g)])];
+  };
+  const notice = () => [hint("Shown under the balloon when no event is coming up in the next month. Leave the text empty for no notice."), el("div", { className: "item" }, el("div", { className: "fields" }, field(site.notice, "text", "Notice, up to 90 letters", "notice.text", { size: "s6", max: 90 }), field(site.notice, "link", "Goes to", "notice.link", { hint: "https:// or #puzzles, #calendar, #join" }), field(site.notice, "until", "Last day to show it, if any", "notice.until", { type: "date" })))];
+  const festivals = () => [hint("The whole site dresses up around these days. Eid, Holi and Diwali move each year and Eid depends on the moon, so check the date and correct it here if it shifts."), ...site.festivals.map((f, i) => {
+    const now = localDay(); let k = f.dates.findIndex((d) => d >= now); if (k < 0) k = f.dates.length; const c = el("input", { type: "date", value: f.dates[k] ?? "", "data-path": `festivals.${i}.dates` }) as HTMLInputElement; c.oninput = () => { if (c.value) f.dates[k] = c.value; tell(); };
+    const days = (key: "before" | "after", label: string) => { const n = el("input", { type: "number", min: 0, max: 14, value: f[key], "data-path": `festivals.${i}.${key}` }) as HTMLInputElement; n.oninput = () => { f[key] = n.valueAsNumber; tell(); }; return el("label", { className: "f s2" }, el("span", {}, label), n); };
+    return el("div", { className: "item" }, el("div", { className: "row" }, el("span", { className: "name" }, f.name), tick(f, "on", "Dress the site for it")), el("div", { className: "fields" }, el("label", { className: "f s2" }, el("span", {}, "Next date"), c), days("before", "Start this many days before"), days("after", "Keep for this many days after")));
+  })];
+
+  const TABS: [string, () => HTMLElement[]][] = [["Events", events], ["Team", team], ["Notice", notice], ["Festivals", festivals]];
+  function draw() {
+    tabs.replaceChildren(...TABS.map(([t], i) => el("button", { type: "button", role: "tab", "aria-selected": i === tab, "aria-controls": "panel", onclick: () => { tab = i; draw(); } }, t)));
+    panel.replaceChildren(...TABS[tab][1]()); tell();
+  }
+  async function start() {
+    const r = await call("/api/site"); login.hidden = r.ok; desk.hidden = !r.ok;
+    if (!r.ok) { if (r.status !== 401) login.querySelector(".msg")!.textContent = r.data.error; $<HTMLInputElement>("#pw").focus(); return; }
+    if (dirty()) return tell("Signed in again. Your changes are still here, press Save."); // the session ran out mid-edit
+    site = r.data; clean = JSON.stringify(site); draw();
+  }
+  login.addEventListener("submit", async (e) => {
+    e.preventDefault(); const pw = $<HTMLInputElement>("#pw"), msg = login.querySelector(".msg")!; msg.textContent = "Checking…";
+    const r = await call("/api/login", "POST", JSON.stringify({ password: pw.value })); pw.value = ""; msg.textContent = r.ok ? "" : r.data.error; msg.classList.toggle("err", !r.ok); if (r.ok) start(); else pw.focus();
+  });
+  save.addEventListener("click", async () => {
+    save.disabled = true; tell("Saving…"); const sent = JSON.stringify(site), r = await call("/api/site", "PUT", sent);
+    if (r.ok) { site.version = r.data.version; clean = JSON.stringify({ ...JSON.parse(sent), version: r.data.version }); if (dirty()) return tell(); return tell("Saved. The site shows it now."); }
+    if (r.status === 401) return start();
+    if (r.data.path) { const path: (string | number)[] = r.data.path, t = { events: 0, team: 1, notice: 2, festivals: 3 }[String(path[0])] ?? tab; if (t !== tab) { tab = t; draw(); } const bad = panel.querySelector<HTMLElement>(`[data-path="${path.slice(0, 3).join(".")}"]`); bad?.classList.add("bad"); bad?.focus(); const name = bad?.parentElement?.querySelector("span")?.textContent; tell(`Not saved. Check "${name ?? path.join(" ")}": ${name === "Name" || name === "Position" ? "it cannot be empty" : /link|GitHub|LinkedIn|Instagram|Twitter|Goes/.test(name ?? "") ? "use a full address that starts with https://" : r.data.error}.`, true); return; }
+    tell(r.data.error, true);
+  });
+  undo.addEventListener("click", () => { site = JSON.parse(clean); draw(); });
+  $("[data-out]").addEventListener("click", async () => { if (dirty()) return tell("Save or undo your changes before signing out.", true); await call("/api/login", "DELETE"); location.reload(); });
+  addEventListener("beforeunload", (e) => { if (dirty()) e.preventDefault(); });
+  start();
+</script>

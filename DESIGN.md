@@ -1,86 +1,72 @@
-# Design System: DevSphere v4 — Client: DevSphere (Open Source & Web3 club, RV University)
+# Design system: DevSphere, "The branch"
 
-Complete rebuild. Astro 7 static + Tailwind v4 + three.js. Content stays in `src/content/` (CMS.md).
-References: MNEMOS-ZERO (monochrome print), Connect-enhanced-kde (hairline tile UI),
-StartUp01 (burn intro), ecell-rvu.vercel.app (full-width wordmark, live IST clock),
-dogstudio.co (persistent WebGL subject, big thin list rows).
+One page, Astro on Cloudflare. Content lives in `src/content/` and the admin panel (see CMS.md); the hero, apprenticeship steps and puzzles are in code.
 
-## 0. Dials
-VARIANCE: 8 | MOTION: 8 | DENSITY: 3
+## Dials
+VARIANCE 7 | MOTION 7 | DENSITY 4
 
-## 1. Atmosphere
-A photocopied club zine on a dark screen: four ink-and-paper tones, square corners, heavy
-expanded capitals, mono metadata. One point cloud lives behind the page and changes shape as
-you read.
+## Story (told by the picture, never by captions)
+The power line is a Git branch: every pole is a commit. A raven carries one commit along it. Each place is dark until
+the raven lands and lights its lamp, then powers on; the header counts the lamps; one more bird joins the flock at every stop; more windows light up across the valley.
+At the end the raven lands on the tower and the beacon comes on. It set out alone and arrives with a flock: that is the club.
 
-## 1b. Signature element (exactly one)
-**The Unrolling Sphere**: the "sphere" in DevSphere is a three.js point cloud that unrolls
-into the club's git branch graph, then an orbit, then closes again as you scroll.
-Sustained in: every home section (`data-stage`), every sub-page header, the theme ink, and the
-burn intro, which opens onto it. Vertical `git log --graph` on phones.
+## Signature (exactly one)
+**The branch you travel**: line, commits, flock and lights all follow how far you have come.
 
-## 2. Palette (strict monochrome: no hue, no accent colour)
-| Role | Dark | Light |
-|---|---|---|
-| paper, canvas | `#0C0C0B` | `#E6E6E2` |
-| tile, Connect-style surface | `#121211` | `#DCDCD7` |
-| ink, text, borders, solid buttons, points | `#E6E6E2` | `#0C0C0B` |
-| ink-soft, secondary text, cloud points | `#9B9B98` | `#4A4A48` |
-| rule, hairlines | `#2C2C2A` | `#B4B4B0` |
+## Time
+Sky, sun, moon phase and page colours follow the visitor's own clock (`CLOCK` in `src/story/index.ts`; night is 18:18 to
+05:36). The clock in the header moves the valley to any
+hour until it is told to use the visitor's time again. `?hour=21` in the address starts at another time.
 
-Emphasis comes from inversion (ink fill, paper text), never from a hue. Logos sit on a fixed
-`#121211` tile because several are white-only.
+## Welcome
+A workshop wall with an LED screen fed by circuit traces. Scrolling (or Enter) burns it away in the raven's cold fire. It is gone
+for that visit and back on the next one (`src/story/welcome.ts`).
 
-## 3. Typography (two families)
-- **Archivo** (variable, `wdth` 62–125): display in capitals at `font-stretch:125%` weight 800;
-  big list rows at weight 200; body at 100%.
-- **IBM Plex Mono**: labels, nav, metadata, times, hashes.
-- Banned: Inter, Geist, serif italics, gradient text.
+## Seasons, festivals, sound
+Seasons and festivals follow the date and dress the whole site: land, trees, weather, garlands, the raven's hat. One land colour family
+per season. The clock panel can try any of them; so can `?hour=21&season=autumn&festival=diwali`. Ambient sound (`src/story/sound.ts`, credits in
+`public/sounds/CREDITS.md`) changes with hour, season and place, starts only after a press, and can be turned off.
 
-## 4. Components
-- Radius 0 everywhere (`border-radius: 0 !important`).
-- Buttons: 2px ink border, hard 4px offset `press` shadow that collapses on `:active`. Solid or line.
-- Tiles: Connect-style hairline squares; hover draws a 2px ink outline. The lead tile is inverted.
-- No eyebrow labels, kicker dots, index numbers or pointers near headings.
-- Loading: the scene fades in after its first frame; content never waits for it.
-- Error: no WebGL means no scene and no intro; the page is complete either way. 404 is `fatal: no such ref`.
+## Text
+One line per section. The rest folds into a terminal strip (`.term`) that prints its lines when opened.
 
-## 5. Layout
-`max-w-[1440px] px-5 md:px-10`. Hero `min-h-[100dvh]`. One column under 768px, no horizontal
-scroll, tap targets ≥ 44px.
+## Words inside the world
+Some words belong to the scene: the headline on a screen, names painted on the workshop, barn, open-source building and
+books, the notice on a cloth under a hot air balloon, a few lines from the raven, and the owl's short answer to each question.
+Everything needed to understand or join the club is also normal page text, so nothing depends on the scene.
 
-## 6. Motion
-- **Burn intro** (home, every visit): the DEVSPHERE outlines (Archivo wdth 125 / wght 900,
-  converted to paths in `Wordmark.astro`) are traced in ink glyph by glyph on a sheet that is the
-  inverse of the theme. The burn is plain scroll: it is scrubbed by scroll position in both
-  directions, so scrolling back up re-forms the sheet. It never collapses (StartUp01's shader and
-  scrub, with GSAP replaced by an equivalent exponential catch-up). The header and hero are inert
-  under the sheet, and the header slides in once the page is open. "Skip intro" smooth-scrolls
-  past the runway. Off for reduced motion, `?nointro` and no JS.
-- **Scene**: damped stage params, paused when hidden and while the sheet covers it, DPR ≤ 2,
-  3600 points on phones and low-end devices, fades out past the last stage. The points gather
-  from a scatter as the sheet burns, and the theme ink pushes them outward for a moment.
-- **Ink bleed theme switch**: codemure's spread maths (directional lobes, boiling domain warp,
-  tendrils, paper fibres, cleanup soak to the far corner) baked into 91 `clip-path: polygon()`
-  keyframes on `::view-transition-new(root)`, 2.2s smootherstep, from the click point or from the
-  toggle when using the keyboard. A colour cross-fade takes over without View Transitions or with
-  reduced motion. Port of MNEMOS-ZERO's `viewInk.ts`.
-- **Backdrop** (`lib/field.ts`): after Dogstudio, the Programs list owns colour. Hovering a
-  program (scrolling to it on touch) cross-fades the whole backdrop to that program's deep
-  gradient (blue, wine, indigo, slate) over 1.2s with a soft light behind the scene; every
-  other section stays on the plain paper tone. No splashes.
-- **Hero**: corner-bracket frame, tag strip, typed cursor. An optional illustration (line
-  art on light paper) goes in `src/assets/hero/`; it is inverted to light lines in dark mode.
-- CSS animates only transform/opacity; all motion sits behind `prefers-reduced-motion`.
+## Life
+Students walk the lane, wind turbines turn, solar panels and server racks stand by the road, drones carry parcels, sheep graze, boats sail, a train crosses the viaduct, chimneys smoke, trees and grass move
+with the wind. The raven carries a soul lantern (cold blue fire); at the end it hangs in the tower and lights the beacon.
 
-## 7. Anti-patterns (BANNED)
-Rounded corners · any accent hue (no green, no orange) · emojis · Inter · glows · gradient text ·
-eyebrow tags and pills · decorative dots · index numbers beside headings · filler copy
-("Elevate", "Seamless", "Scroll to explore") · invented stats · spinners · custom cursors.
+## Screens
+Wide: words beside the scene. Tall (`STACK` in `index.ts`, same rule in `global.css`): scene on top, words below. Sideways
+phones: narrower cards. `node tests/ui.mjs sizes` checks every phone and tablet size, both ways up.
 
-## 8. Sources & licences
-- Ink bleed: codemure-official/ink-bleed-theme-changer, MIT, `src/lib/LICENSE-codemure.txt`.
-- Burn shader: Ksenia Kondrashova (CodePen, MIT), via StartUp01; `src/lib/burn.ts`.
-- UI checks: `pnpm test:ui` (playwright-core + local Chrome) against the dev server.
-- three.js (MIT). Archivo, IBM Plex Mono (SIL OFL) via fontsource.
-- Content and photos: DevSphere, RV University.
+## Palette
+Each colour has one job. Ink `#28325a`: words and structure · Paper `#fbf4e6`: reading · Straw `#e2b23c`: light and the main button ·
+Teal `#2f6f86`: the raven's fire, Git and focus · Rose `#a83a63`: club news only. Night swaps the variables under `[data-sky="night"]` in `global.css`.
+Muted, never neon. No green, no orange, no monochrome.
+
+## Type
+Jersey 10 (headings, buttons, names) and Familjen Grotesk (everything read). Nothing else.
+
+## Rules
+Square corners · no index numbers or decorative dots near headings · no filler or invented numbers ·
+text sits on paper cards, never on moving scenery except the hero headline · tap targets 44 px and up ·
+no copied layouts, art or code from reference sites.
+
+## Scene (`src/story/`)
+- `paint.ts` pixel painter · `world.ts` valley and buildings · `birds.ts` raven and owl · `index.ts` WebGL2 engine.
+- Depth is real perspective: the `GROUND` shader finds each px's place on the valley floor (roads, furrows, river, rolling hills), and trees,
+  houses and street lamps stand on it at nine distances (`ROWS`). The ground is drawn in strips between the rows, so hills hide what is behind them; `hill()` exists
+  in both the shader and the code and must stay the same. Things are painted at the exact size of each, never scaled.
+- Everything is painted in code while the loader runs, then drawn as textured quads at 1/2 to 1/4 resolution.
+- A colour written `"!#rrggbb"` is a lamp: dark glass until its place is powered, then lit.
+- To add a section: a `data-stop` element, and a perch (plus things, with `flag` set to the stop) in `build()`, in page order.
+- Team portraits: `scripts/portraits.py` turns each photo into a 72 px portrait (same size, same eye line, same background).
+- Puzzles: `src/lib/git.ts` is the rules, `src/story/puzzles.ts` the screen, `tests/git.test.ts` the proof. Entering the section walks you into the arcade; pressing a machine picks its puzzle.
+- Paused when the tab is hidden. Reduced motion, no WebGL2 or no JS: the plain page on a gradient, complete.
+
+## Licences
+Ambient sounds: see `public/sounds/CREDITS.md`. Jersey 10 and Familjen Grotesk: SIL OFL via fontsource. Content and photos: DevSphere, RV University.
