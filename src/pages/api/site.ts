@@ -11,5 +11,7 @@ export const PUT: APIRoute = async (c) => {
   if (!r.success) return json({ error: r.error.issues[0].message, path: r.error.issues[0].path }, 400);
   const saved = await store.write(r.data);
   if (saved) await forget();
-  return saved ? json(saved) : json({ error: "Someone else saved while you were editing. Reload to get their changes first." }, 409);
+  return saved
+    ? json(saved)
+    : json({ error: "Someone else saved while you were editing. Reload to get their changes first." }, 409);
 };

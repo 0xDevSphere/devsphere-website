@@ -1,7 +1,37 @@
 [
-  {"id": "what", "question": "What is DevSphere?", "short": "The open source and Web3 club.", "answer": "RV University's open source and Web3 club. We help students learn Git, build real projects and get their work merged into open source.", "order": 1},
-  {"id": "experience", "question": "Do I need prior coding experience?", "short": "No, start from zero.", "answer": "No. Workshops start from zero and have a beginner track. If you already ship code, the apprenticeship gives you harder work with a mentor.", "order": 2},
-  {"id": "activities", "question": "What does DevSphere run?", "short": "Four kinds of events.", "answer": "Four things: hands-on workshops, weekend hackathons, open-source drives such as Hacktoberfest, and tech talks. Members can also apply for the apprenticeship.", "order": 3},
-  {"id": "fee", "question": "Is there a membership fee?", "short": "No. It is free.", "answer": "No. Joining is free for every RV University student, and so is every event. If someone asks you to pay, it is not us.", "order": 4},
-  {"id": "join", "question": "How do I join?", "short": "One short form.", "answer": "Fill in the join form. You can also walk into any event and talk to the team. A workshop is the easiest first step.", "order": 5}
+  {
+    "id": "what",
+    "question": "What is DevSphere?",
+    "short": "The open source and Web3 club.",
+    "answer": "RV University's open source and Web3 club. We help students learn Git, build real projects and get their work merged into open source.",
+    "order": 1
+  },
+  {
+    "id": "experience",
+    "question": "Do I need prior coding experience?",
+    "short": "No, start from zero.",
+    "answer": "No. Workshops start from zero and have a beginner track. If you already ship code, the apprenticeship gives you harder work with a mentor.",
+    "order": 2
+  },
+  {
+    "id": "activities",
+    "question": "What does DevSphere run?",
+    "short": "Four kinds of events.",
+    "answer": "Four things: hands-on workshops, weekend hackathons, open-source drives such as Hacktoberfest, and tech talks. Members can also apply for the apprenticeship.",
+    "order": 3
+  },
+  {
+    "id": "fee",
+    "question": "Is there a membership fee?",
+    "short": "No. It is free.",
+    "answer": "No. Joining is free for every RV University student, and so is every event. If someone asks you to pay, it is not us.",
+    "order": 4
+  },
+  {
+    "id": "join",
+    "question": "How do I join?",
+    "short": "One short form.",
+    "answer": "Fill in the join form. You can also walk into any event and talk to the team. A workshop is the easiest first step.",
+    "order": 5
+  }
 ]

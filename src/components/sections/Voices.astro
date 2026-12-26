@@ -1,0 +1,40 @@
+---
+import { ordered } from "../../lib/site";
+const voices = await ordered("testimonials");
+---
+
+<section class="stop voices" data-stop>
+  <div class="wrap">
+    <div class="card">
+      <h2>What members say</h2>
+      <fieldset>
+        <legend class="sr">Pick a member to read their note</legend>
+        <div class="notes">
+          {voices.map((v) => (
+            <figure data-note={v.id}>
+              <blockquote>“{v.data.quote}”</blockquote>
+              <figcaption>
+                {v.data.name}, {v.data.cohort}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="names">
+          {voices.map((v, i) => (
+            <label>
+              <input type="radio" name="note" value={v.id} checked={i === 0} />
+              {v.data.name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <style
+        is:inline
+        set:html={
+          voices.map((v) => `fieldset:has([value="${v.id}"]:checked) [data-note="${v.id}"]`).join(",") +
+          "{visibility:visible}"
+        }
+      ></style>
+    </div>
+  </div>
+</section>

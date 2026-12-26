@@ -1,0 +1,72 @@
+---
+import { settings } from "../../lib/site";
+import { LEVELS } from "../../lib/git";
+// The game itself, opened from its door (ArcadeDoor.astro). Rules: lib/git.ts, screen: story/puzzles.ts.
+const site = await settings();
+---
+
+<dialog id="arcade" aria-labelledby="arcade-t" tabindex="-1" autofocus>
+  <div class="card">
+    <div class="head">
+      <h2 id="arcade-t">Match the goal</h2>
+      <form method="dialog">
+        <button class="btn alt">Leave</button>
+      </form>
+    </div>
+    <div class="levels" role="group" aria-label="Puzzles">
+      {LEVELS.map((l) => (
+        <button type="button" data-level={l.id} aria-pressed="false">
+          {l.title}
+        </button>
+      ))}
+    </div>
+    <p class="goal" data-goal></p>
+    <div class="graphs">
+      <figure>
+        <figcaption>Yours</figcaption>
+        <div data-yours></div>
+      </figure>
+      <figure data-aim>
+        <figcaption>Goal</figcaption>
+        <div data-target></div>
+      </figure>
+    </div>
+    <output data-says></output>
+    <div class="moves" data-moves></div>
+    <p class="tools">
+      <button type="button" class="linkish" data-undo>
+        Undo
+      </button>
+      <button type="button" class="linkish" data-again>
+        Start again
+      </button>
+    </p>
+    <form class="award" hidden>
+      <label for="gh">Your GitHub username</label>
+      <div>
+        <input
+          id="gh"
+          name="gh"
+          required
+          maxlength="39"
+          pattern="[A-Za-z0-9](-?[A-Za-z0-9])*"
+          autocomplete="username"
+          spellcheck="false"
+          title="Letters, numbers and single hyphens"
+        />
+        <button class="btn">Make my card</button>
+      </div>
+      <div class="done" hidden>
+        <canvas width="320" height="180" role="img" aria-label="Your award card"></canvas>
+        <p class="acts">
+          <a class="btn" download="devsphere-git-award.png" data-save>
+            Save the card
+          </a>
+          <a class="btn alt" data-claim data-mail={site.email}>
+            Email it to claim
+          </a>
+        </p>
+      </div>
+    </form>
+  </div>
+</dialog>

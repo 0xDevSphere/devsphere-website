@@ -5,15 +5,17 @@ import "../styles/global.css";
 import { settings } from "../lib/site";
 
 const site = await settings();
-const { title = `${site.name}: ${site.tagline}` , noindex = false } = Astro.props;
+const { title = `${site.name}: ${site.tagline}`, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="darkreader-lock" /><!-- the page has its own day and night; dark-mode extensions wreck the colours -->
+    <meta name="darkreader-lock" />
+    <!-- the page has its own day and night; dark-mode extensions wreck the colours -->
     <title>{title}</title>
     <meta name="description" content={site.description} />
     <link rel="canonical" href={canonical} />
@@ -30,5 +32,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <slot name="head" />
   </head>
-  <body><slot /></body>
+  <body>
+    <slot />
+  </body>
 </html>

@@ -1,0 +1,187 @@
+:root {
+  /* one job per colour. ink: words and structure. paper: things to read. straw: light, and the main button. teal: the raven's fire, Git, and focus. rose: club news and nothing else. */
+  --ink: #28325a;
+  --soft: #55608a;
+  --paper: #fbf4e6;
+  --edge: #dccbb6;
+  --rose: #a83a63;
+  --straw: #e2b23c;
+  --teal: #2f6f86;
+  --night: #28325a;
+  --line: #e8dac4;
+  --alt: #ecdfca;
+  --alt-edge: #cbb89f;
+  --hover: #f5ead7;
+  --sky: #28325a;
+  --gut: clamp(16px, 4vw, 64px);
+  --pixel: "Jersey 10", ui-monospace, monospace;
+}
+/* night: the same page under lamps */
+[data-sky="night"] {
+  --ink: #f7eedd;
+  --soft: #b9c1e0;
+  --paper: #232d58;
+  --edge: #151c3c;
+  --rose: #f59db8;
+  --straw: #f0c04f;
+  --teal: #8fd6dd;
+  --night: #151c3c;
+  --line: #3a4677;
+  --alt: #35417a;
+  --alt-edge: #1b2450;
+  --hover: #43508c;
+  --sky: #fbf4e6;
+  color-scheme: only dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+  background: #cfdbe2;
+  color-scheme: only light;
+}
+body {
+  font:
+    500 1.0625rem/1.55 "Familjen Grotesk Variable",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  overflow-x: clip;
+  background: linear-gradient(
+    #8fb3cd,
+    #f7e0d0 12%,
+    #b4d6df 30%,
+    #f6e8c6 45%,
+    #cfb0bb 58%,
+    #5169a4 72%,
+    #5169a4 88%,
+    #ffe5b4
+  );
+}
+[data-sky="night"] body {
+  background: linear-gradient(#1d2c5c, #36508c 50%, #7480b4);
+}
+.story body {
+  background: none;
+}
+a {
+  color: inherit;
+}
+ul,
+ol {
+  list-style: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--straw);
+  color: #28325a;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  padding: 12px 18px;
+  background: var(--straw);
+  color: #28325a;
+}
+#valley {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  display: none;
+  image-rendering: pixelated;
+}
+.story #valley {
+  display: block;
+}
+
+h1,
+h2 {
+  font: 400 clamp(46px, 4.4vw, 68px)/0.82 var(--pixel);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(60px, 8vw, 132px);
+  line-height: 0.76;
+  max-width: 7.6em;
+  color: var(--sky);
+}
+.wrap {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+}
+.card {
+  width: min(540px, 100%);
+  padding: clamp(20px, 2.3vw, 34px);
+  background: var(--paper);
+  border-bottom: 6px solid var(--edge);
+}
+.card > * + * {
+  margin-top: 14px;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.card > .acts {
+  margin-top: 22px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 2px 22px 6px;
+  font: 400 27px/1 var(--pixel);
+  text-decoration: none;
+  color: #28325a;
+  background: #e2b23c;
+  border-bottom: 5px solid #a9802a;
+  transition: background 0.12s;
+}
+.btn:hover {
+  background: #f3cd6b;
+}
+.btn:active {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+  margin-bottom: 3px;
+}
+.btn.alt {
+  color: var(--ink);
+  background: var(--alt);
+  border-color: var(--alt-edge);
+}
+.btn.alt:hover {
+  background: var(--hover);
+}

@@ -9,14 +9,14 @@ import { z } from "astro/zod";
 const team = defineCollection({
   loader: file("src/content/data/team.json"),
   schema: z.object({
-      name: z.string(),
-      role: z.string(),
-      group: z.enum(["core", "advisor"]),
-      bio: z.string(),
-      photo: z.string(), // the pixel portrait in public/team, made by scripts/portraits.py
-      linkedin: z.url().optional(),
-      github: z.url().optional(),
-      order: z.number(),
+    name: z.string(),
+    role: z.string(),
+    group: z.enum(["core", "advisor"]),
+    bio: z.string(),
+    photo: z.string(), // the pixel portrait in public/team, made by scripts/portraits.py
+    linkedin: z.url().optional(),
+    github: z.url().optional(),
+    order: z.number(),
   }),
 });
 

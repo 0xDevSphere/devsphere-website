@@ -1,0 +1,7 @@
+dist
+.vercel
+.astro
+pnpm-lock.yaml
+public
+docs
+*.md

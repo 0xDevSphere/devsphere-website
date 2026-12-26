@@ -1,0 +1,24 @@
+---
+import { settings } from "../../lib/site";
+const site = await settings();
+---
+
+<section class="stop last" id="join" data-stop>
+  <div class="wrap">
+    <div class="card">
+      <h2>Make your first commit with us</h2>
+      <p>One form, two minutes. No fee and no entrance test.</p>
+      <p class="acts">
+        <a class="btn" href={site.joinForm} target="_blank" rel="noopener">
+          Join DevSphere
+        </a>
+      </p>
+      <p class="small">
+        We never ask for money.{" "}
+        <button type="button" class="linkish" data-open="scam-warning">
+          Scam warning
+        </button>
+      </p>
+    </div>
+  </div>
+</section>

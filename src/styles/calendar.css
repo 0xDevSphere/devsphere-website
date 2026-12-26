@@ -1,0 +1,74 @@
+/* the calendar: club events in the news colour, festivals in lamplight */
+.month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.month h3 {
+  font: 400 34px/1 var(--pixel);
+}
+.month button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--alt);
+  border-bottom: 5px solid var(--alt-edge);
+}
+.month button:hover {
+  background: var(--hover);
+}
+.month svg {
+  width: 18px;
+  height: 18px;
+}
+.week,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  text-align: center;
+  font: 400 23px/1 var(--pixel);
+}
+.week {
+  color: var(--soft);
+}
+.card > .days {
+  margin-top: 6px;
+}
+.days time {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding-bottom: 3px;
+  background: var(--alt);
+}
+.days .feast {
+  background: var(--straw);
+  color: #28325a;
+}
+.days .event {
+  background: #a83a63;
+  color: #fff;
+}
+.days .today {
+  box-shadow: inset 0 0 0 4px var(--ink);
+}
+.calendar [data-list] li {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 14px;
+}
+.calendar [data-list] .none {
+  display: block;
+}
+.calendar [data-list] .event::before {
+  background: #a83a63;
+}
+.calendar [data-list] a,
+.calendar [data-list] strong {
+  font-weight: 700;
+}
+.calendar [data-list] p {
+  font-weight: 500;
+}

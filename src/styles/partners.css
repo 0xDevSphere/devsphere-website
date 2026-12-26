@@ -1,0 +1,26 @@
+.mid .card {
+  width: min(680px, 100%);
+}
+.logos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.logos li {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  padding: 14px 20px;
+  background: var(--night);
+}
+.logos img {
+  width: 100%;
+  max-width: 136px;
+  height: 56px;
+  object-fit: contain;
+}
+@media (max-width: 520px) {
+  .logos {
+    grid-template-columns: 1fr 1fr;
+  }
+}

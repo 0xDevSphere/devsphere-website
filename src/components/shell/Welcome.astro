@@ -1,0 +1,38 @@
+---
+import type { Site } from "../../lib/schema";
+type Props = { live: Site };
+const { live } = Astro.props;
+---
+
+<div id="welcome">
+  <canvas aria-hidden="true"></canvas>
+  <div>
+    <button type="button" class="btn" data-enter>
+      Enter
+    </button>
+    <p>or scroll</p>
+    <div class="tune" role="group" aria-label="Try another time, season or festival">
+      <select data-tune="hour" aria-label="Time">
+        <option value="">Time</option>
+        <option value="7">Morning</option>
+        <option value="12">Midday</option>
+        <option value="17.9">Evening</option>
+        <option value="22">Night</option>
+      </select>
+      <select data-tune="season" aria-label="Season">
+        <option value="">Season</option>
+        <option value="winter">Winter</option>
+        <option value="spring">Spring</option>
+        <option value="summer">Summer</option>
+        <option value="autumn">Autumn</option>
+      </select>
+      <select data-tune="fest" aria-label="Festival">
+        <option value="auto">Festival</option>
+        <option value="">No festival</option>
+        {live.festivals.map((f) => (
+          <option value={f.id}>{f.name}</option>
+        ))}
+      </select>
+    </div>
+  </div>
+</div>

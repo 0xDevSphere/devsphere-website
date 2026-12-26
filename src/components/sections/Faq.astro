@@ -1,0 +1,29 @@
+---
+import Icon from "../Icon.astro";
+import { ordered, settings } from "../../lib/site";
+const faq = await ordered("faq");
+const site = await settings();
+---
+
+<section class="stop right faq" id="faq" data-stop>
+  <div class="wrap">
+    <div class="card">
+      <h2>Ask the owl</h2>
+      {faq.map((f) => (
+        <details name="faq" data-short={f.data.short}>
+          <summary>
+            {f.data.question}
+            <Icon name="plus" />
+          </summary>
+          <p>{f.data.answer}</p>
+        </details>
+      ))}
+      <div class="still">
+        <h3>Still curious? The raven is waiting.</h3>
+        <p>
+          Write to <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  background: #fbf4e6;
+  color: #28325a;
+}
+.boot #loader {
+  display: grid;
+}
+.boot body {
+  overflow: hidden;
+}
+#loader canvas {
+  width: min(84vw, 608px);
+  image-rendering: pixelated;
+}
+#loader p {
+  margin-top: 18px;
+  font: 400 44px/1 var(--pixel);
+}

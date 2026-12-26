@@ -1,0 +1,160 @@
+/* two houses with a window per person */
+.team {
+  display: block;
+  padding-block: 40svh 60svh;
+}
+.house {
+  margin-top: 120px;
+  padding: 0 clamp(14px, 2vw, 28px) 26px;
+  background: repeating-linear-gradient(90deg, #f1e4d0 0 21px, #e5d4be 21px 24px);
+  border-bottom: 9px solid #7a84a3;
+}
+.house > h3 {
+  margin-inline: calc(clamp(14px, 2vw, 28px) * -1 - 14px);
+  padding: 20px 34px 22px;
+  font: 400 46px/1 var(--pixel);
+  color: #fbf4e6;
+  background:
+    repeating-linear-gradient(0deg, #0000 0 12px, #33436a 12px 15px),
+    repeating-linear-gradient(90deg, #465a85 0 27px, #3d507a 27px 30px);
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+}
+.house:last-child > h3 {
+  background:
+    repeating-linear-gradient(0deg, #0000 0 12px, #4b3d55 12px 15px),
+    repeating-linear-gradient(90deg, #7d7180 0 27px, #736777 27px 30px);
+}
+.house ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 30px clamp(12px, 1.6vw, 24px);
+  padding-top: 32px;
+}
+.person {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  background: var(--paper);
+  padding-bottom: 8px;
+  transition: transform 0.14s steps(3);
+}
+.nophoto {
+  display: grid;
+  place-items: center;
+  font: 400 96px/1 var(--pixel);
+  color: var(--ink);
+}
+.person img,
+.who img,
+.nophoto {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  background: #b7d0dc;
+  border: 8px solid #47527a;
+  border-bottom: 12px solid #2b3350;
+}
+.person:hover {
+  transform: translateY(-6px);
+}
+.person:hover img,
+.person:focus-within img {
+  background: #f7cf6b;
+}
+.person h4 {
+  padding: 12px 14px 0;
+  font: 400 29px/0.92 var(--pixel);
+}
+.person h4 button {
+  text-align: left;
+}
+.person h4 button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.person h4 button:focus-visible {
+  outline: 0;
+}
+.person:has(h4 button:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+.person p {
+  padding: 3px 14px 0;
+  font-size: 0.97rem;
+}
+.links {
+  display: flex;
+  gap: 4px;
+  min-height: 48px;
+}
+.person .links {
+  padding-left: 4px;
+}
+.links a {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.links a:hover {
+  background: var(--alt);
+}
+.links svg {
+  width: 24px;
+  height: 24px;
+}
+.who {
+  width: min(620px, calc(100vw - 28px));
+}
+.who .body {
+  display: grid;
+  grid-template-columns: 224px 1fr;
+  gap: 26px;
+  padding-bottom: 26px;
+}
+.who .body > * {
+  margin: 0;
+}
+.who .body h3 {
+  margin: 6px 0 10px;
+  font-size: 32px;
+}
+.who .links {
+  margin: 14px 0 0 -10px;
+}
+@media (max-width: 560px) {
+  .who .body {
+    grid-template-columns: 1fr;
+  }
+}
+[data-sky="night"] .house {
+  background: repeating-linear-gradient(90deg, #6c6a92 0 21px, #5d5b85 21px 24px);
+}
+[data-sky="night"] .person img {
+  background: #8fa9c4;
+}
+[data-sky="night"] .person:hover img {
+  background: #f7cf6b;
+}
+@media (max-width: 1100px) {
+  .house ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .house ul {
+    grid-template-columns: 1fr 1fr;
+  }
+  .house > h3 {
+    font-size: 38px;
+  }
+  .person h4 {
+    font-size: 26px;
+  }
+}

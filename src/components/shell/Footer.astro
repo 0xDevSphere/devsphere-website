@@ -1,0 +1,33 @@
+---
+import { documents, settings } from "../../lib/site";
+const site = await settings();
+const docs = await documents();
+---
+
+<footer>
+  <div class="wrap bar">
+    <ul>
+      {site.socials.map((s) => (
+        <li>
+          <a href={s.href} target="_blank" rel="noopener">
+            {s.label}
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href={`mailto:${site.email}`}>Email</a>
+      </li>
+    </ul>
+    <ul>
+      {docs
+        .filter((d) => !["apprentice-guide", "scam-warning"].includes(d.id))
+        .map((d) => (
+          <li>
+            <button type="button" data-open={d.id}>
+              {d.title}
+            </button>
+          </li>
+        ))}
+    </ul>
+  </div>
+</footer>

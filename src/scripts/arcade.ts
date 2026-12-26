@@ -1,0 +1,56 @@
+import { $, root } from "./page";
+import type { Story } from "./page";
+import { startPuzzles } from "../story/puzzles";
+import { startSound } from "../story/sound";
+import { open } from "./dialogs";
+
+const sound = startSound(() => window.__story?.place(), [...document.querySelectorAll<HTMLElement>("[data-sound]")]);
+window.__sound = sound;
+let last: Parameters<Story["arcade"]> | undefined;
+const puzzles = startPuzzles($<HTMLElement>("#arcade"), (...a) => {
+  last = a;
+  window.__story?.arcade(...a);
+  if (a[2] === "win") window.__story?.cheer();
+  sound.blip(a[2]);
+});
+const arcade = $<HTMLDialogElement>("#arcade");
+new MutationObserver(() => {
+  if (arcade.open) arcade.querySelector(".card")!.scrollTop = 0;
+  window.__story?.enter(arcade.open);
+}).observe(arcade, { attributeFilter: ["open"] });
+// what can be pressed in the picture: a machine, the arcade's door, the raven
+const spot = (e: MouseEvent) => {
+  const s = window.__story,
+    { clientX: x, clientY: y } = e;
+  if (
+    !s ||
+    root.classList.contains("welcome") ||
+    e
+      .composedPath()
+      .some(
+        (n) => n instanceof Element && n.matches(".card, .board, .house, .cloth, header, footer, dialog:not(#arcade)"),
+      )
+  )
+    return null;
+  const i = s.machineAt(x, y - document.querySelector("#valley")!.getBoundingClientRect().top);
+  /* on phones the picture sits higher while the arcade is open */ return i >= 0
+    ? () => puzzles.pick(i)
+    : s.ravenAt(x, y)
+      ? s.poke
+      : s.doorAt(x, y)
+        ? () => open("arcade")
+        : null;
+};
+document.addEventListener("click", (e) => spot(e)?.());
+document.addEventListener(
+  "pointermove",
+  (e) => {
+    root.style.cursor = spot(e) ? "pointer" : "";
+  },
+  { passive: true },
+);
+
+/** The arcade shows the machine picked before the valley was ready. */
+export const catchUp = (story: Story) => {
+  if (last) story.arcade(last[0], last[1], "pick");
+};

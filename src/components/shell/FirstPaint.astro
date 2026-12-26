@@ -1,0 +1,35 @@
+---
+import type { Site } from "../../lib/schema";
+// Runs before the first paint: day or night, season, festival, and whether to show the loader.
+const { feasts } = Astro.props;
+---
+
+<script is:inline define:vars={{ feasts }}>
+  // Day or night follows the visitor's own clock (?hour=21 shows another time). Set before the first paint.
+  (function () {
+    var q = parseFloat(new URLSearchParams(location.search).get("hour")),
+      d = new Date(),
+      h = q >= 0 && q < 24 ? q : d.getHours() + d.getMinutes() / 60;
+    document.documentElement.dataset.sky = h < 5.6 || h >= 18.3 ? "night" : "day";
+  })();
+  // The season and festival follow the visitor's date (?season=winter&festival=diwali shows another).
+  window.__feasts = feasts;
+  window.__today = function (d) {
+    var m = d.getMonth(),
+      t = d.getFullYear() + "-" + ("0" + (m + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2),
+      f = feasts.filter(function (x) {
+        return x[2] <= t && t <= x[3];
+      })[0];
+    return { season: ["winter", "spring", "summer", "autumn"][Math.floor(((m + 1) % 12) / 3)], fest: f ? f[0] : "" };
+  };
+  (function () {
+    var n = window.__today(new Date()),
+      q = new URLSearchParams(location.search),
+      d = document.documentElement.dataset;
+    d.season = q.get("season") || n.season;
+    d.fest = q.get("festival") || n.fest;
+  })();
+  // The loader only shows when the valley can run; everything below it is plain HTML.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("boot");
+  history.scrollRestoration = "manual";
+</script>

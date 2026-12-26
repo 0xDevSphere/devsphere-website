@@ -1,0 +1,187 @@
+section,
+footer {
+  position: relative;
+  padding-inline: calc(var(--gut) + env(safe-area-inset-left)) calc(var(--gut) + env(safe-area-inset-right));
+}
+section {
+  min-height: 200svh;
+  display: flex;
+  align-items: center;
+  padding-block: 100px;
+}
+.hero {
+  min-height: 100svh;
+  padding-block: 88px 48px;
+  overflow: clip;
+}
+/* the headline stands in the field on a screen */
+.board {
+  --wood: #7d5b55;
+  --wood-lit: #a27a68;
+  --wood-dark: #4b3642;
+  position: relative;
+  width: min(720px, 49vw);
+}
+.board[data-stand] {
+  position: fixed;
+  top: var(--top, 90px);
+  will-change: transform;
+}
+.board[data-gone] {
+  pointer-events: none !important;
+}
+.board[data-gone] .sheet {
+  opacity: 0;
+}
+.board > canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.sheet {
+  image-rendering: pixelated;
+  mask-repeat: no-repeat;
+}
+.cap {
+  height: 18px;
+  background: linear-gradient(var(--wood-lit) 6px, var(--wood) 6px 12px, var(--wood-dark) 12px);
+}
+.page {
+  margin-inline: 12px;
+  padding: clamp(18px, 1.9vw, 30px);
+  background: var(--paper);
+  border: 15px solid var(--wood);
+  border-top-width: 12px;
+  outline: 3px solid var(--wood-dark);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 3px var(--wood-dark);
+}
+.page > * {
+  min-width: 0;
+}
+.board h1 {
+  font-size: clamp(42px, 5.3vw, 88px);
+  max-width: none;
+  color: var(--ink);
+}
+.lead {
+  margin-top: 18px;
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.board .acts {
+  margin-top: 18px;
+}
+/* the club in one line: a branch with four commits */
+.right .card {
+  margin-left: auto;
+}
+.mid .card {
+  margin-inline: auto;
+}
+.stop ul:not(.logos) li {
+  position: relative;
+  padding: 9px 0 9px 24px;
+  border-top: 2px solid var(--line);
+  font-weight: 600;
+}
+.stop ul:not(.logos) li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 9px;
+  height: 9px;
+  background: var(--straw);
+}
+
+/* more, on request: a small terminal that prints its lines */
+:root {
+  interpolate-size: allow-keywords;
+}
+.term {
+  color: #f7eedd;
+  background: #1d2750;
+}
+.term summary {
+  min-height: 52px;
+  padding: 2px 16px 5px;
+  font-size: 25px;
+  color: #28325a;
+  background: #dfe9ea;
+}
+[data-sky="night"] .term summary {
+  color: #f7eedd;
+  background: #35417a;
+}
+.term summary::before {
+  content: ">";
+  color: var(--teal);
+}
+.term summary > svg {
+  margin-left: auto;
+}
+.term summary {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.term summary:hover,
+.term[open] summary {
+  color: #f7eedd;
+  background: #2f3d6e;
+}
+.term[open] summary::before,
+.term summary:hover::before {
+  color: #8fd6dd;
+}
+.stop .term ul:not(.logos) {
+  padding: 12px 16px 16px;
+}
+.stop .term ul:not(.logos) li {
+  padding: 4px 0 4px 22px;
+  border: 0;
+}
+.stop .term ul:not(.logos) li::before {
+  top: 13px;
+  background: #8fd6dd;
+}
+.term > p {
+  padding: 12px 16px 16px;
+}
+.term[open] :is(li, p) {
+  animation: print 0.42s steps(18) calc(var(--i, 0) * 0.13s + 0.08s) both;
+}
+@keyframes print {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.track .card {
+  width: min(600px, 100%);
+}
+.steps {
+  display: grid;
+  gap: 6px;
+}
+.steps code {
+  flex: none;
+  width: 118px;
+  font: inherit;
+  color: var(--teal);
+}
+.steps summary::before {
+  display: none;
+}
+.steps [open] code,
+.steps summary:hover code {
+  color: #8fd6dd;
+}
+@media (max-width: 480px) {
+  .steps code {
+    width: 98px;
+  }
+}

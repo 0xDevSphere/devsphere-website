@@ -1,0 +1,28 @@
+---
+import Icon from "../Icon.astro";
+// The days and the list are filled in by scripts/calendar.ts.
+---
+
+<section class="stop right calendar" id="calendar" data-stop>
+  <div class="wrap">
+    <div class="card">
+      <h2>What’s on</h2>
+      <div class="month">
+        <button type="button" data-prev aria-label="Month before">
+          <Icon name="back" />
+        </button>
+        <h3 data-month aria-live="polite"></h3>
+        <button type="button" data-next aria-label="Month after">
+          <Icon name="next" />
+        </button>
+      </div>
+      <div class="week" aria-hidden="true">
+        {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+          <span>{d}</span>
+        ))}
+      </div>
+      <div class="days" data-days></div>
+      <ul data-list></ul>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,56 @@
+---
+import Icon from "../Icon.astro";
+import type { Site } from "../../lib/schema";
+import { documents } from "../../lib/site";
+import Links from "../Links.astro";
+// Profiles of the team, and the longer pages, opened over the page.
+type Props = { live: Site };
+const { live } = Astro.props;
+const { team } = live;
+const docs = await documents();
+---
+
+{team.map((m) => (
+  <dialog class="who" id={`who-${m.id}`} aria-labelledby={`who-${m.id}-t`}>
+    <div class="head">
+      <h2 id={`who-${m.id}-t`}>{m.name}</h2>
+      <form method="dialog">
+        <button aria-label="Close">
+          <Icon name="close" />
+        </button>
+      </form>
+    </div>
+    <div class="body">
+      {m.photo ? (
+        <img src={m.photo} alt="" width="72" height="72" loading="lazy" />
+      ) : (
+        <span class="nophoto" aria-hidden="true">
+          {m.name[0]}
+        </span>
+      )}
+      <div>
+        <h3>{m.role}</h3>
+        <p>{m.bio}</p>
+        <Links person={m} />
+      </div>
+    </div>
+  </dialog>
+))}
+{docs.map((d) => (
+  <dialog id={d.id} aria-labelledby={`${d.id}-t`}>
+    <div class="head">
+      <h2 id={`${d.id}-t`}>{d.title}</h2>
+      <form method="dialog">
+        <button aria-label="Close">
+          <Icon name="close" />
+        </button>
+      </form>
+    </div>
+    <div class="body">
+      <p>
+        <strong>{d.deck}</strong>
+      </p>
+      <d.Content />
+    </div>
+  </dialog>
+))}

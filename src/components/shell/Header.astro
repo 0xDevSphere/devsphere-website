@@ -1,0 +1,94 @@
+---
+import Icon from "../Icon.astro";
+import type { Site } from "../../lib/schema";
+type Props = { live: Site };
+const { live } = Astro.props;
+const menu = [
+  ["Programs", "#programs"],
+  ["Events", "#calendar"],
+  ["Apprenticeship", "#apprenticeship"],
+  ["Arcade", "#puzzles"],
+  ["Team", "#team"],
+  ["FAQ", "#faq"],
+];
+---
+
+<header class="top">
+  <a class="logo" href="#main" aria-label="DevSphere, top of page">
+    <svg viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true">
+      <path fill="#fbf4e6" d="M6 0h3v1h1v1h2v1h-2v1h-1v2h-1v1h-1v1h-3v1h-4v-1h1v-1h2v-2h1v-1h1v-1h1z" />
+      <path fill="#e2b23c" d="M5 3h4v1h-4z" />
+      <path fill="#28325a" d="M8 1h1v1h-1z" />
+    </svg>
+    DevSphere
+  </a>
+  <p class="lit" aria-hidden="true" hidden>
+    <svg viewBox="0 0 10 14" shape-rendering="crispEdges">
+      <path fill="#7381a8" d="M4 0h2v1h1v2h1v1h1v1H1V4h1V3h1V1h1zM1 5h8v9H1z" />
+      <path fill="#3fbfc6" d="M2 6h6v6H2z" />
+      <path fill="#e8fffc" d="M4 8h2v4H4z" />
+    </svg>
+    <span></span>
+  </p>
+  <div class="tools-top">
+    <nav class="nav" aria-label="Main">
+      {menu.map(([t, h]) => (
+        <a href={h}>{t}</a>
+      ))}
+    </nav>
+    <details class="clock">
+      <summary aria-label="Change the time, season or festival">
+        <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#28325a" d="M7 1h10v2h3v3h2v3h1v6h-1v3h-2v3h-3v2H7v-2H4v-3H2v-3H1V9h1V6h2V3h3z" />
+          <path fill="#fbf4e6" d="M8 4h8v1h2v2h2v3h1v4h-1v3h-2v2h-2v1H8v-1H6v-2H4v-3H3v-4h1V7h2V5h2z" />
+          <path data-hand="hour" fill="#28325a" d="M11 7h2v6h-2z" />
+          <path data-hand="minute" fill="#a83a63" d="M11 4h2v9h-2z" />
+        </svg>
+        <time data-now></time>
+      </summary>
+      <div class="dial">
+        <label for="hour">Time in the valley</label>
+        <input id="hour" type="range" min="0" max="23.75" step="0.25" />
+        <label for="season">Season</label>
+        <select id="season">
+          <option value="">Today’s season</option>
+          <option value="winter">Winter</option>
+          <option value="spring">Spring</option>
+          <option value="summer">Summer</option>
+          <option value="autumn">Autumn</option>
+        </select>
+        <label for="fest">Festival</label>
+        <select id="fest">
+          <option value="auto">Today’s festival, if any</option>
+          <option value="">None</option>
+          {live.festivals.map((f) => (
+            <option value={f.id}>{f.name}</option>
+          ))}
+        </select>
+        <p class="acts">
+          <button type="button" class="btn alt" data-real>
+            Back to now
+          </button>
+          <button type="button" class="btn alt sound small-only" data-sound aria-pressed="false">
+            <Icon name="sound" />
+            Sound
+          </button>
+        </p>
+      </div>
+    </details>
+    <button type="button" class="sound" data-sound aria-pressed="false" aria-label="Sound">
+      <Icon name="sound" />
+    </button>
+    <details class="menu">
+      <summary>Menu</summary>
+      <nav aria-label="Main, small screens">
+        {menu.map(([t, h]) => (
+          <a href={h}>{t}</a>
+        ))}
+      </nav>
+    </details>
+    <a class="join" href="#join">
+      Join
+    </a>
+  </div>
+</header>

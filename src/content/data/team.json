@@ -1,12 +1,102 @@
 [
-  { "id": "amith", "name": "Amith Emmanuel", "role": "President", "group": "core", "photo": "/team/amith.png", "order": 1, "bio": "Leads the club and its core team." },
-  { "id": "harshul", "name": "Harshul Kala", "role": "Tech Lead", "group": "core", "photo": "/team/harshul.png", "linkedin": "https://www.linkedin.com/in/haru-l41n-pr0t0", "github": "https://github.com/l41n-pr0t0", "order": 2, "bio": "Runs the club's website and looks after all of its technical work." },
-  { "id": "priyanka", "name": "N Priyanka", "role": "Secretary", "group": "core", "photo": "/team/priyanka.png", "linkedin": "https://www.linkedin.com/in/priyanka-nagaraj-143033378", "order": 3, "bio": "Keeps the club organised as its secretary." },
-  { "id": "maziha", "name": "Maziha Athaullah", "role": "Public Relations", "group": "core", "photo": "/team/maziha.png", "order": 4, "bio": "Handles the club's public relations." },
-  { "id": "rabiya", "name": "Rabiya", "role": "Core Team", "group": "core", "photo": "/team/rabiya.png", "order": 5, "bio": "Part of the core team that runs the club." },
-  { "id": "merin", "name": "Dr. Merin Thomas", "role": "Faculty Advisor", "group": "advisor", "photo": "/team/ProfMerin.png", "linkedin": "https://www.linkedin.com/in/dr-merin-thomas/", "order": 6, "bio": "Guides the club as its faculty advisor." },
-  { "id": "taufeeq", "name": "Taufeeq Riyaz", "role": "Founder and Advisor", "group": "advisor", "photo": "/team/Taufeeq.png", "linkedin": "https://linkedin.com/in/taufeeq", "github": "https://github.com/0xtaufeeq", "order": 7, "bio": "Founded DevSphere and now advises the team." },
-  { "id": "samarth", "name": "Samarth Kadam", "role": "Advisor", "group": "advisor", "photo": "/team/sam.png", "linkedin": "https://www.linkedin.com/in/samarth-kadam-008563331/", "github": "https://github.com/IamSamk", "order": 8, "bio": "Advises the core team." },
-  { "id": "ritam", "name": "Ritam Rao", "role": "Advisor", "group": "advisor", "photo": "/team/ritam.png", "linkedin": "https://www.linkedin.com/in/ritam-rao-86503a2b6", "github": "https://github.com/RitamRoa", "order": 9, "bio": "Advises the core team." },
-  { "id": "yashas", "name": "Yashas", "role": "Advisor", "group": "advisor", "photo": "/team/yashas.png", "order": 10, "bio": "Advises the core team." }
+  {
+    "id": "amith",
+    "name": "Amith Emmanuel",
+    "role": "President",
+    "group": "core",
+    "photo": "/team/amith.png",
+    "order": 1,
+    "bio": "Leads the club and its core team."
+  },
+  {
+    "id": "harshul",
+    "name": "Harshul Kala",
+    "role": "Tech Lead",
+    "group": "core",
+    "photo": "/team/harshul.png",
+    "linkedin": "https://www.linkedin.com/in/haru-l41n-pr0t0",
+    "github": "https://github.com/l41n-pr0t0",
+    "order": 2,
+    "bio": "Runs the club's website and looks after all of its technical work."
+  },
+  {
+    "id": "priyanka",
+    "name": "N Priyanka",
+    "role": "Secretary",
+    "group": "core",
+    "photo": "/team/priyanka.png",
+    "linkedin": "https://www.linkedin.com/in/priyanka-nagaraj-143033378",
+    "order": 3,
+    "bio": "Keeps the club organised as its secretary."
+  },
+  {
+    "id": "maziha",
+    "name": "Maziha Athaullah",
+    "role": "Public Relations",
+    "group": "core",
+    "photo": "/team/maziha.png",
+    "order": 4,
+    "bio": "Handles the club's public relations."
+  },
+  {
+    "id": "rabiya",
+    "name": "Rabiya",
+    "role": "Core Team",
+    "group": "core",
+    "photo": "/team/rabiya.png",
+    "order": 5,
+    "bio": "Part of the core team that runs the club."
+  },
+  {
+    "id": "merin",
+    "name": "Dr. Merin Thomas",
+    "role": "Faculty Advisor",
+    "group": "advisor",
+    "photo": "/team/ProfMerin.png",
+    "linkedin": "https://www.linkedin.com/in/dr-merin-thomas/",
+    "order": 6,
+    "bio": "Guides the club as its faculty advisor."
+  },
+  {
+    "id": "taufeeq",
+    "name": "Taufeeq Riyaz",
+    "role": "Founder and Advisor",
+    "group": "advisor",
+    "photo": "/team/Taufeeq.png",
+    "linkedin": "https://linkedin.com/in/taufeeq",
+    "github": "https://github.com/0xtaufeeq",
+    "order": 7,
+    "bio": "Founded DevSphere and now advises the team."
+  },
+  {
+    "id": "samarth",
+    "name": "Samarth Kadam",
+    "role": "Advisor",
+    "group": "advisor",
+    "photo": "/team/sam.png",
+    "linkedin": "https://www.linkedin.com/in/samarth-kadam-008563331/",
+    "github": "https://github.com/IamSamk",
+    "order": 8,
+    "bio": "Advises the core team."
+  },
+  {
+    "id": "ritam",
+    "name": "Ritam Rao",
+    "role": "Advisor",
+    "group": "advisor",
+    "photo": "/team/ritam.png",
+    "linkedin": "https://www.linkedin.com/in/ritam-rao-86503a2b6",
+    "github": "https://github.com/RitamRoa",
+    "order": 9,
+    "bio": "Advises the core team."
+  },
+  {
+    "id": "yashas",
+    "name": "Yashas",
+    "role": "Advisor",
+    "group": "advisor",
+    "photo": "/team/yashas.png",
+    "order": 10,
+    "bio": "Advises the core team."
+  }
 ]

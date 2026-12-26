@@ -1,0 +1,52 @@
+/* winter: snow lies on every board and card */
+[data-season="winter"] .card {
+  border-top: 7px solid #f8fafd;
+}
+[data-season="winter"][data-sky="night"] .card {
+  border-top-color: #cfdaea;
+}
+[data-season="winter"] .cap {
+  background: linear-gradient(#f8fafd 9px, var(--wood) 9px 13px, var(--wood-dark) 13px);
+}
+/* a festival hangs its lights along the top of the page */
+header.top::before {
+  content: "";
+  position: absolute;
+  inset: calc(-14px - env(safe-area-inset-top)) calc(var(--gut) * -1) auto;
+  height: 10px;
+  pointer-events: none;
+}
+:not([data-fest=""])[data-fest] header.top::before {
+  background:
+    linear-gradient(
+        90deg,
+        var(--f1) 0 8px,
+        #0000 8px 32px,
+        var(--f2) 32px 40px,
+        #0000 40px 64px,
+        var(--f3) 64px 72px,
+        #0000 72px
+      )
+      0 4px / 96px 6px repeat-x,
+    linear-gradient(#1b2140, #1b2140) 0 0 / 100% 4px no-repeat;
+}
+[data-fest] {
+  --f1: #f7cf6b;
+  --f2: #e0607c;
+  --f3: #8fd6dd;
+}
+[data-fest="halloween"] {
+  --f1: #7d1a2a;
+  --f2: #33213a;
+  --f3: #a52a36;
+}
+[data-fest="eid"] {
+  --f1: #f7cf6b;
+  --f2: #fbf4e6;
+  --f3: #8fd6dd;
+}
+[data-fest="holi"] {
+  --f1: #c2517a;
+  --f2: #e2b23c;
+  --f3: #8f6fa3;
+}

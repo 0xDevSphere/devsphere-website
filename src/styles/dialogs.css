@@ -1,0 +1,70 @@
+.linkish {
+  display: inline;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+dialog {
+  width: min(760px, calc(100vw - 28px));
+  max-height: 86dvh;
+  margin: auto;
+  border: 0;
+  border-bottom: 6px solid var(--edge);
+  color: var(--ink);
+  background: var(--paper);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgb(27 33 64 / 0.62);
+}
+dialog .head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--night);
+  color: #fbf4e6;
+}
+dialog .head h2 {
+  font-size: 38px;
+  line-height: 1;
+}
+dialog .head button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+dialog .head svg {
+  width: 22px;
+  height: 22px;
+}
+dialog .body {
+  padding: 20px 24px 40px;
+}
+dialog .body > * {
+  margin-bottom: 12px;
+  max-width: 65ch;
+}
+dialog .body h2 {
+  margin-top: 28px;
+  font-size: 34px;
+  line-height: 1;
+}
+dialog .body h3 {
+  margin-top: 20px;
+  font: 400 27px/1 var(--pixel);
+  color: var(--teal);
+}
+dialog .body ul {
+  list-style: square;
+  padding-left: 22px;
+}
+dialog .body ol {
+  list-style: decimal;
+  padding-left: 22px;
+}
