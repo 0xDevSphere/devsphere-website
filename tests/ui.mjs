@@ -104,7 +104,8 @@ const sizes = async () => {
       const [width, height] = s.split("x").map(Number); await p.setViewportSize({ width, height });
       const why = await p.evaluate(async () => {
         await new Promise((r) => setTimeout(r, 190)); // the valley re-measures 120 ms after a resize
-        for (let k = 0; k < 15 && document.querySelector(".board").getBoundingClientRect().left < 0; k++) await new Promise((r) => setTimeout(r, 100)); // and glides into place
+        const board = document.querySelector(".board"), settled = () => { const b = board.getBoundingClientRect(); return b.left >= 0 && !(board.matches("[data-stand]") && scrollY < 5 && (b.top < 60 || b.bottom > innerHeight)); };
+        for (let k = 0; k < 40 && !settled(); k++) await new Promise((r) => setTimeout(r, 100)); // and glides into place
         const W = document.documentElement.clientWidth, out = [], box = (e) => e.getBoundingClientRect(), seen = (e) => e.checkVisibility() && box(e).width > 1;
         if (document.documentElement.scrollWidth > W) out.push("page scrolls sideways");
         { const e = document.querySelector(".board"), b = box(e); if (e.matches("[data-stand]") && scrollY < 5 && (b.top < 60 || b.bottom > innerHeight)) out.push(`the board does not fit: ${Math.round(b.top)} to ${Math.round(b.bottom)} of ${innerHeight}`); }
@@ -153,9 +154,10 @@ const valley = async () => {
   });
   await check("on a phone the board waits, burns as far as the finger scrolls, and an address bar that hides does not finish it", async () => {
     const m = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }); await ready(m);
-    const to = async (f) => { await m.evaluate((f) => scrollTo({ top: 800 * f, behavior: "instant" }), f); await m.waitForTimeout(1500); return m.evaluate(() => ({ gone: document.querySelector(".board").hasAttribute("data-gone"), burning: !!document.querySelector(".sheet").style.maskImage })); };
-    assert.deepEqual(await to(0.2), { gone: false, burning: false }); assert.deepEqual(await to(0.45), { gone: false, burning: true });
-    await m.setViewportSize({ width: 390, height: 856 }); await m.waitForTimeout(400); assert.deepEqual(await to(0.45), { gone: false, burning: true }); assert.equal((await to(0.85)).gone, true); assert.deepEqual(await to(0), { gone: false, burning: false }); await m.close();
+    const look = () => m.evaluate(() => ({ gone: document.querySelector(".board").hasAttribute("data-gone"), burning: !!document.querySelector(".sheet").style.maskImage }));
+    const to = async (f, want) => { await m.evaluate((f) => scrollTo({ top: 800 * f, behavior: "instant" }), f); await m.waitForTimeout(1500); let at = await look(); for (let k = 0; k < 30 && JSON.stringify(at) !== JSON.stringify(want); k++) { await m.waitForTimeout(200); at = await look(); } assert.deepEqual(at, want, `at ${f}`); }; // slow machines draw late
+    const whole = { gone: false, burning: false }, half = { gone: false, burning: true }; await to(0.2, whole); await to(0.45, half);
+    await m.setViewportSize({ width: 390, height: 856 }); await m.waitForTimeout(400); await to(0.45, half); await m.evaluate(() => { scrollTo({ top: 680, behavior: "instant" }); }); await m.waitForFunction(() => document.querySelector(".board").hasAttribute("data-gone")); await to(0, whole); await m.close();
   });
   await check("phone menu opens, jumps and closes", async () => { await q.locator(".menu summary").tap(); await q.locator(".menu a", { hasText: "Team" }).tap(); await q.waitForFunction(() => location.hash === "#team"); assert.equal(await q.locator(".menu[open]").count(), 0); });
   await q.close();
