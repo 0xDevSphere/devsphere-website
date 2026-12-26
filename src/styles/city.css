@@ -547,14 +547,13 @@ html:not([data-mode="film"]) :is(.caption, .leave) {
   text-align: center;
   font: 400 30px/1 var(--pixel);
   color: #fbf4e6;
-  text-shadow: 0 3px 0 #0d0b15;
+  background: #0d0b15;
+  padding: 10px 24px 14px;
   text-wrap: balance;
   pointer-events: none;
 }
 .goal p {
-  min-height: 44px;
-  display: grid;
-  place-items: center;
+  margin-top: 4px;
 }
 .goal button {
   display: none;
@@ -572,15 +571,6 @@ html:not([data-mode="film"]) :is(.caption, .leave) {
 html[data-other] .goal button {
   display: inline-flex;
 }
-html[data-side="valley"] .goal {
-  color: #28325a;
-  text-shadow:
-    0 0 3px #fdf8ec,
-    0 2px 0 #fdf8ec;
-}
-html[data-side="valley"] .goal button {
-  color: #8f2f52;
-}
 .goal[hidden] {
   display: none;
 }
@@ -591,7 +581,7 @@ html[data-side="valley"] .goal button {
     font-size: 26px;
   }
   .place {
-    top: 140px;
+    top: 190px;
   }
   /* a phone: the lines get a deeper band of their own */
   .caption,
@@ -625,4 +615,14 @@ html[data-mode="film"]:has(#city) header :is(a, button) {
   font-weight: 400;
   font-size: 0.72em;
   color: #ffd98a;
+}
+.goal small {
+  display: block;
+  font-size: 0.72em;
+  color: #ffd98a;
+}
+/* places can be flown to, and turned over, freely once the story is told */
+html:not([data-free]) .fly,
+html:not([data-free], [data-other]) .thumbs [data-turn] {
+  display: none;
 }

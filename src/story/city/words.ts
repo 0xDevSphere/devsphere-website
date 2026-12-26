@@ -8,42 +8,45 @@ export const AFTER: Line[] = [
 /** The one thing to do now. `turn` is said when it has to be done on the other side. */
 export const GOAL = {
   workshops: {
-    go: "Bring back the pieces of the workshops",
-    roof: "One piece is up on a roof. Fly",
+    go: "Take the lost commit",
     past: "Walk past the break",
-    turn: ["The street is broken here. The valley is not", "You are past the break. Go back"],
+    turn: ["The street is broken here. Go round through the valley", "You are past it. Go back to the city"],
   },
-  archive: {
-    go: "Each commit is in two halves, one in each world",
-    turn: ["The other halves are in the valley", "The other halves are in the city"],
-  },
+  choice: { go: "Save one of them", turn: ["", "Go back to the city"] },
+  archive: { go: "Take the torn commit", turn: ["The other half is in the valley", "The other half is in the city"] },
   oak: {
     go: "Touch the signs: fork, commit, review, merge",
     read: "Read the signs at the oak",
     turn: ["These signs are broken. Read them in the valley", "Fork, commit, review, merge. Now do it in the city"],
   },
   arcade: {
-    go: "Win a game in the arcade",
-    light: "Light the old lamps",
-    turn: ["The arcade has no power. Its old lamps are in the valley", "The arcade has power again. Go back"],
+    go: "Win one game in the arcade",
+    light: "Light the old lamp",
+    turn: ["No power. The lamp for it is in the valley", "The power is back. Go back to the city"],
   },
-  crew: { go: "Meet the people who run the club", turn: ["The crew live in the valley", ""] },
-  pier: { go: "Somebody is still out on the pier", turn: ["", "The pier is back, in the city"] },
+  crew: { go: "Say hello to the crew", turn: ["The crew live in the valley", ""] },
+  pier: { go: "Somebody is out on the pier", turn: ["", "The pier is in the city"] },
 };
 export const DARK: Line = [R, "No power. Its old lamps stand on the other side."];
 /** Said the first time she comes near a broken place. */
 export const INTRO: Record<string, Line> = {
-  workshops: [R, "The workshops. Three pieces of their commit are here, but the street between them is gone."],
-  archive: [
-    R,
-    "The archive. These commits were torn in two, half here and half in the valley. Mind the bugs. My light scares them.",
+  workshops: [R, "The workshops. Their commit lies behind the break."],
+  choice: [R, "Two of them, and the letters are eating both. My light can only hold one."],
+  archive: [R, "The archive. This commit was torn in two. One half is here, the other in the valley."],
+  oak: ["Owl", "A push with no review. That is how this began. Do you still know the right order?"],
+  arcade: [R, "The arcade is dark. Both worlds hang on one wire. Light one, and the other wakes up."],
+  crew: [R, "The crew keep copies of everything. They live on the other side."],
+};
+/** After the choice. */
+export const SAVED: Record<"fox" | "wolf", Line[]> = {
+  fox: [
+    [R, "I am sorry, wolf. I had only one light."],
+    [R, "Come on, little fox. You know these streets. Show me the way."],
   ],
-  oak: [
-    "Owl",
-    "A push with no review. That is how this began. Learn the right order in the valley, then show me here.",
+  wolf: [
+    [R, "I am sorry, fox. I had only one light."],
+    [R, "Come on, wolf. You know these streets. Show me the way."],
   ],
-  arcade: [R, "The arcade is dark. Both worlds hang on the same wire. Light one, and the other wakes up."],
-  crew: [R, "The crew keep copies of everything. But they live on the other side. I have to turn the world over."],
 };
 /** What each saved commit tells about the push, in the order they are found. */
 export const CLUES: Line[][] = [
@@ -56,9 +59,7 @@ export const CLUES: Line[][] = [
     [R, "And the pier is back. Somebody is still out there."],
   ],
 ];
-export const SHORT: Line = [R, "The pier is part of what was lost. I need all five commits first."];
 export const WRONG: Line = ["Owl", "Not yet. Something has to come before that."];
-export const HURT: Line = [R, "Ow. A bug. Next time I use my light."];
 
 export const MEET: Line[] = [
   ["Someone", "Please stay away. I broke everything."],

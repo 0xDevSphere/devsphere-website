@@ -30,6 +30,7 @@ import * as C from "./art";
 import * as H from "./her";
 import { createStage, WATER, WET, type Look, type Tex } from "./stage";
 import * as T from "./words";
+import { beast, BOX, burn, RISE, type Beast } from "./beasts";
 import { FILM, left, line, way } from "./film";
 import type { Cue, Mood } from "./music";
 import type { startTalk } from "./talk";
@@ -50,7 +51,7 @@ type Hooks = {
   mood(m: Mood): void;
   film(t: number | null): number | null;
   caption(line?: { who: string; text: string }): void;
-  goal(g: { text: string; n?: number; of?: number; turn: boolean } | null): void;
+  goal(g: { step: number; text: string; turn: boolean } | null): void;
   prompt(at: { x: number; y: number; name: string } | null): void;
   place(name: string): void;
 };
@@ -66,7 +67,9 @@ type Thing = {
   smoke?: number[];
   side?: number;
 };
-type Spot = { side?: number; x: number; y: number; name: string; zone?: string; off?(): boolean; run(): void };
+/** `step`: the part of the story it belongs to. Everything else waits until the story is over. */
+type Spot = { side?: number; x: number; y: number; name: string; step?: Step; off?(): boolean; run(): void };
+type Step = "workshops" | "choice" | "archive" | "oak" | "arcade" | "crew" | "pier";
 
 const KEY = "devsphere-city",
   // three streets, one behind the other; this is where the fronts of each stand
@@ -87,7 +90,7 @@ const KEY = "devsphere-city",
   PIER = 1930, // the quay ends here until all five commits are back
   END = 2420,
   HOME = { x: 900, y: 62 },
-  // the five places to repair: centre and reach. The order is up to the player.
+  // the five places to repair, in the order of the story: centre and reach
   ZONES: Record<string, [number, number, number]> = {
     workshops: [280, 40, 500],
     archive: [1560, 40, 540],
@@ -95,7 +98,10 @@ const KEY = "devsphere-city",
     arcade: [230, 380, 410],
     crew: [860, 690, 700],
   },
-  RIFTS = [104, 530, 648], // where Main Street is gone until the workshops are repaired
+  RIFTS = [648], // where Main Street is gone until the workshops are repaired
+  LYING: Record<Beast, [number, number]> = { fox: [1120, 58], wolf: [1226, 80] },
+  BURN = 3.6, // seconds
+  FLOOR: Record<Step, number> = { workshops: 0, choice: 0, archive: 0, oak: 1, arcade: 1, crew: 2, pier: 2 }, // streets open one after the other
   ORDER = ["fork", "commit", "review", "merge"];
 export const PLACES: [string, string, number, number][] = [
   ["Workshops and hackathons", "workshops", 300, 40],
@@ -133,17 +139,27 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   const { talk } = ui;
 
   // ---------------------------------------------------------------- what has been done
-  let saved: { done: string[]; end: boolean } = { done: [], end: false };
+  let saved: { done: string[]; end: boolean; pal: Beast | "" } = { done: [], end: false, pal: "" };
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (v && Array.isArray(v.done))
-      saved = { done: Object.keys(ZONES).filter((k) => v.done.includes(k)), end: v.end === true };
+      saved = {
+        done: Object.keys(ZONES).filter((k) => v.done.includes(k)),
+        end: v.end === true,
+        pal: v.pal === "fox" || v.pal === "wolf" ? v.pal : "",
+      };
   } catch {} // storage blocked or broken: a new game
   const done = new Set(saved.done);
-  let ended = saved.end;
+  let ended = saved.end,
+    pal = saved.pal; // who walks with her
+  /** The part of the story she is in. */
+  const step = (): Step => {
+    const k = Object.keys(ZONES).find((z) => !done.has(z)) as Step | undefined;
+    return !k ? "pier" : k === "archive" && !pal ? "choice" : k;
+  };
   const save = () => {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ done: [...done], end: ended }));
+      localStorage.setItem(KEY, JSON.stringify({ done: [...done], end: ended, pal }));
     } catch {}
   };
 
@@ -235,6 +251,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   for (const m of crew)
     spots.push({
       side: 1,
+      step: "crew",
       x: m.x,
       y: m.y,
       name: m.name,
@@ -292,7 +309,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   country(-420, 2300, Q, 75);
   for (const k of [0, 1, 2]) for (let x = -400 + k * 50; x < 2200; x += 176) stand(streetlamp(78), x - 4, ROW[k] + 26);
   stand(C.beacon(), 2240, Q + 10, { wall: 8 });
-  const posts = [66, 252, 430].map((x) => ({ x, y: B + 50, on: false }));
+  const posts = [252].map((x) => ({ x, y: B + 50, on: false }));
   for (const p of posts) stand(streetlamp(62), p.x - 4, p.y);
   side = 0;
   things.sort((a, b) => a.y - b.y);
@@ -307,29 +324,29 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       true,
     );
   const program = (id: string) => facts.programs.find((p) => p.id === id);
-  for (const [id, x, y, zone] of [
-    ["workshops", 112, 16, "workshops"],
-    ["hackathons", 412, 16, "workshops"],
-    ["open-source", 1394, 16, "archive"],
-    ["talks", 1268, 346, "oak"],
+  for (const [id, x, y] of [
+    ["workshops", 112, 16],
+    ["hackathons", 412, 16],
+    ["open-source", 1394, 16],
+    ["talks", 1268, 346],
   ] as const) {
     const p = program(id);
-    if (p) spots.push({ x, y, name: p.title, zone, run: tell(p) });
+    if (p) spots.push({ x, y, name: p.title, run: tell(p) });
   }
   spots.push(
-    { x: 1580, y: 18, name: "What’s on", zone: "archive", run: () => ui.open("events") },
+    { x: 1580, y: 18, name: "What’s on", run: () => ui.open("events") },
     {
       x: 223,
       y: 344,
       name: "Git arcade",
       side: 0,
+      step: "arcade",
       run: () => (power() ? ui.open("arcade") : talk.say([T.DARK], true)),
     },
     {
       x: 994,
       y: 348,
       name: "Apprenticeship",
-      zone: "oak",
       run: () =>
         talk.say(
           [
@@ -347,12 +364,13 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
             ),
         ),
     },
-    { x: 1154, y: 356, name: "Ask the owl", zone: "oak", run: () => ask() },
+    { x: 1154, y: 356, name: "Ask the owl", run: () => ask() },
   );
   const power = () => done.has("arcade") || posts.every((p) => p.on);
   for (const p of posts)
     spots.push({
       side: 1,
+      step: "arcade",
       x: p.x,
       y: p.y + 6,
       name: "Light",
@@ -375,7 +393,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   // people. Each keeps to a street; members have something to say
   const wear = facts.season === "winter" ? "snow" : "rain";
   const acts: Do[] = ["walk", "walk", "stand", "phone", "walk", "wave", "walk", "sit"];
-  const folk = Array.from({ length: 60 }, (_, k) => {
+  const folk = Array.from({ length: 27 }, (_, k) => {
     const y0 = ROW[k % 3] + 34,
       y1 = ROW[k % 3] + 98;
     return {
@@ -390,6 +408,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   }).filter(
     (f) =>
       Math.hypot(f.x - HOME.x, f.y - HOME.y) > 60 &&
+      !(f.y < ROW[1] && f.x > 1020 && f.x < 1330) && // room for the fox and the wolf
       !walls[side].some((w) => f.x > w[0] - 12 && f.x < w[2] + 12 && f.y > w[1] - 6 && f.y < w[3] + 6),
   );
   facts.voices.forEach((v, i) => {
@@ -417,17 +436,11 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
 
   const nodes = (
       [
-        ["workshops", 590, 72, 0, 0],
-        ["workshops", 412, 30, 150, 0],
-        ["workshops", 30, 72, 0, 0],
-        ["archive", 1250, 76, 0, 0],
-        ["archive", 1690, 80, 0, 0],
-        ["archive", 1880, 54, 0, 0],
-        ["archive", 1250, 76, 0, 1],
-        ["archive", 1690, 80, 0, 1],
-        ["archive", 1880, 54, 0, 1],
+        ["workshops", 590, 72, 0],
+        ["archive", 1470, 76, 0],
+        ["archive", 1470, 76, 1],
       ] as const
-    ).map(([zone, x, y, up, on], i) => ({ zone, x, y, up, on, i, got: false })),
+    ).map(([zone, x, y, on], i) => ({ zone, x, y, on, i, got: false })),
     signs = ORDER.map((s, i) => ({
       s,
       tex: S.upload(C.label(s)),
@@ -435,15 +448,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       x: [1190, 800, 1076, 930][i],
       y: [418, 376, 424, 412][i],
       got: false,
-    })),
-    bugs = [
-      [1330, 84],
-      [1640, 60],
-      [1820, 80],
-      [500, 410],
-      [700, 700],
-      [1180, 712],
-    ].map(([x, y], i) => ({ x, y, hx: x, hy: y, a: i, gone: 0 }));
+    }));
 
   // ---------------------------------------------------------------- pictures used many times
   const land = FIELDS[look.season],
@@ -476,7 +481,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     soul: [0, 1, 2].map((f) => S.upload(lantern(11, f))),
     ring: S.upload(C.ring()),
     node: [0, 1, 2, 3].map((f) => S.upload(C.node(f))),
-    bug: [0, 1].map((f) => S.upload(C.bug(f))),
+    pillar: S.upload(C.pillar()),
     dot: S.cached("dot", () => {
       const a = C.pool(3);
       a.d.fill(0);
@@ -529,6 +534,48 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     ping = 0, // the mark where she was sent
     near: Spot | null = null,
     cheer = 0;
+  // who lies in the street, and who came along
+  const mate = { x: HOME.x - 40, y: HOME.y, vx: 0, vy: 0, face: 1, stride: 0, idle: 0 };
+  let burnt = -99; // when the other one began to fall apart
+  const save1 = (k: Beast) => {
+    pal = k;
+    burnt = S.clock;
+    [mate.x, mate.y] = LYING[k];
+    flash = 1;
+    save();
+    ui.cue("lost");
+  };
+  for (const k of ["fox", "wolf"] as const)
+    spots.push({
+      side: 0,
+      step: "choice",
+      x: LYING[k][0],
+      y: LYING[k][1] + 6,
+      name: `Save the ${k}`,
+      run: () => save1(k),
+    });
+  signs.forEach((s, i) =>
+    spots.push({
+      side: 0,
+      step: "oak",
+      x: s.x,
+      y: s.y,
+      name: `Touch “${ORDER[i]}”`,
+      off: () => !read || s.got || hurt > 0 || step() !== "oak",
+      run() {
+        if (signs.slice(0, i).every((o) => o.got)) {
+          s.got = true;
+          ui.cue(`piece${i as 0 | 1 | 2 | 3}`);
+          if (i === 3) restore("oak");
+          return;
+        }
+        hurt = 1.2;
+        signs.forEach((o) => (o.got = false));
+        ui.cue("no");
+        talk.say([T.WRONG]);
+      },
+    }),
+  );
   const said = new Set<string>();
   const keys = new Set<string>();
   if (done.size || ended) {
@@ -548,11 +595,12 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     free = (x: number, y: number) => {
       const [k, z] = street(y),
         row = Math.floor(k),
-        all = done.size === 5;
+        all = done.size === 5,
+        last = ended ? 2 : FLOOR[step()]; // the streets behind are not open yet
       const open =
         k === row
-          ? z >= 12 && z <= DEEP && x > -300 && x < (row === 2 ? (all ? END : PIER) : 2180)
-          : ALLEYS[row].some(([a, b]) => x > a + 8 && x < b - 8);
+          ? k <= last && z >= 12 && z <= DEEP && x > -300 && x < (row === 2 ? (all ? END : PIER) : 2180)
+          : row < last && ALLEYS[row].some(([a, b]) => x > a + 8 && x < b - 8);
       return (
         open &&
         !(k < 1 && z < DEEP + 8 && closed(x)) &&
@@ -560,11 +608,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       );
     };
   /** Can this be used now, on this side? */
-  const ready = (s: Spot) =>
-    (s.side === undefined || s.side === side) &&
-    !s.off?.() &&
-    (side === 1 || !s.zone || done.has(s.zone)) &&
-    (s.zone || s.name === "Git arcade" || whole(s.x, s.y) || s.x > PIER);
+  const ready = (s: Spot) => (s.side === undefined || s.side === side) && !s.off?.() && (ended || s.step === step());
   const restore = (z: string) => {
     if (done.has(z)) return;
     done.add(z);
@@ -589,7 +633,6 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       flash = 1;
       rest = 0.8;
       ui.cue("flash");
-      for (const b of bugs) if (!b.gone && Math.hypot(b.x - me.x, b.y - me.y) < 96) b.gone = 1;
     }
   };
   const wing = () => {
@@ -667,56 +710,85 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     if (reel >= FILM.light) home = Math.min(190, home + dt * 120);
     if (reel >= FILM.end) finish();
   };
-  /** What to do now, where, and in which of the two worlds. */
+  /** What to do now, where, and in which of the two worlds. There is only ever one thing. */
   const plan = () => {
-    const z = Object.keys(ZONES).find(
-        (k) => !done.has(k) && Math.hypot(me.x - ZONES[k][0], me.y - ZONES[k][1]) < ZONES[k][2] * 0.7,
-      ),
-      id = (z ?? Object.keys(ZONES).find((k) => !done.has(k)) ?? "pier") as keyof typeof T.GOAL,
-      close = <P extends { x: number; y: number }>(l: P[]) =>
-        l.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0],
-      of = <P>(all: P[], got: (p: P) => boolean) => ({ n: all.filter(got).length, of: all.length }),
-      words = T.GOAL[id];
-    let to: { x: number; y: number },
+    const id = step(),
+      words: { go: string; turn: string[] } = T.GOAL[id];
+    let to: { x: number; y: number } = newbie,
       need = 0,
-      text = words.go,
-      count: { n?: number; of?: number } = {};
+      text = words.go;
     if (id === "workshops") {
-      const all = nodes.filter((n) => n.zone === id),
-        n = all.filter((n) => !n.got).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0],
-        way = Math.sign(n.x - me.x);
-      to = n;
-      count = of(all, (n) => n.got);
-      need = +RIFTS.some((r) => (r - me.x) * way > (side ? -26 : 0) && (r - n.x) * way < 0);
-      text = need ? T.GOAL.workshops.past : n.up ? T.GOAL.workshops.roof : text;
-    } else if (id === "archive") {
-      const all = nodes.filter((n) => n.zone === id),
-        open = all.filter((n) => !n.got),
-        here = open.filter((n) => n.on === side);
-      need = here.length ? side : 1 - side;
-      to = close(here.length ? here : open);
-      count = of(all, (n) => n.got);
+      [to] = nodes;
+      need = +(me.x > RIFTS[0] - (side ? 26 : 0));
+      if (need) text = T.GOAL.workshops.past;
+    } else if (id === "choice") to = { x: (LYING.fox[0] + LYING.wolf[0]) / 2, y: 70 };
+    else if (id === "archive") {
+      to = nodes[1];
+      need = nodes[1 + side].got ? 1 - side : side;
     } else if (id === "oak") {
       need = read ? 0 : 1;
       to = read ? signs.find((s) => !s.got)! : { x: 1000, y: B + 70 };
-      if (read) count = of(signs, (s) => s.got);
-      else text = T.GOAL.oak.read;
+      if (!read) text = T.GOAL.oak.read;
     } else if (id === "arcade") {
       need = power() ? 0 : 1;
-      to = need ? close(posts.filter((p) => !p.on)) : { x: 223, y: 350 };
-      if (need) [text, count] = [T.GOAL.arcade.light, of(posts, (p) => p.on)];
+      to = need ? { x: posts[0].x, y: posts[0].y + 10 } : { x: 223, y: B + 20 };
+      if (need) text = T.GOAL.arcade.light;
     } else if (id === "crew") {
-      const core = crew.filter((m) => m.core);
       need = 1;
-      to = close(core.filter((m) => !met.has(m.id)));
-      count = of(core, (m) => met.has(m.id));
-    } else to = newbie;
-    return { id, to, turn: need !== side, text: need === side ? text : words.turn[side], ...count };
+      to = crew.find((m) => m.core)!;
+    }
+    return {
+      id,
+      to,
+      step: Math.min(5, done.size + 1),
+      turn: need !== side,
+      text: need === side ? text : words.turn[side],
+    };
   };
+  /** The next point on the way: straight on in the same street, otherwise the nearest alley first. */
+  const route = (to: { x: number; y: number }) => {
+    const k = street(me.y)[0],
+      goal = Math.round(street(to.y)[0]);
+    if (k === goal) return to;
+    const down = goal > k;
+    if (k % 1) return { x: me.x, y: down ? ROW[Math.ceil(k)] + 34 : ROW[Math.floor(k)] + DEEP - 20 };
+    const [a, b] = [...ALLEYS[down ? k : k - 1]].sort(
+        (p, q) => Math.abs(p[0] - me.x) + Math.abs(p[0] - to.x) - Math.abs(q[0] - me.x) - Math.abs(q[0] - to.x),
+      )[0],
+      x = (a + b) / 2;
+    if (Math.abs(me.x - x) < 20) return { x, y: down ? ROW[k + 1] + 34 : ROW[k - 1] + DEEP - 20 };
+    return { x, y: ROW[k] + (down ? DEEP - 8 : 24) };
+  };
+  /** The companion runs ahead and waits, so there is always someone to follow. */
+  const lead = (dt: number) => {
+    if (!pal || S.clock - burnt < BURN || mode === "film" || mode === "title") return;
+    const g = todo && !todo.turn ? route(todo.to) : null,
+      d = g ? Math.hypot(g.x - me.x, g.y - me.y) : 0,
+      u = g ? Math.min(1, 84 / Math.max(d, 1)) : 0,
+      side1 = -me.face * 34,
+      tx = g ? me.x + (g.x - me.x) * u + (d < 84 ? 22 : 0) : me.x + side1,
+      ty = g ? me.y + (g.y - me.y) * u : me.y + 3,
+      dx = tx - mate.x,
+      dy = ty - mate.y,
+      l = Math.hypot(dx, dy);
+    if (l > 420) [mate.x, mate.y] = [me.x + side1, me.y];
+    const v = l < 9 || (mate.idle > 0 && l < 40) ? 0 : Math.min(230, 60 + l * 2.2);
+    mate.vx += ((dx / (l || 1)) * v - mate.vx) * Math.min(1, dt * 9);
+    mate.vy += ((dy / (l || 1)) * v - mate.vy) * Math.min(1, dt * 9);
+    mate.x += mate.vx * dt;
+    mate.y += mate.vy * dt;
+    const w = Math.hypot(mate.vx, mate.vy);
+    mate.stride = (mate.stride + (w * dt) / 58) % 1;
+    mate.idle = v ? 0 : mate.idle + dt;
+    if (w > 14 && Math.abs(mate.vx) > 6) mate.face = Math.sign(mate.vx);
+    else if (mate.idle > 0.3) mate.face = Math.sign(me.x - mate.x) || 1; // it looks back at her
+  };
+
   // the last scene
   const newbie = { x: 2356, y: ROW[2] + 50 };
   spots.push({
     side: 0,
+    step: "pier",
     x: newbie.x,
     y: newbie.y,
     name: "Talk",
@@ -736,6 +808,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   const finale = () => {
     ended = true;
     mode = "end";
+    root.dataset.free = "";
     ruin = 20;
     cheer = 9;
     shake = 1;
@@ -748,7 +821,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   };
 
   // ---------------------------------------------------------------- time
-  const step = (dt: number) => {
+  const tick = (dt: number) => {
     S.clock += dt;
     rest -= dt;
     if (S.turn && !S.keep) {
@@ -775,7 +848,8 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     for (const [z, r] of heal) heal.set(z, r + (ZONES[z][2] - r) * Math.min(1, dt * 1.6));
 
     // she changes, walks and flies
-    const playing = mode === "play" && !talk.busy && !S.turn && !document.querySelector("dialog[open]");
+    const scene = S.clock - burnt < BURN,
+      playing = mode === "play" && !scene && !talk.busy && !S.turn && !document.querySelector("dialog[open]");
     if (mode === "play") {
       if (me.fly) me.goal = 0;
       else if (me.up > 0 && me.up < 3 && free(me.x, me.y)) me.goal = 1;
@@ -829,14 +903,10 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     if (air || me.up > 2) {
       if (!auto?.map && me.y < B - 60 && closed(nx) && !closed(me.x)) nx = me.x; // the break reaches up into the sky
       me.x = Math.max(-300, Math.min(ny < ROW[2] ? 2180 : done.size === 5 ? END - 6 : PIER - 6, nx));
-      me.y = Math.max(12, Math.min(ROW[2] + DEEP, ny));
+      me.y = Math.max(12, Math.min(ROW[ended ? 2 : FLOOR[step()]] + DEEP, ny));
     } else {
       if (free(nx, me.y)) me.x = nx;
       if (free(me.x, ny)) me.y = ny;
-    }
-    if (playing && done.size < 5 && me.y > ROW[2] && me.x > PIER - 60 && !said.has("bridge")) {
-      said.add("bridge");
-      talk.say([T.SHORT]);
     }
     me.up +=
       ((air && (me.fly || over) ? 92 + 120 * Math.sin((street(me.y)[0] % 1) * Math.PI) : 0) - me.up) *
@@ -861,6 +931,8 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
           },
     );
 
+    if (scene) me.face = pal === "fox" ? 1 : -1; // she has to look at the other one
+    lead(dt);
     // people go on with their lives where the city is whole
     for (const f of folk) {
       if (!whole(f.x, f.y)) {
@@ -873,6 +945,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       if (
         x < -280 ||
         x > (f.y > ROW[2] ? PIER - 20 : 2160) ||
+        (!ended && f.y < ROW[1] && x > 1020 && x < 1330) ||
         !whole(x + Math.sign(f.v) * 14, f.y) ||
         walls[side].some((w) => x > w[0] - 9 && x < w[2] + 9 && f.y > w[1] - 2 && f.y < w[3] + 2)
       )
@@ -890,72 +963,40 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     if (tramX > 2300) tramX = -560;
 
     if (mode !== "play") return ui.goal(null);
-    // places
-    for (const z in ZONES)
-      if (
-        !side &&
-        !S.turn &&
-        !done.has(z) &&
-        !said.has(z) &&
-        !talk.open &&
-        Math.hypot(me.x - ZONES[z][0], me.y - ZONES[z][1]) < 250
-      ) {
-        said.add(z);
-        talk.say([T.INTRO[z]]);
-      }
-    const reach = (x: number, y: number, up = 0) => Math.hypot(me.x - x, me.y - y) < 26 && Math.abs(me.up - up) < 84;
+    if (scene) {
+      near = null;
+      return ui.goal(null);
+    }
+    if (burnt > 0 && !said.has("saved")) {
+      said.add("saved");
+      talk.say(T.SAVED[pal as Beast], true);
+    }
+    // each place is introduced once, when its turn has come
+    const now = step(),
+      home1 = now === "choice" ? [1170, 70] : ZONES[now];
+    if (
+      home1 &&
+      !side &&
+      !S.turn &&
+      !said.has(now) &&
+      !talk.open &&
+      Math.hypot(me.x - home1[0], me.y - home1[1]) < 330
+    ) {
+      said.add(now);
+      talk.say([T.INTRO[now]], true);
+    }
+    const reach = (x: number, y: number) => Math.hypot(me.x - x, me.y - y) < 28 && me.up < 84;
     for (const n of nodes)
-      if (side === n.on && !n.got && !done.has(n.zone) && reach(n.x, n.y, n.up)) {
+      if (side === n.on && !n.got && n.zone === now && reach(n.x, n.y)) {
         n.got = true;
-        ui.cue(`piece${(nodes.filter((o) => o.zone === n.zone && o.got).length % 5) as 0 | 1 | 2 | 3 | 4}`);
+        ui.cue(`piece${n.i as 0 | 1 | 2}`);
         if (nodes.every((o) => o.zone !== n.zone || o.got)) restore(n.zone);
       }
-    if (side && !read && Math.hypot(me.x - 1000, me.y - B - 70) < 130) {
+    if (side && !read && now === "oak" && Math.hypot(me.x - 1000, me.y - B - 70) < 130) {
       read = true;
       ui.cue("lamp");
     }
-    if (!side && !done.has("oak") && read)
-      signs.forEach((s, i) => {
-        if (s.got || !reach(s.x, s.y)) return;
-        if (signs.slice(0, i).every((o) => o.got)) {
-          s.got = true;
-          ui.cue(`piece${i as 0 | 1 | 2 | 3}`);
-          if (i === 3) restore("oak");
-        } else if (hurt <= 0) {
-          hurt = 1.2;
-          signs.forEach((o) => (o.got = false));
-          ui.cue("no");
-          talk.say([T.WRONG]);
-        }
-      });
-    if (playing && !done.has("crew") && crew.every((m) => !m.core || met.has(m.id))) restore("crew");
-    if (!side)
-      for (const b of bugs) {
-        if (b.gone) {
-          b.gone += dt;
-          continue;
-        }
-        const d = Math.hypot(me.x - b.x, me.y - b.y);
-        if (whole(b.x, b.y)) b.gone = 1;
-        else if (d < 120 && me.up < 20 && me.form === 1 && playing) {
-          b.x += ((me.x - b.x) / d) * 46 * dt;
-          b.y += ((me.y - b.y) / d) * 46 * dt;
-          if (d < 15 && hurt <= 0) {
-            hurt = 1;
-            shake = 0.3;
-            ui.cue("hurt");
-            me.vx = ((me.x - b.x) / d) * 420;
-            me.vy = ((me.y - b.y) / d) * 420;
-            if (!said.has("hurt")) {
-              said.add("hurt");
-              talk.say([T.HURT]);
-            }
-          }
-        } else {
-          b.x = b.hx + Math.sin(S.clock * 0.5 + b.a) * 40;
-          b.y = b.hy + Math.cos(S.clock * 0.7 + b.a) * 14;
-        }
-      }
+    if (playing && now === "crew" && met.size) restore("crew");
     todo = ended ? null : plan();
     ui.goal(todo && !talk.open ? todo : null);
     near = null;
@@ -965,10 +1006,10 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
         const d = Math.hypot(me.x - s.x, (me.y - s.y) * 1.2);
         if (d < best && ready(s)) [best, near] = [d, s];
       }
-      if (!near)
+      if (!near && ended)
         for (const f of folk)
           if (!f.says && f.t > 0.5 && Math.hypot(me.x - f.x, me.y - f.y) < 24) {
-            const from = ended ? T.AFTERWARDS : T.TALK;
+            const from = f.k % 3 ? T.AFTERWARDS : T.TALK;
             near = { x: f.x, y: f.y, name: "Talk", run: () => talk.say([from[f.k % from.length]], true) };
             break;
           }
@@ -1244,16 +1285,13 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       for (const n of nodes) {
         if (n.on !== side) continue;
         const [x, y, d] = feet(n.x, n.y);
-        if (!done.has(n.zone) && !n.got && d > -0.4 && d < 0.6)
-          add(
-            n.y,
-            () =>
-              S.draw(art.node[Math.floor(clock * 7 + n.i) % 4], x - 7, y - n.up - 26 + float(n.i), { on: 1, rim: 0 }),
-            n.up,
+        if (n.zone === step() && !n.got && d > -0.4 && d < 0.6)
+          add(n.y, () =>
+            S.draw(art.node[Math.floor(clock * 7 + n.i) % 4], x - 7, y - 26 + float(n.i), { on: 1, rim: 0 }),
           );
       }
     if (!gone && side) {
-      if (!done.has("oak"))
+      if (step() === "oak")
         for (const [i, s] of signs.entries()) {
           const [x, y, d] = feet(880 + i * 84, B + 34); // here they still stand in their order
           if (d > -0.4 && d < 0.6) add(B + 34, () => S.draw(s.tex, x - s.tex.w / 2, y - 34, { on: 1, rim: 0 }));
@@ -1267,7 +1305,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       }
     }
     if (!gone && !side) {
-      if (!done.has("oak"))
+      if (step() === "oak")
         for (const [i, s] of signs.entries()) {
           const [x, y, d] = feet(s.x, s.y);
           if (d > -0.4 && d < 0.6)
@@ -1279,15 +1317,56 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
               }),
             );
         }
-      for (const b of bugs) {
-        const [x, y, d] = feet(b.x, b.y);
-        if (d > -0.4 && d < 0.6 && b.gone < 1.4 && (b.gone === 0 || Math.floor(b.gone * 16) % 2))
-          add(b.y, () =>
-            S.draw(art.bug[Math.floor(clock * 8 + b.a) % 2], x - 13, y - 17, { on: 1, rim: 0, flip: b.x > me.x }),
-          );
-      }
     }
 
+    // the fox and the wolf
+    if (!side && !ended && done.has("workshops") && (step() === "choice" || clock - burnt < BURN + 0.2))
+      for (const k of ["fox", "wolf"] as const) {
+        const [x, y, d] = feet(...LYING[k]),
+          f = Math.floor(clock * 2) % 8,
+          gone = clock - burnt < BURN + 0.2,
+          safe = gone && pal === k,
+          // letters gnaw at both; when one is saved they take the other
+          u = safe
+            ? Math.max(0, 0.24 - (clock - burnt) * 0.12)
+            : gone
+              ? 0.24 + ((clock - burnt) / BURN) * 0.76
+              : 0.21 + 0.03 * Math.sin(clock * 3 + (k === "fox" ? 0 : 2)),
+          n = Math.round(u * 50) / 50,
+          t = S.cached(`b${k}${n}|${f > 3}`, () => burn(beast(k, "lie", f), n, k === "fox" ? 3 : 8));
+        if (d > -0.5 && d < 0.6 && n < 1) {
+          warm.push([x, y - 12, gone && !safe ? 80 : 46, gone && !safe ? 1.2 : 0.8]);
+          add(LYING[k][1], () =>
+            S.draw(t, x - BOX.cx, y - BOX.foot - RISE, {
+              on: gone && !safe ? 1 : 0.4,
+              rim: 0,
+              bright: 1.15,
+              flip: k === "wolf",
+            }),
+          );
+        }
+      }
+    if (pal && clock - burnt >= BURN && mode !== "film" && !title) {
+      const [x, y, d] = feet(mate.x, mate.y),
+        w = Math.hypot(mate.vx, mate.vy),
+        pose = w > 14 ? "run" : mate.idle > 0.9 ? "sit" : "stand",
+        f = pose === "run" ? Math.floor(mate.stride * 8) : Math.floor(clock * 3) % 8,
+        t = S.cached(`m${pal}${pose}${f}`, () => beast(pal as Beast, pose, f));
+      if (d > -0.5 && d < 1.3)
+        add(mate.y, () =>
+          S.draw(t, x - (mate.face < 0 ? BOX.w - BOX.cx : BOX.cx), y - BOX.foot, {
+            flip: mate.face < 0,
+            rim: 0.4,
+            bright: 1.1,
+          }),
+        );
+    }
+    // a column of light stands where she has to go
+    if (mode === "play" && todo && !todo.turn && todo.id !== "choice" && !talk.busy) {
+      const [x, y, d] = feet(todo.to.x, todo.to.y);
+      if (d > -0.4 && d < 1.2)
+        for (let k = 0; k < 2; k++) S.draw(art.pillar, x - 9, y - 170 - k * 170, { on: 1, rim: 0, fog: k ? 0.3 : 0 });
+    }
     // she
     const [x, foot] = feet(me.x, me.y),
       y = foot - me.up;
@@ -1344,18 +1423,24 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
           S.draw(art.ring, x + lx - 3, y + ly - 2);
           soul = [x + lx, y + ly + 11, 1];
         }
-        // a spark of her light leans towards the nearest lost thing
-        if (mode === "play" && !ended) {
-          const g = todo && !todo.turn && [todo.to.x, todo.to.y];
-          if (g && Math.hypot(g[0] - me.x, g[1] - me.y) > 50) {
-            const an = Math.atan2(g[1] - me.y, g[0] - me.x);
-            for (const k of [0, 1, 2])
-              S.draw(
-                art.dot,
-                x + Math.cos(an) * (34 + k * 7 + ((clock * 9) % 7)) - 1,
-                y - 26 + Math.sin(an) * (34 + k * 7 + ((clock * 9) % 7)),
-                { on: 1, rim: 0 },
-              );
+        // an arrow beside her shows the way
+        if (mode === "play" && todo && !todo.turn && !talk.busy) {
+          const next = route(todo.to),
+            g = at(next.x, next.y),
+            [gx, gy] = [g[0] - x, g[1] - foot];
+          if (Math.hypot(gx, gy) > 56) {
+            const n = Math.round((Math.atan2(gy, gx) / Math.PI) * 8),
+              an = (n / 8) * Math.PI,
+              far = 46 + (still ? 0 : Math.abs(Math.sin(clock * 3.2)) * 7);
+            S.draw(
+              S.cached(`arrow${n}`, () => C.arrow(an)),
+              x + Math.cos(an) * far - 11,
+              y - 58 + Math.sin(an) * far * 0.7 - 11,
+              {
+                on: 1,
+                rim: 0,
+              },
+            );
           }
         }
       },
@@ -1405,6 +1490,9 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
             c(HOME.x, HOME.y, home),
             ...[...heal].map(([z, r]) => c(ZONES[z][0], ZONES[z][1], r)),
             done.size === 5 ? c(newbie.x, newbie.y, 60) : [0, 0, -999],
+            ...(step() === "choice" || clock - burnt < BURN
+              ? (["fox", "wolf"] as const).map((k) => c(...LYING[k], 46))
+              : []),
           ],
       top = at(2277, ROW[2] + 10);
     if (side) soul[2] *= 0.25; // daylight
@@ -1488,11 +1576,12 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   });
 
   root.dataset.mode = mode;
+  if (ended) root.dataset.free = "";
   let last = performance.now();
   const loop = (now: number) => {
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // the first frame may carry an earlier time
     last = now;
-    step(dt);
+    tick(dt);
     frame(dt);
     requestAnimationFrame(loop);
   };
@@ -1509,7 +1598,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     /** Flies to a place on the map. */
     go(id: string) {
       const p = PLACES.find((q) => q[1] === id);
-      if (!p || mode !== "play" || S.turn) return;
+      if (!p || mode !== "play" || S.turn || !ended) return;
       if ((id === "crew") !== (side === 1)) turn();
       auto = { x: p[2], y: p[3], map: true };
       if (Math.hypot(p[2] - me.x, p[3] - me.y) > 160) me.fly = true;
@@ -1523,6 +1612,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       }
       ended = true;
       mode = "play";
+      root.dataset.free = "";
       root.dataset.mode = "play";
       ruin = 20;
       me.goal = 1;
@@ -1539,7 +1629,14 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       side,
       turning: S.turn > 0,
       reel,
-      goal: todo && { id: todo.id, turn: todo.turn, text: todo.text, n: todo.n, x: todo.to.x, y: todo.to.y },
+      goal: todo && {
+        id: todo.id,
+        turn: todo.turn,
+        text: todo.text,
+        next: Object.values(route({ x: todo.to.x, y: todo.to.y })),
+      },
+      pal,
+      mate: [Math.round(mate.x), Math.round(mate.y)],
       met: met.size,
       x: me.x,
       y: me.y,
@@ -1548,7 +1645,6 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       done: [...done],
       ended,
       near: near?.name,
-      bugs: bugs.filter((b) => !b.gone).length,
     }),
     /** For the tests: another moment of the film. */
     seek(t: number) {

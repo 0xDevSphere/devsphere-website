@@ -108,11 +108,12 @@ startCity($<HTMLCanvasElement>("#city"), facts, {
   },
   goal(g) {
     const box = $(".goal"),
-      text = g ? g.text + (g.of && !g.turn ? ` ${g.n}/${g.of}` : "") : "";
+      text = g ? g.text : "";
     if (box.dataset.is === text) return;
     box.dataset.is = text;
     box.hidden = !g;
     box.querySelector("p")!.textContent = text;
+    if (g) box.querySelector("small")!.textContent = `${g.step} of 5`;
     document.documentElement.toggleAttribute("data-other", !!g?.turn);
   },
   place(name) {
@@ -135,7 +136,6 @@ startCity($<HTMLCanvasElement>("#city"), facts, {
   $("[data-wing]").onclick = g.wing;
   for (const b of document.querySelectorAll<HTMLElement>("[data-turn]")) b.onclick = g.turn;
   $("[data-leave]").onclick = g.skip;
-  $("[data-light]").onclick = g.act;
   const film = async (loud: boolean) => {
     if (g.state().mode !== "title") return;
     sound.set(loud);

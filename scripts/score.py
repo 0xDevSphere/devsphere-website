@@ -394,6 +394,16 @@ def effects():
     add("no", 1.6, lambda m: (m.note("bassP", "D2", 0, 1, 1), m.note("bassP", "Eb2", 0.02, 1, 0.7)), 0.45)
     add("hurt", 1.8, lambda m: (m.hit("drum", 0, 0.6, 1.2, low=500), m.note("celloT", "Eb3", 0, 0.8, 0.8)), 0.5)
     add("flash", 1.8, lambda m: m.note("harp", "C4", 0, 1, 0.7, back=False), 0.3)
+
+    def lost(m):  # one is held, the other falls apart
+        for i, n in enumerate(("F4", "D4", "Bb3", "G3", "F3")):
+            m.note("piano", n, i * 0.8, 1, 0.8 - i * 0.08, back=i % 2 == 1)
+        m.note("celloT", "D3", 0, 3.6, 0.8)
+        m.note("violaT", "Bb3", 0.5, 3, 0.6)
+        m.note("cellos", "G2", 1.2, 3.4, 0.7)
+        m.hit("scrape", 0.4, 0.16, 3, send=0.7)
+
+    add("lost", 5, lost, 0.55)
     r = np.random.default_rng(5)
     for i in range(4):  # steps on wet stone
 

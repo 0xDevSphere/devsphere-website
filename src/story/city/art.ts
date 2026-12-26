@@ -432,44 +432,6 @@ export function label(s: string): Art {
   a.rect(w / 2 - 1, 24, 3, 6, INK);
   return a;
 }
-/** A bug: letters that learnt to walk. */
-export function bug(f: number): Art {
-  const a = new Art(26, 18);
-  for (const [k, x] of [5, 12, 19].entries()) {
-    const d = (k + f) % 2 ? 2 : -1;
-    a.line(x, 11, x - 3 + d, 17, "#15101f", 2);
-  }
-  a.oval(13, 9, 11, 7, (x, y) => ((Math.floor(x / 2) * 3 + Math.floor(y / 3) * 5) % 7 < 2 ? "#6d5f7c" : "#2a2036"));
-  a.rect(19, 6, 3, 3, "!e0607c");
-  a.rect(14, 6, 3, 3, "!e0607c");
-  a.line(21, 3, 25, 0, "#6d5f7c");
-  return a;
-}
-/** A lit board with a person's pixel portrait. */
-export function poster(pic?: { d: Uint8ClampedArray; w: number; h: number }): Art {
-  const W = 60,
-    a = new Art(W, 86);
-  a.rect(8, 60, 4, 26, "#4b3346");
-  a.rect(W - 12, 60, 4, 26, "#4b3346");
-  a.rect(0, 4, W, 64, "#4b3346");
-  a.rect(2, 6, W - 4, 60, "#94695b");
-  a.rect(4, 8, W - 8, 56, "#e0bfa8");
-  a.rect(W / 2 - 9, 0, 18, 4, INK);
-  a.rect(W / 2 - 7, 4, 14, 2, "!ffe2a0");
-  if (pic) {
-    const s = pic.w / 72, // portraits are 72 px faces, stored larger
-      x0 = 10,
-      y0 = 6;
-    for (let y = 0; y < 56; y++)
-      for (let x = 0; x < W - 8; x++) {
-        const k = (Math.floor((y + y0) * s + s / 2) * pic.w + Math.floor((x + x0) * s + s / 2)) * 4;
-        if (pic.d[k + 3] > 127)
-          a.px(4 + x, 8 + y, `#${[0, 1, 2].map((q) => pic.d[k + q].toString(16).padStart(2, "0")).join("")}`);
-      }
-  }
-  a.rect(0, 64, W, 4, "#6f4d49");
-  return a;
-}
 /** The signal tower at the end of the pier. */
 export function beacon(): Art {
   const a = new Art(74, 190),
@@ -697,5 +659,24 @@ export function rift(k: number, f: number): Art {
       j % 5 === f * 2 ? "!fbe4ee" : j % 3 ? "!a8648a" : "!d58aa8",
     );
   }
+  return a;
+}
+/** Shows the way, `an` in radians. */
+export function arrow(an: number): Art {
+  const a = new Art(23, 23),
+    p = (r: number, t: number): [number, number] => [11.5 + Math.cos(an + t) * r, 11.5 + Math.sin(an + t) * r],
+    head = (k: number): [number, number][] => [p(10 + k, 0), p(9 + k, 2.35), p(3.5, Math.PI), p(9 + k, -2.35)];
+  a.poly(head(1.4), "#0d1b2c");
+  a.poly(head(-0.8), "!9ff5ee");
+  return a;
+}
+/** A column of light over the thing she looks for. */
+export function pillar(): Art {
+  const a = new Art(18, 170);
+  a.rect(0, 0, 18, 170, (x, y) => {
+    const d = Math.abs(x - 8.5) / 9,
+      v = (1 - d * d) * 0.62;
+    return v > (((x & 1) * 2 + (y & 1) * 3 + ((x >> 1) & 1) + ((y >> 1) & 1) * 0.5) % 4) / 4 + 0.12 ? "!9ff5ee" : "";
+  });
   return a;
 }

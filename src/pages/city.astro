@@ -61,7 +61,7 @@ const places = [
         About
       </button>
       <button type="button" data-open="map">
-        Map
+        Menu
       </button>
       <a href={site.joinForm} target="_blank" rel="noopener">
         Join
@@ -97,6 +97,7 @@ const places = [
     Skip
   </button>
   <div class="goal" hidden>
+    <small></small>
     <p aria-live="polite"></p>
     <button type="button" data-turn>
       <kbd>Q</kbd> Turn the world
@@ -116,9 +117,6 @@ const places = [
     <li>
       <kbd>Space</kbd> Fly
     </li>
-    <li>
-      <kbd>E</kbd> Light
-    </li>
   </ul>
   <div class="thumbs">
     <button type="button" data-turn>
@@ -126,9 +124,6 @@ const places = [
     </button>
     <button type="button" data-wing>
       Fly
-    </button>
-    <button type="button" data-light>
-      Light
     </button>
   </div>
   <div class="talk" hidden aria-live="polite">
@@ -138,8 +133,8 @@ const places = [
   </div>
 
   <dialog id="map" aria-labelledby="map-t">
-    <h2 id="map-t">Fly to</h2>
-    <ul>
+    <h2 id="map-t">Menu</h2>
+    <ul class="fly" aria-label="Fly to">
       {places.map(([id, name]) => (
         <li>
           <button type="button" data-go={id}>

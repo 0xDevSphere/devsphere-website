@@ -111,7 +111,15 @@ const runs = {
     await g.until(() => window.__city.state().up === 0 && window.__city.state().form === 1);
   },
   async workshops(open) {
-    const g = await open({ saved: { done: ["oak"], end: false } });
+    const g = await open({ saved: { done: [], end: true } });
+    await g.p.evaluate(() => localStorage.setItem("devsphere-city", '{"done":[],"end":false}'));
+    await g.p.goto(url + "#film-quiet");
+    await g.p.reload();
+    await g.until(() => window.__city);
+    await g.p.evaluate(() => window.__city.state().mode === "title" && window.__city.begin());
+    await g.p.click("[data-leave]");
+    await g.until(() => window.__city.state().mode === "play");
+    await g.read();
     // the street is gone: on foot nobody gets through, and the game says to turn
     await g.put(690, 70);
     await g.p.waitForTimeout(150);
@@ -121,51 +129,64 @@ const runs = {
     assert.ok((await g.state()).x > 660, "the break stops her");
     await g.flip();
     await g.hold("a", 1100);
-    assert.ok((await g.state()).x < 600, "in the valley the way is open");
-    await g.put(590, 60);
+    assert.ok((await g.state()).x < 610, "in the valley the way is open");
     await g.until(() => window.__city.state().goal.turn);
     await g.flip();
-    await g.until(() => window.__city.state().goal.n === 1);
-    await g.put(30, 70);
-    await g.until(() => window.__city.state().goal.n === 2);
-    await g.read();
-    await g.p.keyboard.press(" "); // the last one is on the roof
-    await g.until(() => window.__city.state().up > 85);
-    await g.put(412, 30);
+    await g.put(590, 66);
     await g.until(() => window.__city.state().done.includes("workshops"));
     await g.read();
-    await g.p.keyboard.press(" ");
-    await g.until(() => window.__city.state().form === 1 && window.__city.state().up === 0);
     await g.put(690, 70);
     await g.hold("a", 900);
     assert.ok((await g.state()).x < 640, "repaired, the street is open");
+    assert.equal((await g.state()).goal.id, "choice");
   },
-  async archive(open) {
-    const g = await open({ saved: { done: ["workshops"], end: false } });
-    await g.put(1600, 60);
-    await g.p.waitForTimeout(100);
-    await g.read();
-    const n = (await g.state()).bugs;
-    await g.p.waitForTimeout(900);
-    await g.p.keyboard.press("e");
-    await g.p.waitForTimeout(100);
-    assert.ok((await g.state()).bugs < n, "the light drives a bug away");
-    for (const side of [0, 1]) {
-      for (const [x, y] of [
-        [1250, 70],
-        [1690, 74],
-        [1880, 50],
-      ]) {
-        await g.put(x, y);
-        await g.p.waitForTimeout(150);
-        await g.read();
-      }
-      assert.equal((await g.state()).done.includes("archive"), side === 1, "both halves are needed");
-      if (!side) await g.flip();
+  async choice(open) {
+    for (const [pal, x, y] of [
+      ["fox", 1120, 66],
+      ["wolf", 1226, 88],
+    ]) {
+      const g = await open({ saved: { done: ["workshops"], end: false } });
+      await g.put(1170, 74);
+      await g.p.waitForTimeout(200);
+      await g.read();
+      await g.put(x, y);
+      await g.p.waitForFunction((k) => window.__city.state().near === `Save the ${k}`, pal);
+      await g.p.keyboard.press("e");
+      await g.until(() => !document.querySelector(".talk").hidden);
+      await g.read();
+      const s = await g.state();
+      assert.deepEqual([s.pal, s.goal.id], [pal, "archive"], "one is saved, for good");
+      await g.p.waitForTimeout(1600);
+      const m = (await g.state()).mate;
+      assert.ok(m[0] > x + 20, `the ${pal} runs ahead towards the archive: ${m}`);
+      await g.p.reload();
+      await g.until(() => window.__city);
+      assert.equal((await g.state()).pal, pal, "it is still there at the next visit");
+      await g.p.context().close();
     }
   },
+  async archive(open) {
+    const g = await open({ saved: { done: ["workshops"], end: false, pal: "fox" } });
+    await g.put(1470, 70);
+    await g.p.waitForTimeout(200);
+    await g.read();
+    assert.equal((await g.state()).done.includes("archive"), false, "one half is not enough");
+    await g.until(() => window.__city.state().goal.turn);
+    // the next street is not open yet
+    await g.put(1370, 90);
+    await g.hold("s", 900);
+    assert.ok((await g.state()).y < 110, "one street at a time");
+    await g.flip();
+    await g.put(1470, 70);
+    await g.until(() => window.__city.state().done.includes("archive"));
+    await g.read();
+    await g.flip();
+    await g.put(1370, 90);
+    await g.hold("s", 1500);
+    assert.ok((await g.state()).y > 200, "now the way down is open");
+  },
   async oak(open) {
-    const g = await open({ saved: { done: ["workshops"], end: false } });
+    const g = await open({ saved: { done: ["workshops", "archive"], end: false, pal: "wolf" } });
     await g.put(1190, 418);
     await g.p.waitForTimeout(200);
     await g.read();
@@ -174,20 +195,28 @@ const runs = {
     await g.put(1000, 400);
     await g.until(() => window.__city.state().goal.turn);
     await g.flip();
-    await g.put(1076, 424); // review before commit
-    await g.p.waitForTimeout(200);
-    await g.read();
+    const touch = async (x, y) => {
+      await g.put(x, y);
+      await g.until(() => window.__city.state().near?.startsWith("Touch"));
+      await g.p.keyboard.press("e");
+      await g.p.waitForTimeout(150);
+      await g.read();
+    };
+    await g.put(1076, 424);
+    await g.p.waitForTimeout(300);
+    assert.equal(await g.p.evaluate(() => document.querySelector(".talk").hidden), true, "passing a sign does nothing");
+    await touch(1076, 424); // review before commit
     for (const [x, y] of [
       [1190, 418],
       [800, 376],
       [1076, 424],
       [930, 412],
     ]) {
-      await g.put(x, y);
-      await g.p.waitForTimeout(150);
-      await g.read();
+      await touch(x, y);
     }
     assert.ok((await g.state()).done.includes("oak"));
+    assert.equal((await g.state()).near, undefined, "nothing else asks for her during the story");
+    await g.p.evaluate(() => window.__city.skip());
     await g.put(1154, 366);
     await g.until(() => window.__city.state().near === "Ask the owl");
     await g.p.keyboard.press("e");
@@ -198,28 +227,20 @@ const runs = {
     assert.notEqual(await g.p.locator("[data-text]").innerText(), "Ask me anything.");
   },
   async crew(open) {
-    const g = await open({ saved: { done: ["workshops"], end: false } });
-    await g.p.keyboard.press("q");
-    await g.until(() => window.__city.state().side === 1 && !window.__city.state().turning);
-    await g.read();
-    const core = await g.p.evaluate(
-      () => JSON.parse(document.querySelector("#facts").textContent).team.filter((m) => m.group === "core").length,
-    );
-    for (let i = 0; i < core; i++) {
-      await g.put(460 + i * 104, 640 + 34 + ((i * 23) % 44) + 3);
-      await g.p.waitForTimeout(120);
-      await g.p.keyboard.press("e");
-      await g.p.waitForSelector("dialog.who[open]");
-      await g.p.keyboard.press("Escape");
-      await g.p.waitForTimeout(80);
-    }
+    const g = await open({ saved: { done: ["workshops", "archive", "oak", "arcade"], end: false, pal: "fox" } });
+    assert.deepEqual(await g.p.evaluate(() => [window.__city.state().goal?.id]), ["crew"]);
+    await g.flip();
+    await g.put(460, 677);
+    await g.until(() => window.__city.state().near);
+    await g.p.keyboard.press("e");
+    await g.p.waitForSelector("dialog.who[open]");
+    await g.p.keyboard.press("Escape");
     await g.until(() => window.__city.state().done.includes("crew"));
     await g.read();
-    await g.p.keyboard.press("q");
-    await g.until(() => window.__city.state().side === 0 && !window.__city.state().turning);
+    await g.flip();
     await g.p.reload();
     await g.until(() => window.__city);
-    assert.deepEqual((await g.state()).done.sort(), ["crew", "workshops"]);
+    assert.equal((await g.state()).done.length, 5);
   },
   async ending(open) {
     const g = await open({ saved: { done: all.slice(0, 4), end: false } });
@@ -248,7 +269,7 @@ const runs = {
     assert.equal((await g.state()).ended, true);
   },
   async arcade(open) {
-    const g = await open({ saved: { done: ["oak"], end: false } });
+    const g = await open({ saved: { done: ["workshops", "archive", "oak"], end: false, pal: "fox" } });
     await g.put(223, 362);
     await g.p.waitForTimeout(150);
     await g.read();
@@ -258,12 +279,10 @@ const runs = {
     assert.equal(await g.p.locator("#arcade[open]").count(), 0, "no power yet");
     await g.read();
     await g.flip();
-    for (const x of [66, 252, 430]) {
-      await g.put(x, 390);
-      await g.until(() => window.__city.state().near === "Light");
-      await g.p.keyboard.press("e");
-      await g.p.waitForTimeout(150);
-    }
+    await g.put(252, 390);
+    await g.until(() => window.__city.state().near === "Light");
+    await g.p.keyboard.press("e");
+    await g.p.waitForTimeout(150);
     assert.equal((await g.state()).goal.turn, true);
     await g.flip();
     await g.put(223, 362);
@@ -278,12 +297,12 @@ const runs = {
     assert.ok((await g.state()).done.includes("arcade"));
   },
   async sound(open) {
-    const g = await open({ saved: { done: ["oak"], end: false } });
+    const g = await open({ saved: { done: ["workshops", "archive", "oak"], end: false, pal: "fox" } });
     assert.equal((await g.p.evaluate(() => window.__music.state())).on, false, "quiet until asked");
     await g.p.click("[data-sound]");
     await g.until(() => window.__music.state().running && window.__music.state().loaded.length >= 3);
     let w = (await g.p.evaluate(() => window.__music.state())).want;
-    assert.ok(w.city > 0.5 && w.broken > 0.3 && w.valley === 0);
+    assert.ok(w.city > 0.5 && w.broken > 0.2 && w.valley === 0, JSON.stringify(w));
     await g.flip();
     w = (await g.p.evaluate(() => window.__music.state())).want;
     assert.ok(w.valley > 0.5 && w.city === 0 && w.broken === 0, "the same piece, other instruments");
