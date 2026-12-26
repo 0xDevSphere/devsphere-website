@@ -1,3 +1,4 @@
+import { startNotice } from "./notice";
 import { Art, hash, mood } from "./paint";
 import * as W0 from "./world";
 import { beak, headroom, idle, lantern, owl, ravenFlying, ravenPerched, type Pose } from "./birds";
@@ -144,7 +145,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
   const paintAs = () => { W0.look.fest = dress.fest ?? dress.now.fest; mood.cursed = W0.look.fest === "halloween"; W0.look.season = mood.cursed ? "autumn" : dress.season ?? dress.now.season; root.dataset.season = W0.look.season; root.dataset.fest = W0.look.fest; }; paintAs();
   const SP = 172, SAG = 20, makers: [string, () => Art, boolean?][] = [
     ["mountains", () => W0.mountains(150), true], ["hills", () => W0.hills(110), true], ["reeds", () => W0.reeds(46), true],
-    ["workshop", () => W0.snowy(W0.workshop(), 4)], ["barn", () => W0.snowy(W0.barn(), 4)], ["repo", () => W0.snowy(W0.repo(), 3)], ["screen", W0.screen], ["hall", () => W0.snowy(W0.hall(), 4)], ["planner", () => W0.snowy(W0.planner(), 4)], ["bat0", () => W0.bat(0)], ["bat1", () => W0.bat(1)], ["boards", () => W0.boards(90)], ["ceiling", W0.ceilingLamp], ["skyLantern", W0.skyLantern], ["sleigh", W0.sleigh], ...[0, 1, 2, 3, 4].map((k) => [`emote${k}`, () => W0.emote(k)] as [string, () => Art]), ["drone0", () => W0.drone(0)], ["drone1", () => W0.drone(1)], ["rack", () => W0.snowy(W0.rack())], ["viaduct", W0.viaduct, true], ["train", W0.train], ["gull0", () => W0.gull(0)], ["gull1", () => W0.gull(1)], ["village", () => W0.snowy(W0.village(), 4)], ["oak", () => W0.snowy(W0.oak(), 4)], ["books", W0.books], ["stump", () => W0.snowy(W0.stump())], ["bench", () => W0.snowy(W0.bench())],
+    ["workshop", () => W0.snowy(W0.workshop(), 4)], ["barn", () => W0.snowy(W0.barn(), 4)], ["repo", () => W0.snowy(W0.repo(), 3)], ["screen", W0.screen], ["hall", () => W0.snowy(W0.hall(), 4)], ["planner", () => W0.snowy(W0.planner(), 4)], ["bat0", () => W0.bat(0)], ["bat1", () => W0.bat(1)], ["boards", () => W0.boards(90)], ["post0", () => W0.post(false)], ["post1", () => W0.post(true)], ["post2", () => W0.post(true, true)], ["ceiling", W0.ceilingLamp], ["skyLantern", W0.skyLantern], ["sleigh", W0.sleigh], ...[0, 1, 2, 3, 4].map((k) => [`emote${k}`, () => W0.emote(k)] as [string, () => Art]), ["drone0", () => W0.drone(0)], ["drone1", () => W0.drone(1)], ["rack", () => W0.snowy(W0.rack())], ["viaduct", W0.viaduct, true], ["train", W0.train], ["gull0", () => W0.gull(0)], ["gull1", () => W0.gull(1)], ["village", () => W0.snowy(W0.village(), 4)], ["oak", () => W0.snowy(W0.oak(), 4)], ["books", W0.books], ["stump", () => W0.snowy(W0.stump())], ["bench", () => W0.snowy(W0.bench())],
     ["tentA", () => W0.snowy(W0.tent(0))], ["tentB", () => W0.snowy(W0.tent(1))], ["wires", () => W0.wires(SP, SAG)], ["litWires", () => W0.litWires(SP, SAG)], ["node", () => W0.commit("!f7cf6b")], ["branch", () => W0.commit("!8fd6dd")], ["pylon", () => W0.lattice(70, 176, false)], ["farTower", () => W0.lattice(34, 92, true)],
     ["cloudA", () => W0.cloud(156, 1)], ["cloudB", () => W0.cloud(104, 7)], ["cloudC", () => W0.cloud(72, 12)], ["cloudD", () => W0.cloud(38, 5)],
     ["dot", () => { const a = new Art(1, 1); a.px(0, 0, "!fbe6a4"); return a; }], ...[["petal", "#f3d3d9"], ["petal2", "#dba6b5"], ["leaf", "#a15f69"], ["leaf2", "#cfae74"], ["flake", "#ffffff"], ["gold", "#e2b23c"], ["rose", "#c2517a"], ["sky", "#5f9bb2"], ["plum", "#8f6fa3"], ["ash", "#8a7f88"], ["feather", "#120c1a"], ["eye", "!e0607c"], ["puff0", "!e0607c"], ["puff1", "!f2c14e"], ["puff2", "!8fd6dd"], ["puff3", "!b79ad0"], ["spark", "!9ff5ee"]].map(([n, c]) => [n, () => { const a = new Art(1, 1); a.px(0, 0, c); return a; }] as [string, () => Art]), ["seed", () => { const a = new Art(1, 1); a.px(0, 0, "#fdf6ea"); return a; }], ["lamp", () => { const a = new Art(14, 16); a.rect(0, 0, 14, 16, (x) => (Math.abs(x - 7) < 2 ? "!ffffff" : "!9ff5ee")); return a; }],
@@ -191,9 +192,9 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     flag = OWL; x = put("books", at(OWL, 0.24)); owls.push({ x: x + 4, y: 62, s: small ? 60 : 82, glasses: true, i: OWL }); put("bench", x + (small ? 64 : 92)); perch.push({ x: x + (small ? 62 : 90), y: 15, face: -1 }); lamp(x - 60, 60, 70); people([x + 48, "wave", true, 4], [x + 132, "phone", true]);
     flag = 12; tower = at(12, 0.76); things.push({ x: tower, i: 12, art: cached(`tower${tall}`, () => W0.lattice(84, tall, true)) }); perch.push({ x: tower, y: tall, face: -1 }); lamp(tower - 14, 20, 46); people([tower - 58, "cheer", false, 0], [tower - 34, "wave", false], [tower + 40, "cheer", true, 0], [tower + 66, "cheer", true, 3]);
   }
-  let clear = 0; // where the notice clears the headline board, in art px
+  const notice = startNotice(); let clear = 0; // where the notice clears the headline board, in art px
   function layout() {
-    size(); build(); clear = ((document.querySelector(".board")?.getBoundingClientRect().right ?? 0) + 14 + (document.querySelector<HTMLElement>("[data-cloth]")?.offsetWidth ?? 0) / 2) / px;
+    size(); build(); clear = (notice.layout(px, ground, narrow) + 14 + (document.querySelector<HTMLElement>("[data-cloth]")?.offsetWidth ?? 0) / 2) / px;
     const vh = high0; path = [];
     [...document.querySelectorAll<HTMLElement>("[data-stop]")].forEach((el, i) => {
       const r = el.getBoundingClientRect(), top = r.top + scrollY, a = top + Math.min(r.height / 2, vh * 0.55), b = top + r.height - Math.min(r.height / 2, vh * 0.55);
@@ -378,6 +379,8 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     }
 
     gl.uniform3fv(P.u("uLight"), hour.light.map((v) => 0.45 + v * 0.55));
+    // the notice board's posts stand behind the lane, so people pass in front of them
+    { const b = notice.step(dt, cam, mood.cursed); if (b && b.x - cam > -W && cam < W * 2) for (const [side, up] of [[0.12, 0.62], [0.88, 0.4]]) { const x = b.x + b.w * side - 4 - cam, foot = base + 3, from = b.y + b.h * up; let y = foot - 16; for (; y > from; y -= 16) sprite(art[b.burnt ? "post1" : "post0"], x, y); sprite(art[b.burnt ? "post2" : "post0"], x, y); } }
     // people with something to do at each stop; they cheer when its lamp catches, and wave when the pointer comes near
     const h = 34, tall0 = Math.round(h * 0.3), figure = (act: W0.Act, f: number, k: number) => cached(`w${act}${f}|${k % 12}`, () => W0.person(h, f, k % 12, act)), near2 = (x: number, y: number) => Math.abs(mouse.x - x) < 15 && Math.abs(mouse.y - y + h / 2) < 26;
     for (const q of folk) {

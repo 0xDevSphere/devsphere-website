@@ -1,43 +1,77 @@
-# Astro Starter Kit: Minimal
+# DevSphere
+
+The website of DevSphere, RV University's open source and Web3 club.
+
+**[Open the site](https://devsphere-web-web.kiseki-kiroku.workers.dev)**
+
+![The raven flies through the valley from Holi to summer, Halloween, Diwali and Christmas](docs/media/seasons.gif)
+
+One page, one valley. A raven carries a lantern along a power line and lights a lamp at every place it reaches: the
+workshop, the hackathon barn, the open-source building, the arcade, the team's village. Everything you see is pixel art
+drawn by code in the browser. There are no sprite sheets.
+
+## Through the year
+
+The valley follows the visitor's clock and calendar. On the welcome screen anyone can pick another time, season or festival.
+
+| Holi | Halloween |
+|---|---|
+| ![Holi: blossom, powder colours and bunting around the old tree](docs/media/holi.png) | ![Halloween: a skeleton raven under a red moon, hooded people with candles](docs/media/halloween.png) |
+| **Diwali** | **Christmas** |
+| ![Diwali: lamps along the lane and sky lanterns over the open-source building](docs/media/diwali.png) | ![Christmas: snow, presents and a sleigh pulled by ravens](docs/media/christmas.png) |
+
+## Inside
+
+| Welcome wall | Git arcade |
+|---|---|
+| ![A wooden wall with the DevSphere sign, the raven and a window onto the valley](docs/media/welcome.png) | ![Git puzzles beside arcade machines](docs/media/arcade.png) |
+| Scroll and it burns away from your pointer. Type `help` on it. | Five puzzles on a small working model of Git. Solve all five for an award card. |
+
+- An events calendar and a notice that flies under the balloon.
+- Team portraits as pixel art.
+- Ambient sound that changes with the hour, season and place. Muted until you turn it on.
+- Works without motion, without WebGL and with the keyboard alone.
+
+<p>
+  <img src="docs/media/phone.png" width="280" alt="The workshop on a phone, autumn morning">
+  <img src="docs/media/phone-night.png" width="280" alt="The hackathon barn on a phone, Christmas night">
+</p>
+
+## Run it
+
+You need Node 22.23.4 or newer and pnpm.
 
 ```sh
-pnpm create astro@latest -- --template minimal
+pnpm install
+cp .dev.vars.example .dev.vars   # then put any password in it, for the local admin panel
+pnpm dev                         # http://localhost:4321
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+To see a certain moment, add it to the address: `?hour=21&season=autumn&festival=diwali`.
 
-## 🚀 Project Structure
+| Command | What it does |
+|---|---|
+| `pnpm build` | Builds the site into `dist/` |
+| `pnpm test` | Checks the Git rules behind the puzzles |
+| `pnpm test:ui` | Drives the page in Chrome, including 136 screen sizes. Needs the site running |
+| `pnpm test:admin` | Signs in to the local admin panel, edits, and puts everything back. Needs the site running |
 
-Inside of your Astro project, you'll see the following folders and files:
+Every push to `main` is built and published by Cloudflare.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Change what it says
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Events, team, notices and festival dates are edited in the admin panel at `/admin`. Everything else is in
+`src/content/`. [CMS.md](CMS.md) explains both.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Where things are
 
-Any static assets, like images, can be placed in the `public/` directory.
+| Path | What is there |
+|---|---|
+| `src/pages/index.astro` | The page: words, dialogs, menus |
+| `src/story/` | The valley: world, birds, people, welcome wall, sound, puzzles |
+| `src/lib/` | Git rules, stored content and its checks |
+| `src/pages/admin.astro`, `src/pages/api/` | The admin panel and its server part |
+| `docs/` | Requirements: [PRD.md](docs/PRD.md), [Word](docs/DevSphere-PRD.docx), [PDF](docs/DevSphere-PRD.pdf) |
+| [DESIGN.md](DESIGN.md) | Colours, type and the rules of the world |
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Built with Astro on Cloudflare Workers. Sounds: [credits](public/sounds/CREDITS.md). Fonts: Jersey 10 and Familjen Grotesk (SIL OFL).

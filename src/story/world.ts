@@ -192,6 +192,8 @@ export function wall(h: number): Art {
   a.rect(96, y + 4, 34, 42, CREAM[4]); a.rect(99, y + 7, 28, 28, SLATE[2]); a.rect(104, y + 24, 5, 5, STRAW[3]); a.rect(117, y + 24, 5, 5, STRAW[3]); a.rect(110, y + 12, 5, 5, CREAM[4]); a.line(106, y + 26, 119, y + 26, CREAM[4]); a.line(107, y + 23, 112, y + 16, CREAM[4]); a.rect(101, y + 39, 24, 2, SLATE[1]);
   return a;
 }
+/** A piece of a wooden post, 8 px wide; stacked to any height. Burnt ones are charred, the last piece ends in splinters. */
+export function post(burnt: boolean, top = false): Art { const a = new Art(8, 16), tone = mood.cursed ? ["#4d3850", "#35253a", "#1d1420"] : ["#a27a68", "#7d5b55", "#4b3642"]; a.rect(0, 0, 8, 16, (x, y) => (top && y < 3 + hash(x * 5) * 9 ? "" : burnt ? (hash(x * 3 + y * 7) > 0.94 ? (mood.cursed ? "!#e0343c" : "!#4fd6e0") : ["#3a2f3c", "#2a2230", "#1d1722"][x < 2 ? 0 : x < 6 ? 1 : 2]) : tone[x < 2 ? 0 : x > 5 || (y * 3 + x) % 13 === 0 ? 2 : 1])); return a; }
 export function boards(h: number): Art { const a = new Art(160, h); for (let y = 0; y < h; y++) { const row = Math.floor(Math.sqrt(y / h) * 7), edge = Math.floor(Math.sqrt((y + 1) / h) * 7) !== row; for (let x = 0; x < 160; x++) a.px(x, y, edge ? WOOD[0] : (x + row * 53) % 80 === 0 ? WOOD[0] : ramp(WOOD, 0.34 + (hash(Math.floor((x + row * 53) / 80) + row * 7) - 0.5) * 0.2 - (y < 5 ? 0.15 : 0), x, y)); } return a; }
 export function ceilingLamp(): Art { const a = new Art(27, 40); a.rect(13, 0, 1, 26, INK); a.poly([[13, 22], [20, 26], [26, 34], [0, 34], [7, 26]], SLATE[1]); a.rect(8, 34, 11, 3, "!fff4cf"); return a; }
 /** The calendar stop: this month on a big board under a little roof. */

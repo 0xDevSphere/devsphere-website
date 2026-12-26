@@ -28,7 +28,7 @@ that reacts, and a prompt that answers when you type (`help` lists some words).
 Seasons and festivals follow the date and dress the whole site: land, trees, weather, garlands, the raven's hat. One land colour family
 per season. Each festival also changes the trees and what falls from the sky (petals, powder, leaves, snow, ash). Halloween is its own dark world:
 red moon, dead trees, hooded people, and a skeleton raven (`mood.cursed`). The clock panel can try any of them; so can `?hour=21&season=autumn&festival=diwali`. Ambient sound (`src/story/sound.ts`, credits in
-`public/sounds/CREDITS.md`) changes with hour, season and place, starts only after a press, and can be turned off.
+`public/sounds/CREDITS.md`) changes with hour, season and place, is muted until the visitor turns it on.
 
 ## Text
 One line per section. The rest folds into a terminal strip (`.term`) that prints its lines when opened.

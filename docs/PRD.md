@@ -5,8 +5,8 @@
 | Product | DevSphere club website, version 2 |
 | Owner | Harshul Kala, Tech Lead, DevSphere |
 | Organisation | DevSphere, RV University |
-| Document version | 1.1, 26 December 2026 |
-| Status | Built for desktop, tablet and phone, and running locally. Testing on real devices and launch are pending. |
+| Document version | 1.2, 26 December 2026 |
+| Status | Built for desktop, tablet and phone, and running on Cloudflare at devsphere-web-web.kiseki-kiroku.workers.dev. Testing on real devices and the official launch are pending. |
 
 ## 1. Summary
 
@@ -58,6 +58,7 @@ Priority: **Must** is needed for launch. **Should** is important but could follo
 | H1 | State that DevSphere is RV University's open source and Web3 club, what it does, and that it is free | Must | Done |
 | H2 | Show Join without scrolling | Must | Done |
 | H3 | Say each thing once: the menu and the arcade section lead to the puzzles, not the first screen | Must | Done |
+| H5 | Show the headline on a notice board standing in the valley, which burns away when the visitor scrolls on | Must | Done |
 | H4 | Show real loading progress while the scene is prepared, and never hold the visitor longer than nine seconds | Must | Done |
 
 ### 5.2 Story and scene
@@ -153,7 +154,7 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 |---|---|---|---|
 | A1 | Show winter, spring, summer or autumn by date | Must | Done |
 | A2 | Dress the site for New Year, Holi, Eid al-Fitr, Halloween, Diwali and Christmas | Must | Done. Eid dates are estimates |
-| A3 | Play ambient sound that changes with the hour, season and place, with an off switch | Must | Done |
+| A3 | Play ambient sound that changes with the hour, season and place. Muted until the visitor turns it on | Must | Done |
 | A4 | Open each visit with a welcome screen that burns away from the pointer on scroll | Must | Done |
 | A5 | Let visitors choose the time, season and festival on the welcome screen | Must | Done |
 | A6 | Give each festival its own trees and falling petals, powder, leaves or snow, and Halloween its own dark raven | Must | Done |

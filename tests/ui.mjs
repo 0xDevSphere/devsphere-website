@@ -103,9 +103,11 @@ const sizes = async () => {
     for (const s of all.filter((_, i) => i % 2 === half)) {
       const [width, height] = s.split("x").map(Number); await p.setViewportSize({ width, height });
       const why = await p.evaluate(async () => {
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await new Promise((r) => setTimeout(r, 190)); // the valley re-measures 120 ms after a resize
+        for (let k = 0; k < 15 && document.querySelector(".board").getBoundingClientRect().left < 0; k++) await new Promise((r) => setTimeout(r, 100)); // and glides into place
         const W = document.documentElement.clientWidth, out = [], box = (e) => e.getBoundingClientRect(), seen = (e) => e.checkVisibility() && box(e).width > 1;
         if (document.documentElement.scrollWidth > W) out.push("page scrolls sideways");
+        { const e = document.querySelector(".board"), b = box(e); if (e.matches("[data-stand]") && scrollY < 5 && (b.top < 60 || b.bottom > innerHeight)) out.push(`the board does not fit: ${Math.round(b.top)} to ${Math.round(b.bottom)} of ${innerHeight}`); }
         const logo = box(document.querySelector(".logo")), bar = box(document.querySelector(".tools-top")); if (logo.right > bar.left || bar.right > W) out.push("header overlaps"); const lit = document.querySelector(".lit"); if (seen(lit) && box(lit).right > bar.left) out.push("lamp counter overlaps");
         for (const e of document.querySelectorAll("main .card, main .board, #arcade .card, .house, .btn, h1, h2, .person, .moves button, .levels button, .graphs figure, .logos li, .path a")) if (seen(e)) { const b = box(e); if (b.left < -1 || b.right > W + 1) out.push(`${e.className || e.tagName} leaves the screen`); if (e.scrollWidth > e.clientWidth + 1 && !e.matches(".house")) out.push(`${e.className || e.tagName} "${e.textContent.trim().slice(0, 18)}" is cut off`); }
         for (const e of document.querySelectorAll("main button, main a.btn, #arcade button, header a, header summary, header button, summary, .path a")) if (seen(e) && box(e).height < 39.5 && !e.matches(".linkish, .person h4 button") && (innerWidth <= 1100 || !e.matches(".line"))) out.push(`"${e.textContent.trim().slice(0, 18)}" is only ${Math.round(box(e).height)} px tall`);
@@ -158,8 +160,8 @@ const world = async () => {
     await p.mouse.wheel(0, -500); await p.waitForFunction(() => document.documentElement.dataset.burning === ""); assert.ok(await p.locator("#welcome").isVisible());
     await p.locator("[data-enter]").click(); await p.locator("#welcome").waitFor({ state: "detached" }); await p.mouse.wheel(0, 300); await p.waitForTimeout(300); await p.mouse.wheel(0, -900); await p.waitForTimeout(400); assert.equal(await p.locator("#welcome").count(), 0);
   });
-  await check("sound starts after a press, changes with the hour, and can be turned off", async () => {
-    const playing = () => p.evaluate(() => window.__sound.state()); await p.waitForFunction(() => window.__sound.state().running && window.__sound.state().playing.length > 0); await p.evaluate(() => { document.querySelector("#season").value = "summer"; document.querySelector("#season").dispatchEvent(new Event("change")); const r = document.querySelector("#hour"); r.value = "22"; r.dispatchEvent(new Event("input")); });
+  await check("the site is silent until sound is turned on; it changes with the hour and can be turned off", async () => {
+    const playing = () => p.evaluate(() => window.__sound.state()); assert.equal((await playing()).on, false); assert.deepEqual((await playing()).playing, []); await p.locator(".tools-top > [data-sound]").click(); await p.waitForFunction(() => window.__sound.state().running && window.__sound.state().playing.length > 0); await p.evaluate(() => { document.querySelector("#season").value = "summer"; document.querySelector("#season").dispatchEvent(new Event("change")); const r = document.querySelector("#hour"); r.value = "22"; r.dispatchEvent(new Event("input")); });
     await p.waitForFunction(() => window.__sound.state().playing.includes("crickets")); await p.locator(".tools-top > [data-sound]").click(); assert.equal((await playing()).on, false); assert.equal(await p.locator(".tools-top > [data-sound]").getAttribute("aria-pressed"), "false");
   });
   await check("every season and festival can be tried on, without errors", async () => {
@@ -172,6 +174,10 @@ const world = async () => {
     await p.getByRole("button", { name: "Enter the arcade" }).click(); await p.waitForFunction(() => window.__story.stats().inside === 1); await p.waitForTimeout(600);
     const at = await p.evaluate(() => { for (let x = innerWidth - 10; x > innerWidth * 0.62; x -= 8) if (window.__story.machineAt(x, innerHeight * 0.6) === 1) return x; }); assert.ok(at, "second machine not on screen"); await p.mouse.click(at, 480); assert.equal(await p.locator('[data-level][aria-pressed="true"]').innerText(), "Branch off");
     await p.getByRole("button", { name: "Leave" }).click(); await p.waitForFunction(() => window.__story.stats().inside === 0);
+  });
+  await check("the notice board burns when you leave the first screen, and comes back at the top and for the keyboard", async () => {
+    const top = (y) => p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y), gone = (v) => p.waitForFunction((v) => document.querySelector(".board").hasAttribute("data-gone") === v && (v || !document.querySelector(".sheet").style.maskImage), v);
+    await top(0); await gone(false); await top(200); await gone(true); await top(0); await gone(false); await top(200); await gone(true); await p.locator(".board .btn").focus(); await gone(false);
   });
   await check("the raven flies on, never back, from lamp to lamp", async () => {
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForFunction(() => window.__story.stats().down && window.__story.stats().at < 0.1, null, { timeout: 9000 });

@@ -22,7 +22,7 @@ export function mix({ hour, inside, stop, season, fest }: Place, burning = false
 }
 
 export function startSound(place: () => Place | undefined, buttons: HTMLElement[]) {
-  let on = true, ctx: AudioContext | null = null, master: GainNode; try { on = localStorage.getItem(KEY) !== "off"; } catch { /* private mode */ }
+  let on = false, ctx: AudioContext | null = null, master: GainNode; try { on = localStorage.getItem(KEY) === "on"; } catch { /* private mode */ }
   const tracks = new Map<string, { gain: GainNode; buffer?: AudioBuffer; next: number }>();
   const show = () => buttons.forEach((b) => { b.setAttribute("aria-pressed", String(on)); });
   const load = async (name: string) => {
@@ -35,7 +35,7 @@ export function startSound(place: () => Place | undefined, buttons: HTMLElement[
     for (const [name, v] of Object.entries(want)) if (v! > 0.01 && !tracks.has(name)) load(name);
     for (const [name, t] of tracks) { t.gain.gain.setTargetAtTime(want[name] ?? 0, ctx.currentTime, 0.9); if (CALLS.has(name) && t.buffer && (want[name] ?? 0) > 0.05 && ctx.currentTime > t.next) { const s = ctx.createBufferSource(); s.buffer = t.buffer; s.connect(t.gain); s.start(); t.next = ctx.currentTime + t.buffer.duration + 18 + Math.random() * 25; } }
   };
-  // browsers only allow sound after a press, so the first one starts it
+  // browsers only allow sound after a press, so when it is on, the first one starts it
   const wake = () => { if (!on) return; if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0.7; master.connect(ctx.destination); } if (!document.hidden) ctx.resume().then(tick); };
   for (const e of ["pointerup", "keydown", "click"]) document.addEventListener(e, wake, { passive: true });
   document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : on && ctx.resume(); });
