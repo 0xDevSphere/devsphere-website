@@ -73,7 +73,7 @@ Events, team, notices and festival dates are edited in the admin panel at `/admi
 | `src/story/` | The valley: world, birds, people, welcome wall, sound, puzzles |
 | `src/lib/` | Git rules, stored content and its checks |
 | `src/pages/admin.astro`, `src/pages/api/` | The admin panel and its server part |
-| `docs/` | Requirements: [PRD.md](docs/PRD.md), [Word](docs/DevSphere-PRD.docx), [PDF](docs/DevSphere-PRD.pdf) |
+| `docs/` | Requirements: [PRD.md](docs/PRD.md), [Word](docs/DevSphere-PRD.docx), [PDF](docs/DevSphere-PRD.pdf). Edit the first; `uv run --with python-docx scripts/prd.py` makes the other two |
 | [DESIGN.md](DESIGN.md) | Colours, type and the rules of the world |
 
 Built with Astro on Cloudflare Workers. Sounds: [credits](public/sounds/CREDITS.md). Fonts: Jersey 10 and Familjen Grotesk (SIL OFL).
