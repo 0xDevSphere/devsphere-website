@@ -43,7 +43,8 @@ You need Node 22.23.4 or newer and pnpm.
 
 ```sh
 pnpm install
-cp .dev.vars.example .dev.vars   # then put any password in it, for the local admin panel
+cp .env.example .env             # then put any password in it, for the local admin panel
+pnpm db                          # only for the admin panel: a local database, needs podman or docker
 pnpm dev                         # http://localhost:4321
 ```
 
@@ -56,9 +57,9 @@ To see a certain moment, add it to the address: `?hour=21&season=autumn&festival
 | `pnpm test:ui` | Drives the page in Chrome, including 136 screen sizes. Needs the site running |
 | `pnpm test:admin` | Signs in to the local admin panel, edits, and puts everything back. Needs the site running |
 
-Every push to `main` is built and published by Cloudflare. If the Git rules or the build fail, nothing is published.
+Vercel builds every push: the production branch goes live, other branches get a preview address. If the Git rules or the build fail, nothing is published.
 The browser tests run on GitHub at the same time ([Checks](.github/workflows/check.yml)); they report a problem but do not hold back
-Cloudflare.
+Vercel. The admin panel needs a password and a database in Vercel: see [CMS.md](CMS.md).
 
 ## Change what it says
 
@@ -76,7 +77,7 @@ Events, team, notices and festival dates are edited in the admin panel at `/admi
 | `docs/` | Requirements: [PRD.md](docs/PRD.md), [Word](docs/DevSphere-PRD.docx), [PDF](docs/DevSphere-PRD.pdf). Edit the first; `uv run --with python-docx scripts/prd.py` makes the other two |
 | [DESIGN.md](DESIGN.md) | Colours, type and the rules of the world |
 
-Built with Astro on Cloudflare Workers. Sounds: [credits](public/sounds/CREDITS.md). Fonts: Jersey 10 and Familjen Grotesk (SIL OFL).
+Built with Astro on Vercel. Sounds: [credits](public/sounds/CREDITS.md). Fonts: Jersey 10 and Familjen Grotesk (SIL OFL).
 
 ## Licence
 

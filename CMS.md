@@ -5,15 +5,17 @@
 Events, team and founders (add, remove, reorder, position, photo, GitHub, LinkedIn, Instagram, X), the balloon notice and
 festival dates. Changes show on the site as soon as they are saved; no code and no rebuild.
 
-- The password is a secret on the server, never in this repository. Set or change it with
-  `pnpm wrangler secret put ADMIN_PASSWORD`. Until it is set, nobody can sign in.
-- On your own computer: copy `.dev.vars.example` to `.dev.vars` and put a password there. Git ignores that file.
+- The password is a secret on the server, never in this repository. Set or change `ADMIN_PASSWORD` in Vercel under
+  Settings, Environment Variables, then redeploy. Until it is set, nobody can sign in.
+- The panel needs a database: in Vercel open Storage, add Upstash Redis and connect it to the project, then redeploy.
+  Without one the site still works and shows the files below. Previews that share the database change the real content.
+- On your own computer: copy `.env.example` to `.env`, put a password there and run `pnpm db` (needs podman or docker). Git ignores `.env`.
 - Five wrong tries lock that visitor out for 15 minutes. A sign-in lasts 12 hours.
 - Press a name to open it. Any photo becomes a pixel portrait in the browser: move and zoom it, use "Clear behind" to drop a plain
   background, then press Use this portrait. The original photo is never uploaded.
 - Saved something by mistake? Open "Earlier saves", load the version you want, look it over, then press Save. The last ten are kept.
 - For social links a username is enough.
-- Data is kept in a Cloudflare Durable Object (`Store` in `src/worker.ts`). The rules for it are in `src/lib/schema.ts`.
+- Data is kept in Upstash Redis (`store` in `src/lib/store.ts`). The rules for it are in `src/lib/schema.ts`.
 
 Everything else is edited in files:
 

@@ -13,9 +13,9 @@ const site = await settings();
 const [programs, voices, faq, partners, pages, { live, sure }] = await Promise.all([
   ordered("programs"), ordered("testimonials"), ordered("faq"), ordered("partners"), getCollection("pages"), publicSite(),
 ]);
-// browsers ask every time; Cloudflare may answer from its copy (see forget() in lib/store.ts). Never keep a page made while the store was down.
+// browsers ask every time; Vercel may answer from its copy (see forget() in lib/store.ts). Never keep a page made while the store was down.
 Astro.response.headers.set("Cache-Control", "no-cache");
-if (sure) Astro.response.headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=60, stale-while-revalidate=3600");
+if (sure) { Astro.response.headers.set("Vercel-CDN-Cache-Control", "public, max-age=60, stale-while-revalidate=3600"); Astro.response.headers.set("Vercel-Cache-Tag", "home"); }
 const { team } = live, feasts = spans(live.festivals);
 const data = JSON.stringify({ events: live.events, notice: live.notice, feasts }).replaceAll("<", "\\u003c");
 const docs = await Promise.all(pages.map(async (p) => ({ id: p.id === "apprenticeship" ? "apprentice-guide" : p.id.split("/").pop()!, title: p.data.title, deck: p.data.deck, Content: (await render(p)).Content })));
@@ -364,7 +364,7 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
   document.addEventListener("click", (e) => spot(e)?.());
   document.addEventListener("pointermove", (e) => { root.style.cursor = spot(e) ? "pointer" : ""; }, { passive: true });
 
-  const doc = document.getElementById(location.hash.slice(1)) instanceof HTMLDialogElement; // old page addresses redirect here (public/_redirects)
+  const doc = document.getElementById(location.hash.slice(1)) instanceof HTMLDialogElement; // old page addresses redirect here (astro.config.mjs)
   open(location.hash.slice(1));
   if (root.classList.contains("boot"))
     startStory($<HTMLCanvasElement>("#valley"), window.__load.set)

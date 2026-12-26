@@ -1,6 +1,6 @@
 # Design system: DevSphere, "The branch"
 
-One page, Astro on Cloudflare. Content lives in `src/content/` and the admin panel (see CMS.md); the hero, apprenticeship steps and puzzles are in code.
+One page, Astro on Vercel. Content lives in `src/content/` and the admin panel (see CMS.md); the hero, apprenticeship steps and puzzles are in code.
 
 ## Dials
 VARIANCE 7 | MOTION 7 | DENSITY 4

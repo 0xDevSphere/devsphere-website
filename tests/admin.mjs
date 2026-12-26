@@ -1,10 +1,10 @@
 // Admin panel and API checks against the local dev server: pnpm test:admin
-// Uses the password in .dev.vars. Puts the saved content back the way it was.
+// Uses the password and store in .env. Puts the saved content back the way it was.
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
-const BASE = process.env.BASE_URL ?? "http://localhost:4321", password = /^ADMIN_PASSWORD=(.+)$/m.exec(readFileSync(new URL("../.dev.vars", import.meta.url), "utf8"))[1];
+const BASE = process.env.BASE_URL ?? "http://localhost:4321", file = readFileSync(new URL("../.env", import.meta.url), "utf8"), env = (k) => new RegExp(`^${k}=(.+)$`, "m").exec(file)[1], password = env("ADMIN_PASSWORD");
 const send = (path, method, body, headers = {}) => fetch(BASE + path, { method, body: typeof body === "string" ? body : JSON.stringify(body), headers: { origin: BASE, "content-type": "application/json", ...headers } });
 let failed = 0; const check = async (name, fn) => { try { await fn(); console.log(`ok    ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}\n      ${e.message.split("\n")[0]}`); } };
 
@@ -51,5 +51,6 @@ try {
 await browser.close();
 { const now = await get(); const r = await send("/api/site", "PUT", { ...before, version: now.version }, auth); await check("the content is back as it was", async () => { assert.equal(r.status, 200); const { version: a, ...x } = await get(), { version: b, ...y } = before; assert.deepEqual(x, y); }); }
 await check("signing out ends the session", async () => { await send("/api/login", "DELETE", "", auth); assert.equal((await fetch(`${BASE}/api/site`, { headers: auth })).status, 401); });
-await check("five wrong passwords lock the door", async () => { const at = [], ip = `203.0.113.${Math.floor(Math.random() * 250)}`; for (let i = 0; i < 6; i++) at.push((await send("/api/login", "POST", { password: "nope" }, { "cf-connecting-ip": ip })).status); assert.deepEqual(at.slice(0, 5), [401, 401, 401, 401, 401]); assert.equal(at[5], 429); });
+await check("five wrong passwords lock the door", async () => { const at = []; for (let i = 0; i < 6; i++) at.push((await send("/api/login", "POST", { password: "nope" })).status); assert.deepEqual(at.slice(0, 5), [401, 401, 401, 401, 401]); assert.equal(at[5], 429); });
+await fetch(env("KV_REST_API_URL"), { method: "POST", headers: { authorization: `Bearer ${env("KV_REST_API_TOKEN")}`, "content-type": "application/json" }, body: JSON.stringify(["DEL", "try:::1", "try:127.0.0.1", "try:::ffff:127.0.0.1"]) }); // or this computer stays locked out
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed"); process.exit(failed ? 1 : 0);

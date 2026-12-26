@@ -198,11 +198,11 @@ The page is a valley crossed by a power line drawn as a Git branch. As the visit
 
 | Area | Approach |
 |---|---|
-| Hosting | Astro on Cloudflare Workers. Every push to the main branch is built and published automatically |
-| Content | Events, team, notices and festival dates are held in Cloudflare storage and edited in the admin panel. Other text is kept in content files |
+| Hosting | Astro on Vercel, where the current club website runs. Every push to the production branch is built and published automatically |
+| Content | Events, team, notices and festival dates are held in an Upstash Redis database connected to Vercel and edited in the admin panel. Other text is kept in content files |
 | Scene | Drawn by code with WebGL 2, so there are no large scenery images to download. A plain page is shown if the scene cannot run |
 | Portraits | Photos are converted to 72-pixel portraits on the editor's own computer. The original is not uploaded |
-| Speed | Cloudflare keeps a copy of the home page for about a minute. Saving in the admin panel is designed to clear that copy at once |
+| Speed | Vercel keeps a copy of the home page for about a minute. Saving in the admin panel is designed to clear that copy at once |
 | Testing | Puzzle rules are tested before each build, and a failure stops publication. Browser tests run on GitHub after each push; they report faults but do not stop publication |
 | Licence | Code under the GNU GPL, version 3 or later. Member photos and portraits, the club name and all logos are excluded |
 

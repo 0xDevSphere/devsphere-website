@@ -9,7 +9,7 @@ We have received reports of people impersonating DevSphere and asking for paymen
 
 ## How to verify us
 
-- Official website: [devsphere-web-web.kiseki-kiroku.workers.dev](https://devsphere-web-web.kiseki-kiroku.workers.dev)
+- Official website: [0xdevsphere.vercel.app](https://0xdevsphere.vercel.app)
 - Official email: [club_devsphere@rvu.edu.in](mailto:club_devsphere@rvu.edu.in)
 - No payment requests through DMs, WhatsApp, Telegram, or personal UPI. Ever.
 
