@@ -19,12 +19,15 @@ Sky, sun, moon phase and page colours follow the visitor's own clock (`CLOCK` in
 hour until it is told to use the visitor's time again. `?hour=21` in the address starts at another time.
 
 ## Welcome
-A workshop wall with an LED screen fed by circuit traces. Scrolling (or Enter) burns it away in the raven's cold fire. It is gone
-for that visit and back on the next one (`src/story/welcome.ts`).
+A workshop wall with an LED sign, the raven sitting on it, and a window onto the real valley behind. Three choices (time, season,
+festival) change what is outside. Scrolling (or Enter) burns the wall away in the raven's cold fire, starting at the pointer. It is gone
+for that visit and back on the next one (`src/story/welcome.ts`). Hidden on it: eyes in the knotholes, letters that switch off, a raven
+that reacts, and a prompt that answers when you type (`help` lists some words).
 
 ## Seasons, festivals, sound
 Seasons and festivals follow the date and dress the whole site: land, trees, weather, garlands, the raven's hat. One land colour family
-per season. The clock panel can try any of them; so can `?hour=21&season=autumn&festival=diwali`. Ambient sound (`src/story/sound.ts`, credits in
+per season. Each festival also changes the trees and what falls from the sky (petals, powder, leaves, snow, ash). Halloween is its own dark world:
+red moon, dead trees, hooded people, and a skeleton raven (`mood.cursed`). The clock panel can try any of them; so can `?hour=21&season=autumn&festival=diwali`. Ambient sound (`src/story/sound.ts`, credits in
 `public/sounds/CREDITS.md`) changes with hour, season and place, starts only after a press, and can be turned off.
 
 ## Text
@@ -36,7 +39,7 @@ books, the notice on a cloth under a hot air balloon, a few lines from the raven
 Everything needed to understand or join the club is also normal page text, so nothing depends on the scene.
 
 ## Life
-Students walk the lane, wind turbines turn, solar panels and server racks stand by the road, drones carry parcels, sheep graze, boats sail, a train crosses the viaduct, chimneys smoke, trees and grass move
+Students walk the lane, stop, sit, use phones, cheer when a lamp lights and wave at the pointer; wind turbines turn, solar panels and server racks stand by the road, drones carry parcels, sheep graze, boats sail, a train crosses the viaduct, chimneys smoke, trees and grass move
 with the wind. The raven carries a soul lantern (cold blue fire); at the end it hangs in the tower and lights the beacon.
 
 ## Screens
@@ -65,7 +68,7 @@ no copied layouts, art or code from reference sites.
 - A colour written `"!#rrggbb"` is a lamp: dark glass until its place is powered, then lit.
 - To add a section: a `data-stop` element, and a perch (plus things, with `flag` set to the stop) in `build()`, in page order.
 - Team portraits: `scripts/portraits.py` turns each photo into a 72 px portrait (same size, same eye line, same background).
-- Puzzles: `src/lib/git.ts` is the rules, `src/story/puzzles.ts` the screen, `tests/git.test.ts` the proof. Entering the section walks you into the arcade; pressing a machine picks its puzzle.
+- Puzzles: `src/lib/git.ts` is the rules, `src/story/puzzles.ts` the screen, `tests/git.test.ts` the proof. The arcade opens only from its button or its door, as a dialog; pressing a machine picks its puzzle.
 - Paused when the tab is hidden. Reduced motion, no WebGL2 or no JS: the plain page on a gradient, complete.
 
 ## Licences

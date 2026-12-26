@@ -56,8 +56,8 @@ Priority: **Must** is needed for launch. **Should** is important but could follo
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
 | H1 | State that DevSphere is RV University's open source and Web3 club, what it does, and that it is free | Must | Done |
-| H2 | Show Join and Play a Git puzzle without scrolling | Must | Done |
-| H3 | Show the path of a member as four steps: learn Git, build at a hackathon, merge a pull request, lead the next batch | Must | Done |
+| H2 | Show Join without scrolling | Must | Done |
+| H3 | Say each thing once: the menu and the arcade section lead to the puzzles, not the first screen | Must | Done |
 | H4 | Show real loading progress while the scene is prepared, and never hold the visitor longer than nine seconds | Must | Done |
 
 ### 5.2 Story and scene
@@ -95,6 +95,7 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 | P4 | Remember progress on the visitor's own device | Should | Done |
 | P5 | Give an award card with the visitor's GitHub username after all five | Must | Done |
 | P6 | Let the visitor claim an award by emailing the card to the club | Must | Done |
+| P8 | Open the arcade only when the visitor asks for it | Must | Done |
 | P7 | Publish what the awards are and how often they are given | Must | Club to decide |
 
 **How awards work without a database.** The puzzles run in the visitor's browser. Solving all five creates a picture of the award card on their device, and a button opens an email to the club with their GitHub profile filled in. The club inbox is the only record.
@@ -132,6 +133,7 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 | N4 | Show planned events and festivals in a month calendar | Must | Done |
 | N5 | Let the club add, change and remove events from the admin panel | Must | Done |
 | N6 | Let the club add, remove, reorder and edit core team and founders, with photo, GitHub, LinkedIn, Instagram and X | Must | Done |
+| N8 | Turn an uploaded photo into a pixel portrait in the browser, without uploading the original | Must | Done |
 | N7 | Keep the admin panel closed to the public: password held on the server, limited tries, sign-in that expires | Must | Done. The club must set the live password |
 
 ### 5.8 Quality
@@ -152,13 +154,15 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 | A1 | Show winter, spring, summer or autumn by date | Must | Done |
 | A2 | Dress the site for New Year, Holi, Eid al-Fitr, Halloween, Diwali and Christmas | Must | Done. Eid dates are estimates |
 | A3 | Play ambient sound that changes with the hour, season and place, with an off switch | Must | Done |
-| A4 | Open each visit with a welcome screen that burns away on scroll | Must | Done |
+| A4 | Open each visit with a welcome screen that burns away from the pointer on scroll | Must | Done |
+| A5 | Let visitors choose the time, season and festival on the welcome screen | Must | Done |
+| A6 | Give each festival its own trees and falling petals, powder, leaves or snow, and Halloween its own dark raven | Must | Done |
 
 ## 6. What the visitor sees
 
 | Section | Scene | Purpose |
 |---|---|---|
-| Welcome | A workshop wall with an LED screen, burned away by scrolling | Set the mood |
+| Welcome | A workshop wall with an LED sign and a window onto the valley, burned away by scrolling | Set the mood |
 | First screen | The raven alone with its lantern, and the notice balloon | What the club is |
 | Workshops | A workshop powers on | Learn |
 | Hackathons | A barn with tents and laptops | Build |
@@ -166,7 +170,7 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 | Tech talks | An owl beside a lit screen | Hear from people in the field |
 | Apprenticeship | A library inside an old tree | Work with a mentor |
 | Events | A calendar board | See what is planned |
-| Git puzzles | Inside an arcade, where the raven plays the machines | Try it |
+| Git puzzles | An arcade building the visitor can enter, where the raven plays the machines | Try it |
 | Team | A lit village | Who runs the club |
 | Members | Ravens on the wire with notes | What members say |
 | Partners | Pylons that hold up the line | Who supports the club |
@@ -177,7 +181,7 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 
 - **Website:** Astro on Cloudflare. A small server part serves the home page and the admin panel, and stores events, team and notices in Cloudflare storage.
 - **Scene:** WebGL 2. All scenery is drawn by code, so there are no large images to download.
-- **Portraits:** a script on the tech lead's computer turns each photo into a 72-pixel portrait. Photos are not sent to any service.
+- **Portraits:** a script, or the admin panel in the browser, turns each photo into a 72-pixel portrait. Photos are not sent to any service.
 - **Content:** programs, questions, team, partners and quotes live in simple data files that can be edited without touching the design.
 - **Checks:** automated tests cover the puzzles, the time of day, the team cards, the questions, the story from start to finish, and the version without motion.
 

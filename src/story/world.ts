@@ -1,4 +1,4 @@
-import { Art, bayer, hash, ramp } from "./paint";
+import { Art, bayer, hash, mood, ramp } from "./paint";
 
 const WOOD = ["#4b3d55", "#6b566a", "#8b7280", "#ae9596", "#cfbbb0"], STONE = ["#5c6485", "#7a84a3", "#9da8bf", "#c3cbd6", "#e2e4e4"];
 const ROSE = ["#6d3a58", "#8f4d6c", "#b06a83", "#cb8e9c", "#e3b5b6"], SLATE = ["#33436a", "#465a85", "#6179a0", "#87a0bd", "#b0c4d4"], STRAW = ["#9b7d4c", "#bd9c5c", "#d9bd7c", "#ecd9a4", "#f7ecc9"], CREAM = ["#a4949a", "#c9b7ae", "#e6d8c6", "#f4ead8", "#fdf8ec"];
@@ -7,6 +7,8 @@ export type Season = "winter" | "spring" | "summer" | "autumn";
 /** What the painters dress the world for. The engine repaints when it changes. */
 export const look = { season: "summer" as Season, fest: "" };
 const LEAVES: Record<Season, string[]> = { spring: ["#8a5f7e", "#ad7d95", "#cb9dab", "#e2bfc4", "#f3dedb"], summer: ["#2f4c69", "#40647f", "#567f94", "#749aa6", "#97b6b8"], autumn: ["#573350", "#7c4560", "#9c6270", "#b98c80", "#d6ba94"], winter: ["#4b3d55", "#6b566a", "#8b7280", "#c9d3e2", "#f4f7fb"] };
+const DEAD = ["#0b0810", "#17111d", "#251b2b", "#352638", "#4a3546"], POWDER = [["#6d2f55", "#97406b", "#c2517a", "#d98aa4", "#efc0cb"], ["#8a6a24", "#b88f30", "#e2b23c", "#f0cd74", "#f9e6b0"], ["#2f5a72", "#437b93", "#5f9bb2", "#93c1cf", "#c6e0e4"], ["#4f3c68", "#6f558c", "#8f6fa3", "#b199c0", "#d6c8dd"]];
+const LIGHTS = ["!f7cf6b", "!e0607c", "!8fd6dd"];
 /** Snow settles on whatever faces the sky. */
 export function snowy(a: Art, deep = 2): Art { if (look.season === "winter") for (let x = 0; x < a.w; x++) for (let y = 0; y < a.h - 4; y++) if (a.d[(y * a.w + x) * 4 + 3] === 255) { const n = deep + (hash(x >> 1) > 0.5 ? 1 : 0); for (let k = 0; k < n; k++) a.px(x, y + k, k === n - 1 ? "#cfdaea" : "#f8fafd"); break; } return a; }
 const LAMP = "!f7cf6b", LAMP2 = "!fbe6a4", INK = "#2a3052";
@@ -84,7 +86,7 @@ export function oak(): Art {
   const W = 230, H = 226, a = new Art(W, H), bark = (x: number, y: number) => ((x * 2 + Math.round(Math.sin(y * 0.12) * 4)) % 11 === 0 ? WOOD[0] : ramp(WOOD, 0.62 - (x - 105) / 90, x, y));
   a.poly([[92, 90], [140, 90], [142, 150], [150, 196], [176, H], [60, H], [84, 192], [92, 150]], bark);
   for (const [x0, y0, x1, y1, t] of [[100, 130, 34, 92, 9], [134, 128, 206, 98, 9], [112, 100, 96, 40, 10], [128, 100, 158, 48, 8]]) a.line(x0, y0, x1, y1, WOOD[1], t);
-  const L = LEAVES[look.season];
+  const L = mood.cursed ? DEAD : LEAVES[look.season];
   for (const [x, y, r] of [[42, 70, 34], [84, 44, 38], [134, 36, 36], [182, 62, 36], [112, 72, 30], [206, 86, 20], [20, 88, 18]]) for (let j = -r; j < r; j++) for (let i = -r * 1.15; i < r * 1.15; i++) { const X = Math.round(x + i), Y = y + j, n = hash(Math.floor(X / 5) * 13 + Math.floor(Y / 4) * 57), d = Math.hypot(i / 1.15, j) / r; if (d < 0.86 + n * 0.16) a.px(X, Y, ramp(L, 0.55 - (i + j * 1.5) / (r * 4) + (n - 0.5) * 0.42, X, Y)); }
   a.oval(116, 164, 18, 24, WOOD[0]); a.oval(116, 165, 15, 21, LAMP);
   for (let k = 0; k < 3; k++) { a.rect(102, 158 + k * 10, 28, 2, WOOD[1]); for (let b = 0; b < 7; b++) a.rect(104 + b * 4, 151 + k * 10 + (hash(b + k * 9) > 0.6 ? 2 : 0), 3, 7 - (hash(b + k * 9) > 0.6 ? 2 : 0), [STONE[1], SLATE[2], STRAW[3], CREAM[3]][(b + k) % 4]); }
@@ -116,14 +118,19 @@ export function tree(h: number, kind: number): Art {
   const round = kind === 2, w = Math.max(3, Math.round(h * (round ? 0.72 : 0.5))), a = new Art(w + 4, h + 3), c = (w + 4) / 2, seed = h * 7 + kind;
   shade(a, c + 1, h, w * 0.42);
   a.rect(c - Math.max(0.5, h * 0.022), h * 0.7, Math.max(1, h * 0.045), h * 0.3, WOOD[0]);
-  if (round) { const L = LEAVES[look.season];
-    if (look.season === "winter") { const b = (x: number, y: number, l: number, t: number, n: number) => { const X = x + Math.cos(t) * l, Y = y - Math.sin(t) * l; a.line(x, y, X, Y, n > 2 ? L[1] : L[0], n > 2 && h > 30 ? 2 : 1); if (l > 5) a.line(x, y - 1, X, Y - 1, L[4]); if (n > 0 && l > 2) { b(X, Y, l * 0.7, t + 0.5, n - 1); b(X, Y, l * 0.72, t - 0.45, n - 1); } }; b(c, h * 0.74, h * 0.26, 1.57, 4); return a; }
+  const glow = ["christmas", "diwali", "newyear"].includes(look.fest) && h > 26 ? (n: number, top: number, low: number, wide: number) => { for (let i = 0; i < n; i++) { const v = hash(i * 3 + seed), y = h * (top + (low - top) * v); a.rect(c + (hash(i * 7 + seed) - 0.5) * wide * (round ? 1 : 0.25 + v), y, h > 60 ? 2 : 1, h > 60 ? 2 : 1, LIGHTS[i % 3]); } } : () => {};
+  if (round && look.fest === "eid") { // date palms
+    const L = LEAVES.summer, X = c + h * 0.05, Y = h * 0.28; for (let y = Y; y < h; y++) a.rect(c + h * 0.05 * (1 - (y - Y) / (h - Y)) ** 2 * 1.4 - h * 0.02, y, Math.max(1, h * 0.045), 1, Math.floor(y / Math.max(2, h * 0.03)) % 2 ? WOOD[1] : WOOD[2]);
+    for (let k = 0; k < 9; k++) { const t = Math.PI * (0.02 + k / 8 * 0.96), l = h * 0.3; for (let q = 0; q <= l; q++) { const v = q / l, x = X + Math.cos(t) * q, y = Y - Math.sin(t) * q * 0.75 + v * v * h * 0.17; a.rect(x, y, 1, Math.max(1, h * 0.045 * (1 - v * 0.7)), L[(k + (q >> 2)) % 3 + 1]); } }
+    for (const d of [-1, 0, 1]) a.rect(X + d * h * 0.03, Y + h * 0.02, Math.max(1, h * 0.025), Math.max(1, h * 0.05), STRAW[1]); return a; }
+  if (round) { const L = mood.cursed ? DEAD : look.fest === "holi" ? POWDER[(seed + h) % 4] : LEAVES[look.season];
+    if (look.season === "winter" || mood.cursed) { const b = (x: number, y: number, l: number, t: number, n: number) => { const X = x + Math.cos(t) * l, Y = y - Math.sin(t) * l; a.line(x, y, X, Y, n > 2 ? L[1] : L[0], n > 2 && h > 30 ? 2 : 1); if (l > 5 && !mood.cursed) a.line(x, y - 1, X, Y - 1, L[4]); if (n > 0 && l > 2) { b(X, Y, l * 0.7, t + 0.5, n - 1); b(X, Y, l * 0.72, t - 0.45, n - 1); } }; b(c, h * 0.74, h * 0.26, 1.57, 4); glow(18, 0.12, 0.55, w * 0.8); return a; }
     for (const [x, y, r] of [[0, 0.3, 0.27], [-0.17, 0.46, 0.2], [0.18, 0.44, 0.2], [0.02, 0.54, 0.24]]) a.oval(c + x * h, y * h, r * h, r * h * 0.92, (i, j) => { const n = hash(Math.floor(i / 3) * 13 + Math.floor(j / 2) * 57 + seed); return ramp(L, 0.72 - (i - c + (j - h * 0.3) * 1.3) / h * 0.7 + (n - 0.5) * 0.35, i, j); });
-    return a; }
-  const L = kind ? ["#34506f", "#456883", "#5f8599", "#82a4ae"] : ["#3a4a72", "#4f638a", "#6c82a2", "#93a8bb"];
+    glow(22, 0.12, 0.66, w * 0.8); return a; }
+  const L = mood.cursed ? DEAD.slice(0, 4) : kind ? ["#34506f", "#456883", "#5f8599", "#82a4ae"] : ["#3a4a72", "#4f638a", "#6c82a2", "#93a8bb"];
   for (let y = 0; y < h * 0.9; y++) { const v = y / (h * 0.9), tiers = h > 40 ? 7 : h > 16 ? 5 : 3, k = (v * tiers) % 1, half = (w / 2) * (v * 0.86 + 0.1) * (0.6 + k * 0.46);
     for (let x = -Math.round(half); x <= half; x++) a.px(c + x, y, look.season === "winter" && k < 0.34 && hash(x * 5 + y * 3 + seed) > 0.25 ? (x > half * 0.3 ? "#cfdaea" : "#f8fafd") : ramp(L, 0.68 - (x / (half + 1)) * 0.42 - k * 0.34 + (hash(x * 3 + y * 17 + seed) - 0.5) * 0.16, x, y)); }
-  return a;
+  glow(20, 0.12, 0.86, w * 0.75); return a;
 }
 export function cottage(w: number, kind: number): Art {
   const wall = Math.max(3, Math.round(w * 0.42)), rf = Math.max(3, Math.round(w * 0.4)), a = new Art(w + 4, wall + rf + 4), y = rf + 2, r = [SLATE, STONE, STRAW][kind], sk = kind === 1 ? STONE : CREAM;
@@ -134,14 +141,6 @@ export function cottage(w: number, kind: number): Art {
   return a;
 }
 export function streetlamp(h: number): Art { const a = new Art(9, h + 1); shade(a, 5, h, 3); a.rect(4, 3, h > 24 ? 2 : 1, h - 3, INK); const q = h > 24 ? 5 : h > 12 ? 3 : 2; a.rect(4 - (q >> 1), 0, q, q + 1, INK); a.rect(4 - (q >> 1) + (q > 3 ? 1 : 0), q > 3 ? 1 : 0, q > 3 ? 3 : q, q, LAMP2); return a; }
-export function trunk(h: number): Art { // passes right in front of the camera
-  const a = new Art(120, h), c = 60;
-  a.poly([[c - 13, 0], [c + 11, 0], [c + 17, h * 0.7], [c + 30, h], [c - 32, h], [c - 18, h * 0.72]], (x, y) => ((x * 2 + Math.round(Math.sin(y * 0.07) * 5)) % 13 === 0 ? "#231f3c" : ramp(["#2b2747", "#3a3355", "#504465", "#6b5a78"], 0.7 - (x - c + 18) / 46, x, y)));
-  for (const [y, d] of [[0.16, -1], [0.3, 1], [0.44, -1]]) { a.line(c + d * 10, h * y, c + d * 54, h * y - 26, "#3a3355", 5); for (let k = 0; k < 9; k++) a.oval(c + d * (26 + k * 4), h * y - 14 - k * 2 + (hash(k + y * 9) - 0.5) * 22, 9, 6, (i, j) => (hash(Math.floor(i / 3) * 7 + Math.floor(j / 2) * 31) > 0.5 ? "#4a3f68" : "#3a3355")); }
-  return a;
-}
-
-// ---- the git pieces
 export function litWires(sp: number, sag: number): Art { const a = new Art(sp, sag + 24); for (let x = 0; x < sp; x++) { const s = 4 * sag * (x / sp) * (1 - x / sp); a.rect(x, Math.round(s), 1, 2, LAMP); a.px(x, Math.round(s * 0.9 + 16), "!8fd6dd"); } return a; }
 export function commit(c: string): Art { const a = new Art(11, 11); a.rect(0, 0, 11, 11, INK); a.rect(2, 2, 7, 7, c); a.rect(4, 4, 3, 3, "!fffaf0"); return a; }
 /** The open-source stop: a repository whose windows are a contribution graph. */
@@ -204,13 +203,17 @@ export function planner(): Art {
   roof(a, 0, 4, 136, 16, 14, SLATE); return a;
 }
 
+const BONES = ["#a8968c", "#e3d8c2"];
 // ---- festivals: something that hangs from the wires, something that stands by the lane
 export function hanging(fest: string, k: number): Art | null {
   const a = new Art(16, 22), c = ["!f7cf6b", "!e0607c", "!8fd6dd"][k % 3];
   if (fest === "christmas") { a.rect(7, 0, 2, 4, INK); a.oval(8, 9, 5, 5, (x, y) => (x < 7 && y < 8 ? "!fffaf0" : c)); return a; }
   if (fest === "diwali") { a.rect(7, 0, 1, 4, INK); a.poly([[8, 3], [15, 9], [8, 15], [1, 9]], (x, y) => (Math.abs(x - 8) + Math.abs(y - 9) < 4 ? "!fff4cf" : c)); for (const x of [4, 8, 11]) a.rect(x, 14, 1, 7, STRAW[2]); return a; }
   if (fest === "eid") { a.rect(7, 0, 2, 3, STRAW[2]); a.poly([[8, 2], [13, 8], [3, 8]], STRAW[1]); a.rect(3, 8, 10, 9, (x) => (x % 3 === 0 ? STRAW[1] : k % 2 ? "!fbe6a4" : "!8fd6dd")); a.poly([[2, 17], [14, 17], [11, 21], [5, 21]], STRAW[1]); return a; }
-  if (fest === "halloween") { a.rect(7, 0, 1, 5, INK); a.oval(8, 12, 7, 6, (x) => (x % 4 === 0 ? "#8a5a35" : "#b98146")); a.rect(4, 10, 2, 2, LAMP2); a.rect(10, 10, 2, 2, LAMP2); a.rect(4, 14, 8, 2, LAMP); return a; }
+  if (fest === "halloween") { a.rect(7, 0, 1, 6, "#0b0810");
+    if (k % 3 === 0) { a.oval(8, 11, 6, 6, (x) => (x > 9 ? BONES[0] : BONES[1])); a.rect(5, 15, 6, 4, BONES[0]); a.rect(4, 10, 3, 3, "#0b0810"); a.rect(9, 10, 3, 3, "#0b0810"); a.rect(5, 11, 1, 1, LAMP); a.rect(10, 11, 1, 1, LAMP); for (const x of [6, 8, 10]) a.rect(x, 17, 1, 2, "#0b0810"); } // a skull
+    else if (k % 3 === 1) { a.poly([[8, 6], [13, 9], [10, 20], [8, 17], [6, 20], [3, 9]], DEAD[1]); a.rect(7, 16, 1, 1, LAMP); a.rect(9, 16, 1, 1, LAMP); } // a bat asleep
+    else { a.oval(8, 12, 7, 6, (x) => (x % 4 === 0 ? DEAD[1] : DEAD[3])); a.poly([[3, 9], [7, 11], [4, 12]], LAMP); a.poly([[13, 9], [9, 11], [12, 12]], LAMP); for (let x = 4; x < 12; x++) a.rect(x, 14 + (x % 2), 1, 2, LAMP); } return a; }
   if (fest === "holi" || fest === "newyear") { a.poly([[2, 0], [14, 0], [8, 12]], [STRAW[3], "#a83a63", "#5f8fa8", "#8f6fa3"][k % 4]); return a; }
   return null;
 }
@@ -219,7 +222,10 @@ export function standing(fest: string, k: number): Art | null {
     const a = new Art(30, 16); for (const [x, w, h, c] of [[0, 14, 11, "#a83a63"], [15, 13, 15, SLATE[2]]] as const) { a.rect(x, 16 - h, w, h, c); a.rect(x + w / 2 - 1, 16 - h, 2, h, STRAW[3]); a.rect(x, 16 - h + 3, w, 2, STRAW[3]); } return a; }
   if (fest === "diwali") { const a = new Art(13, 13); a.poly([[0, 7], [13, 7], [10, 13], [3, 13]], (_, y) => (y < 9 ? "#b07a58" : "#8a5a44")); a.rect(5, 2, 3, 5, LAMP2); a.rect(6, 0, 1, 2, LAMP); return a; }
   if (fest === "eid") { const a = new Art(16, 26), b = hanging("eid", k)!; a.d.set(b.d.subarray(0, 16 * 22 * 4), 16 * 4 * 4); return a; }
-  if (fest === "halloween") { const a = new Art(24, 20); a.rect(11, 0, 3, 5, WOOD[1]); a.oval(12, 12, 11, 7.6, (x) => (x % 5 === 0 ? "#8a5a35" : "#b98146")); a.poly([[5, 11], [9, 11], [7, 7]], LAMP2); a.poly([[15, 11], [19, 11], [17, 7]], LAMP2); a.rect(6, 14, 13, 3, (x, y) => (x % 4 === 0 && y === 14 ? undefined : LAMP)); return a; }
+  if (fest === "halloween") {
+    if (k % 3 === 0) { const a = new Art(26, 32), t = k % 2 ? "RIP" : "404"; a.poly([[3, 32], [3, 9], [8, 2], [18, 2], [23, 9], [23, 32]], (x, y) => (x > 19 ? DEAD[2] : hash(x * 3 + y * 7) > 0.9 ? DEAD[2] : DEAD[4])); a.text(t, 13, 3, 10, "#0b0810", true); a.line(16, 14, 11, 22, DEAD[1]); a.line(11, 22, 14, 30, DEAD[1]); return a; }
+    if (k % 3 === 1) { const a = new Art(20, 34); a.rect(8, 0, 5, 34, (x) => (x > 11 ? DEAD[2] : DEAD[4])); a.rect(1, 8, 18, 5, (_, y) => (y > 11 ? DEAD[2] : DEAD[4])); return a; }
+    const a = new Art(24, 20); a.rect(11, 0, 3, 5, DEAD[1]); a.oval(12, 12, 11, 7.6, (x) => (x % 5 === 0 ? DEAD[1] : DEAD[3])); a.poly([[4, 7], [10, 11], [6, 12]], LAMP2); a.poly([[20, 7], [14, 11], [18, 12]], LAMP2); for (let x = 5; x < 20; x++) a.rect(x, 14 + (x % 3), 1, 2, LAMP); return a; }
   if (fest === "holi") { const a = new Art(26, 13), c = ["#c2517a", "#e2b23c", "#5f8fa8", "#8f6fa3"][k % 4]; a.poly([[13, 0], [22, 9], [4, 9]], c); a.rect(2, 9, 22, 3, STONE[2]); return a; }
   return null;
 }
@@ -227,17 +233,39 @@ export function bat(f: number): Art { const a = new Art(15, 8), y = f ? 1 : 5; a
 
 // ---- things that live here
 const SKIN = ["#8a5a44", "#b07a58", "#d3a07a", "#6b4436"], SHIRT = [["#7d8fb5", "#5f7097"], ["#e2b23c", "#b0862a"], ["#f4ead8", "#c9b7ae"], ["#5f8fa8", "#446d86"], ["#8f6fa3", "#6c5282"], ["#33436a", "#26335a"]];
-/** A student walking right, `f` 0..3. `h` is their height in px. */
-export function person(h: number, f: number, look: number): Art {
-  const a = new Art(h * 0.7, h + 2), u = h / 32, c = h * 0.34, [t, td] = SHIRT[look % 6], sk = SKIN[(look * 7) % 4], leg = look % 2 ? "#33436a" : "#4b3d55", bob = f % 2 ? 0 : 1, R = (x: number, y: number, w: number, k: number, q: string) => a.rect(c + x * u, (y + bob) * u, Math.max(1, w * u), Math.max(1, k * u), q);
-  a.oval(c, h, 7 * u, 1.6 * u, (i, j) => ((i + j) % 2 ? "#54496e" : undefined));
-  const s = [5, 1, -5, -1][f]; a.line(c + 0.5 * u, 20 * u, c + (0.5 - s) * u, 30 * u, "#26305a", Math.max(1, Math.round(3 * u))); a.line(c - 1 * u, 20 * u, c + (-1 + s) * u, 30 * u, leg, Math.max(1, Math.round(3 * u)));
-  a.rect(c + (s - 1) * u, 30 * u, 5 * u, 2 * u, INK); a.rect(c + (-s) * u, 30 * u, 5 * u, 2 * u, INK);
-  R(-7, 10, 5, 9, look % 3 ? WOOD[2] : SLATE[1]); R(-7, 10, 5, 2, look % 3 ? WOOD[4] : SLATE[3]); // the backpack
-  R(-4, 9, 8, 12, t); R(-4, 9, 2, 12, td); a.line(c, 11 * u, c + s * 0.8 * u, 18 * u, td, Math.max(1, Math.round(2.4 * u))); a.rect(c + s * 0.8 * u, 18 * u, 2.4 * u, 2 * u, sk);
-  R(-3, 1, 7, 8, sk); R(-4, -1, 8, 4, "#241f38"); R(-4, 1, 3, look % 2 ? 11 : 5, "#241f38"); R(2, 4, 1.4, 1.4, INK);
+export type Act = "walk" | "stand" | "wave" | "cheer" | "sit" | "phone" | "point";
+/** A student facing right. `f` 0..3 moves them, `act` is what they are doing. `h` is their height in px. */
+export function person(h: number, f: number, look0: number, act: Act = "walk"): Art {
+  const up = Math.round(h * 0.3), a = new Art(h * 0.95, h + 2 + up), u = h / 32, c = h * 0.4, [t, td] = SHIRT[look0 % 6], sk = SKIN[(look0 * 7) % 4], leg = look0 % 2 ? "#33436a" : "#4b3d55", w = Math.max(1, Math.round(2.6 * u)), sit = act === "sit";
+  const lift = act === "cheer" ? (f % 2 ? 4 : 0) : act === "walk" ? (f % 2 ? 0 : -1) : f === 2 ? -0.6 : 0, drop = sit ? 7 : 0, Y = (y: number) => up + (y - lift + drop) * u, R = (x: number, y: number, W: number, k: number, q: string) => a.rect(c + x * u, Y(y), Math.max(1, W * u), Math.max(1, k * u), q), arm = (...p: [number, number][]) => { for (let i = 1; i < p.length; i++) a.line(c + p[i - 1][0] * u, Y(p[i - 1][1]), c + p[i][0] * u, Y(p[i][1]), i === 1 ? t : td, w); const [x, y] = p[p.length - 1]; a.rect(c + (x - 0.6) * u, Y(y - 0.6), 2.6 * u, 2.6 * u, sk); };
+  a.oval(c, up + h, 7 * u, 1.6 * u, (i, j) => ((i + j) % 2 ? "#54496e" : undefined));
+  if (mood.cursed) { // the hooded ones
+    const s = Math.sin(f * 1.57) * 1.2; a.poly([[c - 3 * u, Y(2)], [c + 4 * u, Y(2)], [c + 7 * u, Y(16)], [c + (9 + s) * u, Y(32)], [c + 4 * u, Y(30)], [c, Y(32)], [c - 4 * u, Y(30)], [c + (-9 + s) * u, Y(32)], [c - 6 * u, Y(14)]], (x) => (x < c ? DEAD[1] : DEAD[2])); a.oval(c + 0.5 * u, Y(3), 5 * u, 5.4 * u, DEAD[2]); a.oval(c + 1.6 * u, Y(4), 3.2 * u, 3.8 * u, "#050308");
+    if (f !== 3) for (const x of [0.4, 3]) a.rect(c + x * u, Y(3.4), Math.max(1, u), Math.max(1, u), LAMP); a.line(c + 3 * u, Y(14), c + 9 * u, Y(13), DEAD[1], w); a.rect(c + 9 * u, Y(9), Math.max(1, 1.6 * u), 5 * u, BONES[1]); a.rect(c + 9 * u, Y(6.5 - (f % 2)), Math.max(1, 1.6 * u), 2.4 * u, "!fbe6a4"); return a; }
+  if (sit) { a.line(c, Y(20), c + 8 * u, Y(20), leg, w); a.line(c + 8 * u, Y(20), c + 8 * u, up + 31 * u, leg, w); a.rect(c + 7 * u, up + 30 * u, 5 * u, 2 * u, INK); }
+  else { const s = act === "walk" ? [5, 1, -5, -1][f] : act === "cheer" && f % 2 ? 3 : 1.4, by = act === "cheer" ? Y(30) : up + 30 * u; a.line(c + 0.5 * u, Y(20), c + (0.5 - s) * u, by, "#26305a", w); a.line(c - 1 * u, Y(20), c + (-1 + s) * u, by, leg, w); a.rect(c + (s - 1) * u, by, 5 * u, 2 * u, INK); a.rect(c + -s * u, by, 5 * u, 2 * u, INK); }
+  if (act === "walk" || act === "stand" || act === "wave") { R(-7, 10, 5, 9, look0 % 3 ? WOOD[2] : SLATE[1]); R(-7, 10, 5, 2, look0 % 3 ? WOOD[4] : SLATE[3]); } // the backpack
+  R(-4, 9, 8, 12, t); R(-4, 9, 2, 12, td);
+  const n = act === "phone" || sit ? 0.6 : 0; R(-3 + n, 1 + n, 7, 8, sk); R(-4 + n, -1 + n, 8, 4, "#241f38"); R(-4 + n, 1 + n, 3, look0 % 2 ? 11 : 5, "#241f38"); if (f !== 3 || act === "walk") R(2 + n, 4 + n, 1.4, 1.4, INK); if (act === "cheer") R(1.6, 6.6, 2, 1.2, "#8f4d6c");
+  if (look.season === "winter") { R(-4 + n, -2 + n, 8, 4, look0 % 2 ? "#a9b7cf" : ROSE[1]); R(-0.8 + n, -4 + n, 2, 2, CREAM[4]); R(-4, 8, 8, 2.4, look0 % 2 ? ROSE[2] : STRAW[2]); } // a hat and scarf
+  if (act === "walk") { const s = [5, 1, -5, -1][f]; arm([0, 11], [s * 0.8, 18]); }
+  else if (act === "wave") arm([1, 11], [5.5, 9], [f % 2 ? 9 : 5.5, 1]);
+  else if (act === "cheer") { arm([1, 11], [6, 6], [f % 2 ? 8 : 6, -2]); arm([-2, 11], [-6, 6], [f % 2 ? -8 : -6, -2]); }
+  else if (act === "phone") { arm([0, 11], [2, 15], [6, 11]); R(6.4, 7.6, 2.4, 4, INK); R(6.4, 8.4, 1, 2.4, "!8fd6dd"); }
+  else if (act === "point") arm([1, 11], [9, f % 2 ? 7 : 8]);
+  else if (sit) { a.poly([[c + 5 * u, Y(18)], [c + 12 * u, Y(18)], [c + 14 * u, Y(11)], [c + 13 * u, Y(11)], [c + 11 * u, Y(17)], [c + 5 * u, Y(17)]], SLATE[3]); a.rect(c + 11.4 * u, Y(12), Math.max(1, u), 4 * u, "!8fd6dd"); arm([0, 11], [2, 15.5], [f % 2 ? 6 : 7.4, 15.4]); }
+  else arm([0, 11], [1, 18]);
   return a;
 }
+/** A small thought over someone's head: heart, call, code, tune, question. */
+export function emote(k: number): Art {
+  const a = new Art(15, 15), P = [[".#.#.", "#####", "#####", ".###.", "..#.."], ["..#..", "..#..", "..#..", ".....", "..#.."], [".#.#.", "#...#", "#...#", ".#.#.", "....."], ["..##.", "..#.#", "..#..", "###..", "##..."], [".##..", "...#.", "..#..", ".....", "..#.."]][k % 5], c = [ROSE[1], INK, SLATE[1], INK, INK][k % 5];
+  a.rect(0, 0, 15, 12, INK); a.rect(1, 1, 13, 10, CREAM[4]); a.rect(5, 12, 4, 1, INK); a.rect(6, 11, 2, 2, CREAM[4]); a.rect(6, 13, 2, 1, INK); P.forEach((r, y) => [...r].forEach((q, x) => { if (q === "#") a.rect(3 + x * (k % 5 === 2 ? 1.9 : 1.8), 2 + y * 1.6, 2, 2, c); })); return a;
+}
+/** Paper lantern that rises on Eid and Diwali nights. */
+export function skyLantern(): Art { const a = new Art(9, 12); a.poly([[2, 0], [7, 0], [9, 8], [0, 8]], (x, y) => (y > 5 ? "!fffaf0" : x % 3 ? "!f7cf6b" : "!e0607c")); a.rect(3, 9, 3, 2, "!fbe6a4"); return a; }
+/** Christmas Eve: the club's ravens pull it. */
+export function sleigh(): Art { const a = new Art(34, 22); a.poly([[2, 7], [7, 6], [9, 12], [25, 12], [28, 5], [31, 6], [28, 17], [6, 17]], (_, y) => (y < 9 ? "#c04a76" : "#8f2f52")); a.rect(5, 19, 24, 1, STRAW[2]); a.line(29, 19, 33, 16, STRAW[2]); a.rect(9, 17, 1, 2, STRAW[1]); a.rect(24, 17, 1, 2, STRAW[1]); a.oval(14, 7, 6, 6, WOOD[2]); a.rect(11, 1, 5, 2, STRAW[3]); a.rect(19, 5, 6, 7, SLATE[2]); a.rect(21, 5, 2, 7, STRAW[3]); return a; }
 export function sheep(h: number, head: number): Art {
   const w = h * 1.7, a = new Art(w, h + 1); if (h < 5) { a.rect(1, 0, w - 2, h - 1, CREAM[4]); a.rect(w - 2, 1, 2, 2, INK); return a; }
   for (const x of [0.22, 0.36, 0.62, 0.74]) a.rect(w * x, h * 0.66, Math.max(1, h * 0.1), h * 0.34, INK);
@@ -268,7 +296,7 @@ export function train(): Art { // engine on the right
 export function gull(f: number): Art { const a = new Art(7, 4); f ? (a.line(0, 0, 3, 2, INK), a.line(3, 2, 6, 0, INK)) : (a.line(0, 3, 3, 1, INK), a.line(3, 1, 6, 3, INK)); return a; }
 /** The balloon that carries the notice. The cloth below it is a real link in the page. */
 export function balloon(w: number): Art {
-  const h = Math.round(w * 1.42), a = new Art(w, h), c = w / 2, r = w / 2, T = [ROSE, CREAM];
+  const h = Math.round(w * 1.42), a = new Art(w, h), c = w / 2, r = w / 2, T = mood.cursed ? [["#2a0c16", "#4a0f1c", "#6d1626", "#8d2230", "#a8323a"], DEAD] : [ROSE, CREAM];
   const half = (y: number) => (y < r ? Math.sqrt(1 - ((y - r) / r) ** 2) : 1 - 0.76 * Math.min(1, (y - r) / (w * 0.62)) ** 1.5) * r;
   for (let y = 0; y < w * 1.12; y++) { const s = half(y); for (let x = Math.ceil(c - s); x < c + s; x++) { const q = Math.asin(Math.max(-1, Math.min(1, (x - c) / s))) / Math.PI + 0.5, k = Math.floor(q * 7), z = T[k % 2]; a.px(x, y, ramp(z.slice(1), 0.92 - q * 0.62 - (y / w) * 0.2, x, y)); } }
   a.rect(c - w * 0.13, w * 1.1, w * 0.26, 2, ROSE[0]); for (const s of [-1, 1]) a.line(c + s * w * 0.11, w * 1.12, c + s * w * 0.09, h * 0.88, INK); a.rect(c - 1, w * 1.14, 2, 2, LAMP2);

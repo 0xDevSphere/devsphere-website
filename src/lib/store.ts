@@ -11,7 +11,7 @@ export const password = () => bindings.ADMIN_PASSWORD;
 /** What the site shows before anyone saves in the admin panel: the files in src/content/data. */
 async function builtIn(): Promise<Site> {
   const team = await ordered("team");
-  return siteSchema.parse({ version: 0, events: [], notice: { text: "Git puzzles are open. Solve all five to claim an award.", link: "#puzzles", until: "" }, team: team.map((m) => ({ id: m.id, ...m.data })), festivals });
+  return siteSchema.parse({ version: 0, events: [], notice: { text: "", link: "", until: "" }, team: team.map((m) => ({ id: m.id, ...m.data })), festivals });
 }
 export const adminSite = async () => (await store().read()) ?? builtIn();
 /** For the public page: a store problem must never take the page down. */

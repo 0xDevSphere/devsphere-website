@@ -24,9 +24,7 @@ const steps = [
   ["git merge", "Lead", "After three months, apply for the core team."],
 ];
 const groups = [["core", "Core team"], ["advisor", "Founders and advisors"]] as const;
-// what the club does, as a branch: it leaves main, does the work and comes back
-const path = [["Learn Git", "#workshops"], ["Build at a hackathon", "#hackathons"], ["Merge a pull request", "#open-source"], ["Lead the next batch", "#apprenticeship"]];
-const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticeship", "#apprenticeship"], ["Puzzles", "#puzzles"], ["Team", "#team"], ["FAQ", "#faq"]];
+const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticeship", "#apprenticeship"], ["Arcade", "#puzzles"], ["Team", "#team"], ["FAQ", "#faq"]];
 ---
 <Base>
   <script is:inline slot="head" define:vars={{ feasts }}>
@@ -68,7 +66,8 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
     })();
   </script>
 
-  <div id="welcome"><canvas aria-hidden="true"></canvas><div><button type="button" class="btn" data-enter>Enter</button><p>or scroll</p></div></div>
+  <div id="welcome"><canvas aria-hidden="true"></canvas><div><button type="button" class="btn" data-enter>Enter</button><p>or scroll</p>
+    <div class="tune" role="group" aria-label="Try another time, season or festival"><select data-tune="hour" aria-label="Time"><option value="">Time</option><option value="7">Morning</option><option value="12">Midday</option><option value="17.9">Evening</option><option value="22">Night</option></select><select data-tune="season" aria-label="Season"><option value="">Season</option><option value="winter">Winter</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option></select><select data-tune="fest" aria-label="Festival"><option value="auto">Festival</option><option value="">No festival</option>{live.festivals.map((f) => <option value={f.id}>{f.name}</option>)}</select></div></div></div>
   <canvas id="valley" aria-hidden="true"></canvas>
   <script is:inline type="application/json" id="live" set:html={data}></script>
   <a class="sr skip" href="#main">Skip to content</a>
@@ -112,8 +111,7 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
           <h1>Open source starts with one small commit</h1>
           <div class="rest">
             <p class="lead">RV University’s open source and Web3 club. Learn Git, build at hackathons, get real work merged. Free for every RVU student.</p>
-            <p class="acts"><a class="btn" href={site.joinForm} target="_blank" rel="noopener">Join DevSphere</a><a class="btn alt" href="#puzzles">Play a Git puzzle</a></p>
-            <ol class="path" aria-label="What you do here">{path.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ol>
+            <p class="acts"><a class="btn" href={site.joinForm} target="_blank" rel="noopener">Join DevSphere</a></p>
           </div>
         </div>
         <a class="cloth" href="#calendar" data-notice hidden></a>
@@ -157,23 +155,12 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
       </div>
     </section>
 
-    <section class="puzzles" id="puzzles" data-stop>
-      <p class="sr">You walk into the arcade.</p>
+    <section class="stop" id="puzzles" data-stop>
       <div class="wrap">
-        <div class="card">
-          <h2>Git puzzles</h2>
-          <p>Make your graph match the goal. Beat all five machines to claim an award.</p>
-          <div class="levels" role="group" aria-label="Puzzles">{LEVELS.map((l) => <button type="button" data-level={l.id} aria-pressed="false">{l.title}</button>)}</div>
-          <p class="goal" data-goal></p>
-          <div class="graphs"><figure><figcaption>Yours</figcaption><div data-yours></div></figure><figure data-aim><figcaption>Goal</figcaption><div data-target></div></figure></div>
-          <output data-says></output>
-          <div class="moves" data-moves></div>
-          <p class="tools"><button type="button" class="linkish" data-undo>Undo</button><button type="button" class="linkish" data-again>Start again</button></p>
-          <form class="award" hidden>
-            <label for="gh">Your GitHub username</label>
-            <div><input id="gh" name="gh" required maxlength="39" pattern="[A-Za-z0-9](-?[A-Za-z0-9])*" autocomplete="username" spellcheck="false" title="Letters, numbers and single hyphens" /><button class="btn">Make my card</button></div>
-            <div class="done" hidden><canvas width="320" height="180" role="img" aria-label="Your award card"></canvas><p class="acts"><a class="btn" download="devsphere-git-award.png" data-save>Save the card</a><a class="btn alt" data-claim data-mail={site.email}>Email it to claim</a></p></div>
-          </form>
+        <div class="card gate">
+          <h2>The Git arcade</h2>
+          <p>Five machines, one Git skill each. Beat them all to claim an award.</p>
+          <p class="acts"><button type="button" class="btn" data-open="arcade">Enter the arcade</button></p>
         </div>
       </div>
     </section>
@@ -231,13 +218,12 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
           {faq.map((f) => (
             <details name="faq" data-short={f.data.short}>
               <summary>{f.data.question}<svg viewBox="0 0 10 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h2v4h4v2h-4v4h-2v-4h-4v-2h4z" /></svg></summary>
-              <p>{f.data.answer}{f.id === "fee" && <> <button type="button" class="linkish" data-open="scam-warning">Read the scam warning</button></>}{f.id === "join" && <> <a href={site.joinForm} target="_blank" rel="noopener">Open the join form</a></>}{f.id === "activities" && <> <a href="#programs">See the programs</a></>}</p>
+              <p>{f.data.answer}</p>
             </details>
           ))}
           <div class="still">
             <h3>Still curious? The raven is waiting.</h3>
-            <p class="acts"><a class="btn" href={site.joinForm} target="_blank" rel="noopener">Join DevSphere</a></p>
-            <p>Or write to <a href={`mailto:${site.email}`}>{site.email}</a></p>
+            <p>Write to <a href={`mailto:${site.email}`}>{site.email}</a></p>
           </div>
         </div>
       </div>
@@ -263,7 +249,7 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
     <p class="say" data-say="raven" data-at="4">Shh. The owl is about to start.</p>
     <p class="say" data-say="raven" data-at="5">I pin up what is coming.</p>
     <p class="say" data-say="raven" data-at="6">Climb this one with a mentor.</p>
-    <p class="say" data-say="raven" data-at="7">Five machines inside. Come on in.</p>
+    <p class="say" data-say="raven" data-at="7">I could use a game. You?</p>
     <p class="say" data-say="raven" data-at="8">These are the people I fly for.</p>
     <p class="say" data-say="raven" data-at="9">My friends carry members’ notes.</p>
     <p class="say" data-say="raven" data-at="10">This is where our power comes from.</p>
@@ -272,10 +258,27 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
     <p class="say" data-say="owl">Ask me anything.</p>
   </div>
 
+  <dialog id="arcade" aria-labelledby="arcade-t" tabindex="-1" autofocus>
+    <div class="card">
+      <div class="head"><h2 id="arcade-t">Match the goal</h2><form method="dialog"><button class="btn alt">Leave</button></form></div>
+          <div class="levels" role="group" aria-label="Puzzles">{LEVELS.map((l) => <button type="button" data-level={l.id} aria-pressed="false">{l.title}</button>)}</div>
+      <p class="goal" data-goal></p>
+      <div class="graphs"><figure><figcaption>Yours</figcaption><div data-yours></div></figure><figure data-aim><figcaption>Goal</figcaption><div data-target></div></figure></div>
+      <output data-says></output>
+      <div class="moves" data-moves></div>
+      <p class="tools"><button type="button" class="linkish" data-undo>Undo</button><button type="button" class="linkish" data-again>Start again</button></p>
+      <form class="award" hidden>
+        <label for="gh">Your GitHub username</label>
+        <div><input id="gh" name="gh" required maxlength="39" pattern="[A-Za-z0-9](-?[A-Za-z0-9])*" autocomplete="username" spellcheck="false" title="Letters, numbers and single hyphens" /><button class="btn">Make my card</button></div>
+        <div class="done" hidden><canvas width="320" height="180" role="img" aria-label="Your award card"></canvas><p class="acts"><a class="btn" download="devsphere-git-award.png" data-save>Save the card</a><a class="btn alt" data-claim data-mail={site.email}>Email it to claim</a></p></div>
+      </form>
+    </div>
+  </dialog>
+
   <footer>
     <div class="wrap bar">
       <ul>{site.socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}<li><a href={`mailto:${site.email}`}>Email</a></li></ul>
-      <ul>{docs.map((d) => <li><button type="button" data-open={d.id}>{d.title}</button></li>)}</ul>
+      <ul>{docs.filter((d) => !["apprentice-guide", "scam-warning"].includes(d.id)).map((d) => <li><button type="button" data-open={d.id}>{d.title}</button></li>)}</ul>
     </div>
   </footer>
 
@@ -309,7 +312,7 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
   document.addEventListener("click", (e) => {
     const el = e.target as Element;
     open(el.closest<HTMLElement>("[data-open]")?.dataset.open);
-    if (el instanceof HTMLDialogElement) el.close(); // the backdrop
+    if (el instanceof HTMLDialogElement && el.id !== "arcade") el.close(); // the backdrop
   });
   // the owl gives the short answer; the card gives the full one
   const owl = $('[data-say="owl"]'), answers = [...document.querySelectorAll<HTMLDetailsElement>(".faq details")];
@@ -333,24 +336,30 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
     dress.now = window.__today(new Date());
     const s = window.__story, lit = $<HTMLElement>(".lit"), n = s ? s.lamps() : 0; if (s) { lit.hidden = false; lit.lastElementChild!.textContent = `${n} of 13 lamps lit`; }
   };
-  const GREET: Record<string, string> = { christmas: "Merry Christmas!", newyear: "Happy New Year!", diwali: "Happy Diwali!", holi: "Happy Holi!", eid: "Eid Mubarak!", halloween: "Happy Halloween!" }, hello = $('[data-say="raven"][data-at="0"]'), plain = hello.textContent!;
-  const wear = () => { dress.season = (season.value || null) as typeof dress.season; dress.fest = fest.value === "auto" ? null : fest.value; const f = dress.fest ?? dress.now.fest; hello.textContent = GREET[f] ? `${GREET[f]} ${plain}` : plain; if (!window.__story) { root.dataset.season = dress.season ?? dress.now.season; root.dataset.fest = f; } };
+  const GREET: Record<string, string> = { christmas: "Merry Christmas!", newyear: "Happy New Year!", diwali: "Happy Diwali!", holi: "Happy Holi!", eid: "Eid Mubarak!", halloween: "" }, hello = $('[data-say="raven"][data-at="0"]'), plain = hello.textContent!;
+  const wear = () => { dress.season = (season.value || null) as typeof dress.season; dress.fest = fest.value === "auto" ? null : fest.value; const f = dress.fest ?? dress.now.fest; hello.textContent = f === "halloween" ? "The lamps went out. Stay close to me." : GREET[f] ? `${GREET[f]} ${plain}` : plain; if (!window.__story) { root.dataset.season = dress.season ?? dress.now.season; root.dataset.fest = f; } };
   range.addEventListener("input", () => { clock24.set = range.valueAsNumber; tell(); });
   season.addEventListener("change", wear); fest.addEventListener("change", wear);
   box.querySelector("[data-real]")!.addEventListener("click", () => { const d = new Date(); clock24.set = d.getHours() + d.getMinutes() / 60; season.value = ""; fest.value = "auto"; wear(); tell(); clock24.set = null; });
+  // the same three choices on the welcome screen
+  const tune = Object.fromEntries([...document.querySelectorAll<HTMLSelectElement>("[data-tune]")].map((s) => [s.dataset.tune, s])); tune.hour.addEventListener("change", () => { clock24.set = tune.hour.value ? +tune.hour.value : null; tell(); }); tune.season.addEventListener("change", () => { season.value = tune.season.value; wear(); }); tune.fest.addEventListener("change", () => { fest.value = tune.fest.value; wear(); });
   tell(); setInterval(tell, 1000);
-  { const q = new URLSearchParams(location.search); if (q.has("season")) season.value = q.get("season")!; if (q.has("festival")) fest.value = q.get("festival")!; if (season.selectedIndex < 0) season.value = ""; if (fest.selectedIndex < 0) fest.value = "auto"; wear(); }
+  { const q = new URLSearchParams(location.search); if (q.has("season")) season.value = q.get("season")!; if (q.has("festival")) fest.value = q.get("festival")!; if (season.selectedIndex < 0) season.value = ""; if (fest.selectedIndex < 0) fest.value = "auto"; tune.season.value = season.value; tune.fest.value = fest.value; wear(); }
   const drops = [...document.querySelectorAll<HTMLDetailsElement>("header details")]; // one open at a time, closed by a press elsewhere, a link or Escape
   document.addEventListener("click", (e) => drops.forEach((d) => { if (!d.contains(e.target as Node) || (e.target as Element).closest(".menu a")) d.open = false; }));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") drops.forEach((d) => { if (d.open) { d.open = false; d.querySelector("summary")!.focus(); } }); });
 
   const sound = startSound(() => window.__story?.place(), [...document.querySelectorAll<HTMLElement>("[data-sound]")]); window.__sound = sound;
   let last: Parameters<Story["arcade"]> | undefined;
-  const puzzles = startPuzzles($<HTMLElement>("#puzzles"), (...a) => { last = a; window.__story?.arcade(...a); if (a[2] === "win") window.__story?.cheer(); sound.blip(a[2]); });
-  // pressing a machine in the room picks its puzzle; the buttons on the card do the same
-  const room = (e: MouseEvent) => e.composedPath().some((n) => n instanceof Element && n.matches(".card, header, dialog, footer")) ? -1 : (window.__story?.machineAt(e.clientX, e.clientY) ?? -1);
-  document.addEventListener("click", (e) => { const i = room(e); if (i >= 0) puzzles.pick(i); });
-  document.addEventListener("pointermove", (e) => { root.style.cursor = room(e) >= 0 ? "pointer" : ""; }, { passive: true });
+  const puzzles = startPuzzles($<HTMLElement>("#arcade"), (...a) => { last = a; window.__story?.arcade(...a); if (a[2] === "win") window.__story?.cheer(); sound.blip(a[2]); });
+  const arcade = $<HTMLDialogElement>("#arcade"); new MutationObserver(() => window.__story?.enter(arcade.open)).observe(arcade, { attributeFilter: ["open"] });
+  // what can be pressed in the picture: a machine, the arcade's door, the raven
+  const spot = (e: MouseEvent) => {
+    const s = window.__story, { clientX: x, clientY: y } = e; if (!s || root.classList.contains("welcome") || e.composedPath().some((n) => n instanceof Element && n.matches(".card, .board, .house, .cloth, header, footer, dialog:not(#arcade)"))) return null;
+    const i = s.machineAt(x, y); return i >= 0 ? () => puzzles.pick(i) : s.ravenAt(x, y) ? s.poke : s.doorAt(x, y) ? () => open("arcade") : null;
+  };
+  document.addEventListener("click", (e) => spot(e)?.());
+  document.addEventListener("pointermove", (e) => { root.style.cursor = spot(e) ? "pointer" : ""; }, { passive: true });
 
   const doc = document.getElementById(location.hash.slice(1)) instanceof HTMLDialogElement; // old page addresses redirect here (public/_redirects)
   open(location.hash.slice(1));
@@ -359,7 +368,7 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
       .then(async (story) => {
         if (!story) return window.__load.skip();
         window.__story = story; if (last) story.arcade(last[0], last[1], "pick");
-        if (!doc) { root.classList.add("welcome"); if (!(await startWelcome($<HTMLElement>("#welcome"), () => document.dispatchEvent(new Event("entered"))))) root.classList.remove("welcome"); }
+        if (!doc) { root.classList.add("welcome"); if (!(await startWelcome($<HTMLElement>("#welcome"), () => {}, (f) => { fest.value = tune.fest.value = f; wear(); }))) root.classList.remove("welcome"); }
         window.__load.end(() => {});
       })
       .catch((e) => { console.error(e); root.classList.remove("story", "welcome"); window.__load.skip(); });

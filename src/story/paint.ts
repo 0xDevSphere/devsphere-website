@@ -6,9 +6,12 @@ export const bayer = (x: number, y: number) => (B4[(x & 3) + (y & 3) * 4] + 0.5)
 export const hash = (n: number) => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
 export const ramp = (r: string[], v: number, x = 0, y = 0) => r[Math.max(0, Math.min(r.length - 1, Math.floor(v * r.length + (bayer(x, y) - 0.5) * 0.9)))];
 const cache = new Map<string, number[]>();
+/** Halloween: every lamp burns red. Set before painting. */
+export const mood = { cursed: false };
+const blood = ([r, g, b]: number[]) => { const l = r * 0.3 + g * 0.6 + b * 0.1; return l > 225 ? [255, 214, 200] : l > 165 ? [236, 58, 62] : l > 110 ? [176, 30, 50] : [92, 15, 32]; };
 const rgba = (c: string) => {
-  let v = cache.get(c);
-  if (!v) { const h = c.replace("!", "#").replace("##", "#"); v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); v.push(c[0] === "!" ? 180 : 255); cache.set(c, v); }
+  const id = mood.cursed ? `x${c}` : c; let v = cache.get(id);
+  if (!v) { const h = c.replace("!", "#").replace("##", "#"); v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); if (mood.cursed && c[0] === "!") v = blood(v); v.push(c[0] === "!" ? 180 : 255); cache.set(id, v); }
   return v;
 };
 

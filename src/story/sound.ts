@@ -1,19 +1,19 @@
 // The valley's sounds: loops that fade with the hour, the season and the place. Recordings from Moodist (public/sounds/CREDITS.md).
 export type Place = { hour: number; inside: number; stop: number; season: string; fest: string };
 type Mix = Partial<Record<string, number>>;
-const KEY = "devsphere-sound", CALLS = new Set(["owl", "wolf", "crows"]); // calls: once in a while, not on a loop
+const KEY = "devsphere-sound", CALLS = new Set(["owl", "wolf"]); // calls: once in a while, not on a loop
 
 /** How loud each recording should be, 0 to 1. */
 export function mix({ hour, inside, stop, season, fest }: Place, burning = false): Mix {
   const night = hour < 5.6 || hour >= 18.8, dawn = hour >= 5 && hour < 9, cold = season === "winter", out = 1 - inside * 0.92, m: Mix = {};
   if (cold) { m["howling-wind"] = night ? 0.4 : 0.22; m.wind = 0.3; } else m["wind-in-trees"] = season === "autumn" ? 0.5 : 0.28;
-  if (!night && !cold) m.birds = (dawn ? 0.6 : season === "spring" ? 0.5 : season === "summer" ? 0.36 : 0.18);
+  if (!night && !cold) m.birds = dawn ? 0.2 : season === "autumn" ? 0.06 : 0.12; // far off
   if (night && !cold) m.crickets = season === "summer" ? 0.55 : 0.35;
-  if (night) m.owl = 0.5; else m.crows = 0.35;
+  if (night) m.owl = 0.3;
   if (!cold) m.river = 0.22;
-  if (fest === "christmas") m["wind-chimes"] = 0.4;
+  if (fest === "christmas") m.campfire = 0.3;
   if ((fest === "diwali" || fest === "newyear") && night) m.fireworks = 0.4;
-  if (fest === "halloween") { m.wolf = 0.5; m["howling-wind"] = 0.4; }
+  if (fest === "halloween") { delete m.birds; delete m["wind-in-trees"]; m.wolf = 0.55; m.owl = 0.45; m["howling-wind"] = 0.6; }
   if (stop === 6 || (stop === 2 && cold)) m.campfire = 0.35; // by the oak, and by the barn in winter
   for (const k in m) m[k]! *= out;
   if (inside > 0) m.cafe = 0.55 * inside;

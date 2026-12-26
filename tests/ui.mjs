@@ -62,7 +62,7 @@ const parts = async () => {
     assert.equal(await p.locator(".faq details[open]").count(), 1);
   });
   await check("the puzzles: wrong moves are refused, all five give an award card, progress survives a reload", async () => {
-    const box = p.locator("#puzzles"), press = (t) => box.locator("[data-moves]").getByRole("button", { name: t, exact: true }).click(), won = () => box.locator("output.won").waitFor({ timeout: 2000 });
+    await p.evaluate(() => document.querySelector("#arcade").showModal()); const box = p.locator("#arcade"), press = (t) => box.locator("[data-moves]").getByRole("button", { name: t, exact: true }).click(), won = () => box.locator("output.won").waitFor({ timeout: 2000 });
     const level = (t) => box.locator(".levels").getByRole("button", { name: t }).click();
     await press("git commit"); assert.match(await box.locator("output").innerText(), /Add them first/);
     for (const c of ["git add .", "git commit", "git push"]) await press(c); await won();
@@ -72,11 +72,11 @@ const parts = async () => {
     await box.locator("[data-again]").click(); for (const c of ["git revert HEAD", "git push"]) await press(c); await won();
     assert.equal(await box.locator(".award").isVisible(), false);
     await level("Settle a conflict"); for (const i of [1, 2, 3, 5]) await box.locator(".line").nth(i).click(); await won();
-    await p.reload(); await ready(p); await p.evaluate(() => document.querySelector("#puzzles .card").scrollIntoView({ block: "end", behavior: "instant" }));
+    await p.reload(); await ready(p); await p.evaluate(() => document.querySelector("#arcade").showModal());
     await box.locator("#gh").fill("bad name!"); await box.getByRole("button", { name: "Make my card" }).click(); assert.equal(await box.locator(".done").isVisible(), false);
     await box.locator("#gh").fill("octocat"); await box.getByRole("button", { name: "Make my card" }).click(); await box.locator(".done").waitFor();
     assert.match(await box.locator("[data-save]").getAttribute("href"), /^data:image\/png/);
-    assert.match(decodeURIComponent(await box.locator("[data-claim]").getAttribute("href")), /^mailto:club_devsphere@rvu\.edu\.in[\s\S]*github\.com\/octocat/);
+    assert.match(decodeURIComponent(await box.locator("[data-claim]").getAttribute("href")), /^mailto:club_devsphere@rvu\.edu\.in[\s\S]*github\.com\/octocat/); await box.getByRole("button", { name: "Leave" }).click();
   });
   await check("picking a member shows only their note", async () => {
     await p.locator(".names label").nth(2).click();
@@ -107,19 +107,23 @@ const sizes = async () => {
         const W = document.documentElement.clientWidth, out = [], box = (e) => e.getBoundingClientRect(), seen = (e) => e.checkVisibility() && box(e).width > 1;
         if (document.documentElement.scrollWidth > W) out.push("page scrolls sideways");
         const logo = box(document.querySelector(".logo")), bar = box(document.querySelector(".tools-top")); if (logo.right > bar.left || bar.right > W) out.push("header overlaps"); const lit = document.querySelector(".lit"); if (seen(lit) && box(lit).right > bar.left) out.push("lamp counter overlaps");
-        for (const e of document.querySelectorAll("main .card, main .board, .house, .btn, h1, h2, .person, .moves button, .levels button, .graphs figure, .logos li, .path a")) if (seen(e)) { const b = box(e); if (b.left < -1 || b.right > W + 1) out.push(`${e.className || e.tagName} leaves the screen`); if (e.scrollWidth > e.clientWidth + 1 && !e.matches(".house")) out.push(`${e.className || e.tagName} "${e.textContent.trim().slice(0, 18)}" is cut off`); }
-        for (const e of document.querySelectorAll("main button, main a.btn, header a, header summary, header button, summary, .path a")) if (seen(e) && box(e).height < 39.5 && !e.matches(".linkish, .person h4 button") && (innerWidth <= 1100 || !e.matches(".line"))) out.push(`"${e.textContent.trim().slice(0, 18)}" is only ${Math.round(box(e).height)} px tall`);
+        for (const e of document.querySelectorAll("main .card, main .board, #arcade .card, .house, .btn, h1, h2, .person, .moves button, .levels button, .graphs figure, .logos li, .path a")) if (seen(e)) { const b = box(e); if (b.left < -1 || b.right > W + 1) out.push(`${e.className || e.tagName} leaves the screen`); if (e.scrollWidth > e.clientWidth + 1 && !e.matches(".house")) out.push(`${e.className || e.tagName} "${e.textContent.trim().slice(0, 18)}" is cut off`); }
+        for (const e of document.querySelectorAll("main button, main a.btn, #arcade button, header a, header summary, header button, summary, .path a")) if (seen(e) && box(e).height < 39.5 && !e.matches(".linkish, .person h4 button") && (innerWidth <= 1100 || !e.matches(".line"))) out.push(`"${e.textContent.trim().slice(0, 18)}" is only ${Math.round(box(e).height)} px tall`);
         return [...new Set(out)].slice(0, 4);
       });
       if (why.length) bad.push(`${s}: ${why.join("; ")}`);
     }
     await check(`sizes, part ${half + 1}: no errors`, async () => assert.deepEqual(p.errors, [])); await p.close();
   }));
+  { const p = await open({ viewport: { width: 1280, height: 800 } }), off = []; await loaded(p);
+    for (const s of all) { const [width, height] = s.split("x").map(Number); await p.setViewportSize({ width, height }); const why = await p.evaluate(async () => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const b = [...document.querySelectorAll("#welcome button, #welcome select")].map((e) => e.getBoundingClientRect()); return b.some((r) => r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || r.height < 40) ? `${Math.round(Math.max(...b.map((r) => r.bottom)))} of ${innerHeight}` : ""; }); if (why) off.push(`${s}: ${why}`); }
+    await check("the welcome screen's controls fit every screen", async () => assert.ok(!off.length, off.join(", "))); await p.close(); }
   await check(`the page fits all ${all.length} screen sizes`, async () => assert.equal(bad.length, 0, `${bad.length} bad: ${bad.slice(0, 25).join(" | ")}`));
 };
 
 const valley = async () => {
-  const p = await open({ viewport: { width: 1440, height: 900 } }); await ready(p); const sky = () => p.evaluate(() => document.documentElement.dataset.sky);
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }); p.setDefaultTimeout(8000);
+  await p.route(BASE + "/", async (r) => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace(/"notice":\{[^}]*\}/, '"notice":{"text":"Test notice for the balloon","link":"#puzzles","until":""}').replace(/"events":\[.*?\],"notice"/, '"events":[],"notice"') }); }); await p.goto(BASE + "/"); await ready(p); const sky = () => p.evaluate(() => document.documentElement.dataset.sky);
   await check("the clock moves the valley to night and back to real time", async () => {
     await p.locator(".clock summary").click(); const r = p.locator("#hour");
     await r.fill("22"); await p.waitForFunction(() => document.documentElement.dataset.sky === "night"); assert.equal(await p.locator("[data-now]").innerText(), "22:00");
@@ -143,13 +147,19 @@ const valley = async () => {
 
 const world = async () => {
   const p = await open({ viewport: { width: 1280, height: 800 } }); await loaded(p); const stats = () => p.evaluate(() => window.__story.stats());
+  await check("the welcome screen: choices change the valley, the prompt answers, and typing does not burn it", async () => {
+    const wear = (s, f) => p.waitForFunction(([s, f]) => { const x = window.__story.stats(); return x.season === s && x.fest === f; }, [s, f]);
+    await p.selectOption('[data-tune="season"]', "spring"); await p.selectOption('[data-tune="fest"]', ""); await p.selectOption('[data-tune="hour"]', "22"); await wear("spring", ""); await p.waitForFunction(() => document.documentElement.dataset.sky === "night");
+    await p.locator("#welcome canvas").click({ position: { x: 20, y: 400 } }); await p.keyboard.type("holi"); await p.keyboard.press("Enter"); await wear("spring", "holi"); assert.equal(await p.evaluate(() => document.documentElement.dataset.burning ?? ""), "");
+    await p.selectOption('[data-tune="season"]', ""); await p.selectOption('[data-tune="fest"]', "auto"); await p.selectOption('[data-tune="hour"]', "");
+  });
   await check("the wooden door burns with the scroll, re-forms, then is gone for this visit", async () => {
     await p.locator("#welcome").waitFor(); await p.mouse.move(640, 300); await p.mouse.wheel(0, 500); await p.waitForFunction(() => document.documentElement.dataset.burning === "1"); assert.equal(await p.evaluate(() => scrollY), 0);
     await p.mouse.wheel(0, -500); await p.waitForFunction(() => document.documentElement.dataset.burning === ""); assert.ok(await p.locator("#welcome").isVisible());
     await p.locator("[data-enter]").click(); await p.locator("#welcome").waitFor({ state: "detached" }); await p.mouse.wheel(0, 300); await p.waitForTimeout(300); await p.mouse.wheel(0, -900); await p.waitForTimeout(400); assert.equal(await p.locator("#welcome").count(), 0);
   });
   await check("sound starts after a press, changes with the hour, and can be turned off", async () => {
-    const playing = () => p.evaluate(() => window.__sound.state()); await p.waitForFunction(() => window.__sound.state().running && window.__sound.state().playing.length > 1); await p.evaluate(() => { document.querySelector("#season").value = "summer"; document.querySelector("#season").dispatchEvent(new Event("change")); const r = document.querySelector("#hour"); r.value = "22"; r.dispatchEvent(new Event("input")); });
+    const playing = () => p.evaluate(() => window.__sound.state()); await p.waitForFunction(() => window.__sound.state().running && window.__sound.state().playing.length > 0); await p.evaluate(() => { document.querySelector("#season").value = "summer"; document.querySelector("#season").dispatchEvent(new Event("change")); const r = document.querySelector("#hour"); r.value = "22"; r.dispatchEvent(new Event("input")); });
     await p.waitForFunction(() => window.__sound.state().playing.includes("crickets")); await p.locator(".tools-top > [data-sound]").click(); assert.equal((await playing()).on, false); assert.equal(await p.locator(".tools-top > [data-sound]").getAttribute("aria-pressed"), "false");
   });
   await check("every season and festival can be tried on, without errors", async () => {
@@ -157,14 +167,15 @@ const world = async () => {
     await p.locator("[data-real]").click(); const now = await p.evaluate(() => window.__today(new Date())); await p.waitForFunction((n) => window.__story.stats().season === n.season && window.__story.stats().fest === n.fest, now);
   });
   await check("festivals start and end on their days", async () => { const on = (d) => p.evaluate((d) => window.__today(new Date(`${d}T12:00`)), d); assert.deepEqual(await on("2027-12-25"), { season: "winter", fest: "christmas" }); assert.equal((await on("2027-12-29")).fest, ""); assert.equal((await on("2027-10-29")).fest, "halloween"); assert.equal((await on("2028-10-17")).fest, "diwali"); assert.equal((await on("2027-07-04")).season, "summer"); });
-  await check("you walk into the arcade, pick a machine by pressing it, and walk out", async () => {
-    await p.evaluate(() => { const c = document.querySelector("#puzzles .card"); scrollTo({ top: scrollY + c.getBoundingClientRect().top - 100, behavior: "instant" }); }); await p.waitForFunction(() => window.__story.stats().inside === 1); await p.waitForTimeout(600);
+  await check("the arcade opens only when asked, a pressed machine is picked, and you walk out again", async () => {
+    await p.evaluate(() => document.querySelector("#puzzles .card").scrollIntoView({ block: "center", behavior: "instant" })); await p.waitForFunction(() => window.__story.stats().down && Math.round(window.__story.stats().at) === 7); await p.waitForTimeout(700); assert.equal((await stats()).inside, 0);
+    await p.getByRole("button", { name: "Enter the arcade" }).click(); await p.waitForFunction(() => window.__story.stats().inside === 1); await p.waitForTimeout(600);
     const at = await p.evaluate(() => { for (let x = innerWidth - 10; x > innerWidth * 0.62; x -= 8) if (window.__story.machineAt(x, innerHeight * 0.6) === 1) return x; }); assert.ok(at, "second machine not on screen"); await p.mouse.click(at, 480); assert.equal(await p.locator('[data-level][aria-pressed="true"]').innerText(), "Branch off");
-    await p.evaluate(() => document.querySelector("#team").scrollIntoView({ block: "start", behavior: "instant" })); await p.waitForFunction(() => window.__story.stats().inside === 0);
+    await p.getByRole("button", { name: "Leave" }).click(); await p.waitForFunction(() => window.__story.stats().inside === 0);
   });
   await check("the raven flies on, never back, from lamp to lamp", async () => {
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForFunction(() => window.__story.stats().down && window.__story.stats().at < 0.1, null, { timeout: 9000 });
-    const back = await p.evaluate(async () => { let last = -1e9, worst = 0; for (let k = 0; k < 160; k++) { scrollBy({ top: 14, behavior: "instant" }); await new Promise(requestAnimationFrame); const x = window.__story.stats().raven; worst = Math.max(worst, last - x); last = x; } return worst; }); assert.ok(back < 3, `flew back ${back} px`);
+    const back = await p.evaluate(async () => { let last = -1e9, rail = null, worst = 0, train = 0; for (let k = 0; k < 160; k++) { scrollBy({ top: 14, behavior: "instant" }); await new Promise(requestAnimationFrame); const { raven: x, train: t } = window.__story.stats(); worst = Math.max(worst, last - x); last = x; if (rail !== null && rail - t < 400) train = Math.max(train, rail - t); rail = t; } return [worst, train]; }); assert.ok(back[0] < 3, `flew back ${back[0]} px`); assert.ok(back[1] < 3, `the train went back ${back[1]} px`);
   });
   await check("the calendar turns its pages", async () => { const m = () => p.locator("[data-month]").innerText(), a = await m(); await p.evaluate(() => document.querySelector("[data-next]").click()); assert.notEqual(await m(), a); await p.evaluate(() => document.querySelector("[data-prev]").click()); assert.equal(await m(), a); });
   await check("the new parts raise no errors", async () => assert.deepEqual(p.errors, [])); await p.close();
