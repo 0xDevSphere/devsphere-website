@@ -119,7 +119,7 @@ export const RISE = 34;
 /** The same picture falling apart into letters that rise and go out: `u` 0 whole, 1 gone. */
 export function burn(a: Art, u: number, seed: number): Art {
   const b = new Art(a.w, a.h + RISE),
-    W = "gitpushforcelost0<>=#",
+    W = "memorynullsudolost0<>=#",
     TONE = ["!fff6f8", "!ffc4d6", "!f08bb0", "!a8557f"];
   for (let j = 0; j < a.h; j += 6)
     for (let i = 0; i < a.w; i += 5) {

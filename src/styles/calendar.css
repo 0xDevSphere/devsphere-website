@@ -55,6 +55,7 @@
   display: grid;
   grid-template-columns: 124px 1fr;
   gap: 14px;
+  padding: 8px 0;
 }
 .calendar [data-list] .none {
   display: block;

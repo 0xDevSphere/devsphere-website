@@ -134,7 +134,7 @@ kbd {
   margin-top: 8px;
 }
 html:not([data-mode="title"]) .front,
-html:is([data-mode="title"], [data-mode="film"]):has(#city) header :is(a, [data-open]) {
+html:is([data-mode="title"], [data-watch]):has(#city) header :is(a, [data-open]) {
   display: none;
 }
 .act {
@@ -358,15 +358,59 @@ html:has(#city) .logos img {
   object-fit: contain;
   filter: none;
 }
-html:has(#city) #arcade::backdrop {
-  background: rgb(8 6 14 / 0.72);
+/* the circuit in the arcade */
+#circuit[open] {
+  width: min(720px, calc(100vw - 24px));
 }
-html:has(#city) #arcade {
-  background: none;
+#circuit svg {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
 }
-html:has(#city) #arcade .card {
-  width: min(720px, 100%);
-  margin: auto;
+#circuit svg :is(path, rect) {
+  fill: none;
+  stroke: #6f668f;
+  stroke-width: 4;
+}
+#circuit svg rect {
+  fill: #1c1830;
+}
+#circuit svg .on {
+  stroke: #8fe6e0;
+}
+#circuit svg .lamp.on {
+  fill: #ffe2a0;
+  stroke: #fff4d0;
+}
+#circuit svg text {
+  font: 400 22px/1 var(--pixel);
+  fill: #fbf4e6;
+  text-anchor: middle;
+}
+#circuit [data-count] {
+  font: 400 24px/1 var(--pixel);
+  color: #ffd98a;
+}
+#circuit output {
+  display: block;
+  min-height: 3em;
+}
+#circuit [data-switches] {
+  display: flex;
+  gap: 10px;
+}
+#circuit [data-switches] button {
+  min-width: 84px;
+  min-height: 60px;
+  font: 400 34px/1 var(--pixel);
+  color: #fbf4e6;
+  background: #2b2545;
+  border-bottom: 5px solid #17132a;
+}
+#circuit [data-switches] [aria-pressed="true"] {
+  color: #12303a;
+  background: #8fe6e0;
+  border-color: #4d9d9c;
 }
 /* everything about the club, to read */
 #club[open] {
@@ -470,29 +514,26 @@ html[data-side="valley"]:has(#city) header [data-sound][aria-pressed="false"] {
   }
 }
 /* the film: a strip of picture between two dark bands, with one line below */
-html[data-mode="film"]:has(#city)::before,
-html[data-mode="film"]:has(#city)::after {
-  content: "";
+html[data-watch] header {
+  display: none; /* the film has its own sound button */
+}
+#film {
   position: fixed;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  height: 12dvh;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  object-fit: contain; /* the film is as wide as in a cinema: dark above and below */
   background: #0d0b15;
 }
-html[data-mode="film"]:has(#city)::before {
-  top: 0;
+.roll {
+  position: fixed;
+  z-index: 7;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
 }
-html[data-mode="film"]:has(#city)::after {
-  bottom: 0;
-}
-html[data-mode="film"]:has(#city) header {
-  z-index: 2;
-}
-html[data-mode="film"]:has(#city) header div {
-  margin-left: auto;
-}
-html[data-mode="film"] #city {
+html[data-watch] #film {
   animation: dawn 1.6s steps(8);
 }
 @keyframes dawn {
@@ -503,11 +544,18 @@ html[data-mode="film"] #city {
 .caption,
 .leave {
   position: fixed;
-  z-index: 2;
+  z-index: 7;
   bottom: 0;
   height: 12dvh;
   font: 400 clamp(26px, 3vw, 44px) / 1 var(--pixel);
   color: #fbf4e6;
+  text-shadow:
+    2px 0 #0d0b15,
+    -2px 0 #0d0b15,
+    0 2px #0d0b15,
+    0 -2px #0d0b15,
+    2px 2px #0d0b15,
+    -2px 2px #0d0b15; /* on a phone held sideways it stands on the picture */
 }
 .caption {
   left: 0;
@@ -529,10 +577,15 @@ html[data-mode="film"] #city {
   font-size: 28px;
   color: #b9a9c4;
 }
+.hear {
+  right: auto;
+  left: 0;
+}
 .leave:hover {
   color: #ffe2a0;
 }
-html:not([data-mode="film"]) :is(.caption, .leave) {
+html:not([data-watch]) :is(#film, .caption, .leave, .roll),
+html[data-rolling] .roll {
   display: none;
 }
 /* the one thing to do now */
@@ -584,8 +637,7 @@ html[data-other] .goal button {
     top: 190px;
   }
   /* a phone: the lines get a deeper band of their own */
-  .caption,
-  html[data-mode="film"]:has(#city)::after {
+  .caption {
     height: 21dvh;
   }
   .caption {
@@ -597,6 +649,10 @@ html[data-other] .goal button {
     right: auto;
     left: 0;
   }
+  .hear {
+    right: 0;
+    left: auto;
+  }
 }
 @media (pointer: coarse) {
   html[data-other] .goal button {
@@ -606,10 +662,6 @@ html[data-other] .goal button {
     background: #ffd98a;
     border-color: #b98a4a;
   }
-}
-html[data-mode="film"]:has(#city) header :is(a, button) {
-  color: #fbf4e6;
-  text-shadow: none;
 }
 .caption b {
   font-weight: 400;
@@ -625,4 +677,16 @@ html[data-mode="film"]:has(#city) header :is(a, button) {
 html:not([data-free]) .fly,
 html:not([data-free], [data-other]) .thumbs [data-turn] {
   display: none;
+}
+/* a phone held upright: the middle of the film, larger */
+@media (max-aspect-ratio: 1) {
+  #film {
+    top: 22dvh;
+    height: 50dvh;
+    object-fit: cover;
+    box-shadow: 0 0 0 100dvh #0d0b15;
+  }
+  .caption {
+    bottom: 4dvh;
+  }
 }

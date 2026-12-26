@@ -1,41 +1,52 @@
 // Everything the game says. Short and plain; who speaks, and what.
+// The world is one machine. The city is the copy that runs, the valley is its backup. A program nobody had signed
+// was given full access, and it writes over the memory. Five blocks of it are left.
 export type Line = [who: string, text: string];
 const R = "Raven";
 
 export const AFTER: Line[] = [
-  [R, "This side is broken. The valley on the other side is not. When I am stuck here, I turn the world over."],
+  [
+    R,
+    "The city is the copy that runs, and it is broken. The valley is its backup. When I am stuck here, I turn the world over.",
+  ],
 ];
 /** The one thing to do now. `turn` is said when it has to be done on the other side. */
 export const GOAL = {
   workshops: {
-    go: "Take the lost commit",
-    past: "Walk past the break",
-    turn: ["The street is broken here. Go round through the valley", "You are past it. Go back to the city"],
+    go: "Take the memory block",
+    past: "Walk past the dead memory",
+    turn: ["This memory is dead. Go round through the valley", "You are past it. Go back to the city"],
   },
   choice: { go: "Save one of them", turn: ["", "Go back to the city"] },
-  archive: { go: "Take the torn commit", turn: ["The other half is in the valley", "The other half is in the city"] },
+  archive: {
+    go: "Take half of the key",
+    turn: ["The other half is in the valley", "The other half is in the city"],
+  },
   oak: {
-    go: "Touch the signs: fork, commit, review, merge",
+    go: "Touch the signs: hash, sign, send, verify",
     read: "Read the signs at the oak",
-    turn: ["These signs are broken. Read them in the valley", "Fork, commit, review, merge. Now do it in the city"],
+    turn: ["These signs are broken. Read them in the valley", "Hash, sign, send, verify. Now do it in the city"],
   },
   arcade: {
-    go: "Win one game in the arcade",
+    go: "Repair the circuit in the arcade",
     light: "Light the old lamp",
     turn: ["No power. The lamp for it is in the valley", "The power is back. Go back to the city"],
   },
-  crew: { go: "Say hello to the crew", turn: ["The crew live in the valley", ""] },
+  crew: { go: "Ask the crew for their copy", turn: ["The crew live in the valley", ""] },
   pier: { go: "Somebody is out on the pier", turn: ["", "The pier is in the city"] },
 };
-export const DARK: Line = [R, "No power. Its old lamps stand on the other side."];
+export const DARK: Line = [R, "No power. Its old lamp stands on the other side."];
 /** Said the first time she comes near a broken place. */
 export const INTRO: Record<string, Line> = {
-  workshops: [R, "The workshops. Their commit lies behind the break."],
+  workshops: [R, "Behind this break lies the first block of the city’s memory."],
   choice: [R, "Two of them, and the letters are eating both. My light can only hold one."],
-  archive: [R, "The archive. This commit was torn in two. One half is here, the other in the valley."],
-  oak: ["Owl", "A push with no review. That is how this began. Do you still know the right order?"],
+  archive: [
+    R,
+    "The archive is locked. Its key was cut in two, so that nobody could open it alone. One half is here, the other in the valley.",
+  ],
+  oak: ["Owl", "A program from nowhere, and nobody checked who had signed it. Do you still know how it is done?"],
   arcade: [R, "The arcade is dark. Both worlds hang on one wire. Light one, and the other wakes up."],
-  crew: [R, "The crew keep copies of everything. They live on the other side."],
+  crew: [R, "Everyone in the crew keeps a full copy. One copy can be wrong. When they all agree, I trust it."],
 };
 /** After the choice. */
 export const SAVED: Record<"fox" | "wolf", Line[]> = {
@@ -48,71 +59,77 @@ export const SAVED: Record<"fox" | "wolf", Line[]> = {
     [R, "Come on, wolf. You know these streets. Show me the way."],
   ],
 };
-/** What each saved commit tells about the push, in the order they are found. */
+/** What each saved block tells about that morning, in the order they are found. */
 export const CLUES: Line[][] = [
-  [[R, "One commit is back. And it carries a note: the push came from inside the city."]],
-  [[R, "Two. The log says it was this person’s very first push."]],
-  [[R, "Three. They typed “force” because an old guide told them to. That is no attack."]],
-  [[R, "Four. There is one light that never went out. Down at the pier."]],
+  [[R, "One block is back, and there is a log in it. The program was started from inside the city."]],
+  [[R, "Two. The log says it was the first thing this person ever ran here."]],
+  [[R, "Three. The city warned them, and they typed “sudo” because an old guide told them to. That is no attack."]],
+  [[R, "Four. One machine never switched off. It is down at the pier."]],
   [
-    [R, "All five. The history is whole again."],
+    [R, "All five, and the checksum is right. Nothing is missing."],
     [R, "And the pier is back. Somebody is still out there."],
   ],
 ];
 export const WRONG: Line = ["Owl", "Not yet. Something has to come before that."];
 
 export const MEET: Line[] = [
-  ["Someone", "Please stay away. I broke everything."],
-  ["Someone", "It was my first day. My push was refused, so I forced it. Then all the lights went out."],
+  ["Student", "Please stay away. I broke everything."],
+  [
+    "Student",
+    "It was my first day. The program would not start, so I gave it full access. Then all the lights went out.",
+  ],
 ];
 export const ASK = [
   ["You should have known better.", "harsh"],
   ["Show me what you typed.", "kind"],
 ] as const;
 export const HARSH: Line[] = [
-  ["Someone", "I know. That is why I am sitting out here."],
+  ["Student", "I know. That is why I am sitting out here."],
   [R, "(That did not help. I was new once, too.)"],
 ];
 export const KIND: Line[] = [
-  ["Someone", "You are not angry?"],
+  ["Student", "You are not angry?"],
   [R, "Everybody breaks something. I once deleted the moon."],
-  [R, "It is only lost if nobody helps you look. I have the five commits. You push them."],
-  ["Someone", "git push. No force this time."],
+  [R, "It is only lost if nobody kept a copy. I have the five blocks. You start the city."],
+  ["Student", "First I check who signed it. Then I start it."],
 ];
 export const END: Line[] = [
-  ["Someone", "It worked! They are all still here!"],
-  [R, "The city is one commit bigger than before. That one is yours."],
+  ["Student", "It is running! They are all still here!"],
+  [R, "And there is a new name in the log, next to the word “started”. It is yours."],
 ];
 
-export const STREETS = ["Main Street", "Branch Street", "Merge Quay"];
-/** People in the street, before the city is whole again and after. */
+export const STREETS = ["Main Street", "Thread Street", "Cache Quay"];
+/** People in the street once the city is whole again. */
 export const TALK: Line[] = [
-  ["Baker", "I came back mid-sentence. What year is it on your branch?"],
-  ["Student", "My window was grey for an hour. I wrote my first README under that window."],
-  ["Tram driver", "The tram stops wherever the history stops. Give me back the rails and I will drive."],
+  ["Baker", "I stopped in the middle of a sentence, and went on an hour later. What a strange pause."],
+  ["Student", "My window was grey for an hour. I wrote my first program under that window."],
+  ["Tram driver", "The tram runs on a loop. I used to think that was a joke."],
   ["Neighbour", "They say you were a raven once. They say you still are."],
   ["Student", "I signed up for the hackathon and forgot what I wanted to build. Now I remember."],
-  ["Painter", "I paint the shop signs. Somebody pushed over them and my name went too."],
+  ["Painter", "I paint the shop signs. Something wrote zeros over them, and my name went too."],
   ["Night guard", "I saw someone run to the pier before the lights went out. They were crying."],
-  ["Student", "Nobody here started as an expert. The baker still writes “fix” as a commit message."],
-  ["Neighbour", "This tree was planted with the first commit. It has never lost a branch."],
+  ["Student", "Nobody here started as an expert. The baker still switches it off and on again."],
+  ["Neighbour", "This tree was here at the first boot. It keeps the oldest books."],
 ];
 export const AFTERWARDS: Line[] = [
   ["Baker", "All lights on, all bread in. Thank you."],
   ["Student", "The new one from the pier is in my workshop. They ask the best questions."],
-  ["Tram driver", "On time for the first time since the push."],
+  ["Tram driver", "On time for the first time since the crash."],
   ["Neighbour", "There is a new window lit in the archive. Is it yours?"],
-  ["Student", "Next week I make my first pull request. I am only a little scared."],
+  ["Student", "I read the warnings now. All of them. They are quite well written."],
   ["Night guard", "Quiet night. The good kind."],
 ];
 /** Small plaques: x, street, and what they say. */
 export const PLAQUES: [number, number, Line][] = [
-  [760, 0, ["Plaque", "Here the first commit was made. Its message was “hello world”. The whole city stands on it."]],
-  [1180, 0, ["Plaque", "Main Street. Whatever is here has been read by someone else first."]],
-  [700, 1, ["Plaque", "Branch Street. Built so that people could try things without breaking Main Street."]],
-  [1380, 2, ["Plaque", "Merge Quay. Two rivers of work met here, with conflicts. They were talked through."]],
+  [760, 0, ["Plaque", "Here the machine was started for the first time. It said “hello world”."]],
+  [1180, 0, ["Plaque", "Main Street. Everything begins here and is called from here."]],
+  [700, 1, ["Plaque", "Thread Street. Many things happen here at once. Please wait for each other."]],
+  [1380, 2, ["Plaque", "Cache Quay. What the city needs often is kept close to the water."]],
 ];
 
 export const LANES = ["Old Road", "Oak Lane", "River Bank"];
 /** The first time the world is turned over. */
-export const VALLEY: Line = [R, "The valley. The city grew out of this. Nobody can force a push here."];
+export const VALLEY: Line = [
+  R,
+  "The valley. Everything the city was is still written here. A backup is only good if you can read it.",
+];

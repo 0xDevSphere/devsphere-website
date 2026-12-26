@@ -32,8 +32,7 @@ const spot = (e: MouseEvent) => {
     e
       .composedPath()
       .some(
-        (n) =>
-          n instanceof Element && n.matches(".card, .board, .house, .cloth, .say, header, footer, dialog:not(#arcade)"),
+        (n) => n instanceof Element && n.matches(".card, .house, .cloth, .say, header, footer, dialog:not(#arcade)"),
       )
   )
     return null;

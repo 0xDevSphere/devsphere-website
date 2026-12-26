@@ -72,7 +72,7 @@ Status shows how much evidence stands behind each requirement:
 | H2 | Show Join without scrolling | Must | Built |
 | H3 | Give each action one home: the puzzles are reached from the menu and the arcade section, not from the first screen | Must | Built |
 | H4 | Show loading progress while the scene is prepared, and never hold the visitor for more than nine seconds | Must | Built |
-| H5 | Show the headline on a notice board standing in the valley, which burns away when the visitor scrolls on | Must | Verified |
+| H5 | Show the headline and all other words directly in the scene, without boxes; the scene fades behind them so they stay readable | Must | Verified |
 
 ### 5.2 Story and scene
 
@@ -85,7 +85,9 @@ Status shows how much evidence stands behind each requirement:
 | S5 | Give the valley real depth: ground in perspective, with trees, houses and roads at many distances | Must | Built |
 | S6 | Light the tower when the raven reaches the final section | Must | Verified |
 | S7 | Fill the background with moving life: students, animals, windmills, boats and a train | Must | Built |
-| S8 | Place some words inside the scene: a headline board, painted signs, and lines from the raven and owl | Should | Built |
+| S8 | Place some words inside the scene: painted signs, and lines from the raven and owl | Should | Built |
+| S9 | Open story mode, a game with its own film, after five small quests on the main page | Should | Built |
+| S10 | Keep the scene smooth on slow devices by drawing an easier picture when frames are late | Must | Verified in Chrome with a slowed processor and no graphics chip; real devices pending |
 
 ### 5.3 Day and night
 
@@ -262,3 +264,4 @@ The site is ready to launch when:
 | 1.3 | 26 December 2026 | Restoring earlier saves; browser tests on GitHub |
 | 2.0 | 26 December 2026 | Restructured for core team review: evidence for each requirement, launch criteria, ownership risk, decisions |
 | 2.1 | 27 December 2026 | Changes after the first core team feedback: club logo, team list, wooden boards, new phone layout, award email. Search engine support and hosting on Vercel |
+| 2.2 | 27 December 2026 | Words stand in the scene without boxes. Story mode at `/city` with a film. Easier picture for slow devices |

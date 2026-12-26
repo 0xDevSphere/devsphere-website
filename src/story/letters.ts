@@ -57,16 +57,14 @@ export const SHAPES: Record<string, string> = {
   "&": "cik8lid",
 };
 
-/** How many letters deep the edge of a clearing is; the same number is in the shader. */
-const EDGE = 9;
-/** A place cleared for words, in art px. `wave`: where the light came from, and how far it has reached. */
-export type Clearing = { x: number; y: number; w: number; h: number; wave: number[] };
+/** Shade behind words, in art px: where it is full, which way it grows (-1 left, 1 right, 0 down), how soft its edge is, how strong it is. */
+export type Shade = [edge: number, way: number, soft: number, strong: number];
 
 /** The characters in a row, and for each pattern of light in a 2 x 3 cell (four levels each) the mark whose ink is nearest. */
-export function measure(cell: number) {
+export function measure(cell: number, words = WORDS) {
   const w = cell * 2,
     h = cell * 3,
-    all = [...MARKS, ...WORDS],
+    all = [...MARKS, ...words],
     wide = all.length * w,
     face = new Uint8Array(wide * h * 4);
   all.forEach((m, i) =>
@@ -96,7 +94,7 @@ export function measure(cell: number) {
   return { face, fit, wide, h };
 }
 
-/** `print` puts the finished scene on the canvas. */
+/** `print` puts the finished scene on the canvas, larger in whole px, with the letters and the shade behind the words. */
 export function startLetters(
   gl: WebGL2RenderingContext,
   program: (fs: string) => { p: WebGLProgram; u(n: string): WebGLUniformLocation | null },
@@ -124,9 +122,9 @@ export function startLetters(
   );
   gl.activeTexture(gl.TEXTURE0);
   return {
-    /** `cell` is the width of a letter in art px, 3 or 4; `r` the radius of the lantern's circle, 0 for none; `open` the places cleared for words. */
+    /** `cell` is the width of a letter in art px, 3 or 4; `r` the radius of the lantern's circle, 0 for none; `bar` how much shade lies under the menu. */
     print(
-      from: { done: WebGLTexture; fDone: WebGLFramebuffer },
+      from: { done: WebGLTexture },
       w: number,
       h: number,
       x: number,
@@ -134,17 +132,12 @@ export function startLetters(
       r: number,
       cell: number,
       night: number,
-      open: Clearing[],
-      paper: number[],
-      rot: boolean,
+      shades: Shade[],
+      veil: number[],
+      bar: number,
     ) {
       const { width, height } = gl.canvas;
-      // the picture as it is, made larger in whole px; letters only where the circle is
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from.fDone);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-      gl.blitFramebuffer(0, 0, w, h, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      if (r < 1 && !open.length) return;
       gl.viewport(0, 0, width, height);
       gl.useProgram(P.p);
       gl.uniform2f(P.u("uArt"), w, h);
@@ -154,7 +147,7 @@ export function startLetters(
       gl.uniform2f(P.u("uSize"), w, h);
       gl.uniform2f(P.u("uOut"), width, height);
       gl.uniform2f(P.u("uCell"), cell, cell * 1.5);
-      gl.uniform3f(P.u("uRing"), x, y, Math.max(r, 0.001));
+      gl.uniform3f(P.u("uRing"), x, y, r);
       gl.uniform1f(P.u("uNight"), night); // light letters in the dark, dark ones by day
       gl.uniform2i(P.u("uCount"), MARKS.length, WORDS.length);
       faces.get(cell)!.forEach((t, i) => {
@@ -163,29 +156,12 @@ export function startLetters(
       });
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, from.done);
-      gl.uniform3fv(P.u("uPaper"), paper);
-      const list = open.slice(0, 4);
-      gl.uniform1i(P.u("uN"), list.length);
-      gl.uniform1f(P.u("uRot"), rot ? 1 : 0);
-      if (list.length) {
-        gl.uniform4fv(
-          P.u("uClear"),
-          list.flatMap((c) => [c.x, c.y, c.w, c.h]),
-        );
-        gl.uniform3fv(
-          P.u("uWave"),
-          list.flatMap((c) => c.wave),
-        );
-      }
-      // one square for the lantern and one for each clearing; where they overlap they agree
-      const edge = EDGE * cell + cell;
-      for (const [a, b, c, d] of [
-        [x - r - cell, y - r - cell * 2, r * 2 + cell * 2, r * 2 + cell * 4],
-        ...list.map((c) => [c.x - edge, c.y - edge * 1.5, c.w + edge * 2, c.h + edge * 3]),
-      ]) {
-        gl.uniform4f(P.u("uRect"), a, b, c, d);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      }
+      gl.uniform3fv(P.u("uVeil"), veil);
+      gl.uniform1f(P.u("uBar"), bar);
+      gl.uniform1i(P.u("uN"), Math.min(4, shades.length));
+      if (shades.length) gl.uniform4fv(P.u("uShade"), shades.slice(0, 4).flat());
+      gl.uniform4f(P.u("uRect"), 0, 0, w, h);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.bindTexture(gl.TEXTURE_2D, null);
     },
   };

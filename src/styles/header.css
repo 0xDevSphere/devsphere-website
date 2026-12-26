@@ -17,9 +17,7 @@ header.top > * {
   align-items: center;
   gap: 12px;
   height: 50px;
-  padding: 0 16px 0 6px;
-  background: var(--night);
-  color: #fbf4e6;
+  padding: 0 16px 0 0;
   font: 400 31px/1 var(--pixel);
   text-decoration: none;
 }
@@ -30,7 +28,6 @@ header.top > * {
 }
 .tools-top {
   display: flex;
-  background: var(--paper);
 }
 .nav {
   display: flex;
@@ -50,8 +47,7 @@ header.top > * {
 .nav a:hover,
 .menu a:hover,
 .tools-top summary:hover {
-  background: var(--alt);
-  color: inherit;
+  color: var(--teal);
 }
 .tools-top .join {
   background: #e2b23c;
@@ -148,7 +144,7 @@ header.top > * {
   height: 26px;
 }
 .tools-top > .sound:hover {
-  background: var(--alt);
+  color: var(--teal);
 }
 .sound .cross,
 .sound[aria-pressed="false"] .waves {
@@ -175,19 +171,16 @@ header.top > * {
   min-height: 50px;
   padding: 0 14px 3px;
   font: 400 24px/1 var(--pixel);
-  color: #fbf4e6;
-  background: var(--night);
 }
 .quests > summary svg {
   width: 21px;
   height: 25px;
-  color: #f0c04f;
+  color: var(--straw);
   transform: none !important;
 }
 .quests > summary:hover,
 .quests[open] > summary {
-  color: #fbf4e6;
-  background: var(--wood);
+  color: var(--teal);
 }
 .quests.fresh > summary {
   color: #28325a;

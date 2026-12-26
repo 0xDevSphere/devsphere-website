@@ -12,7 +12,7 @@ p.on("pageerror", (e) => {
   throw e;
 });
 await p.goto(url + "/city#film-quiet");
-await p.waitForFunction(() => window.__city?.state().mode === "film", null, { timeout: 20000 });
+await p.waitForFunction(() => window.__city, null, { timeout: 20000 });
 await p.click("[data-leave]");
 const t0 = Date.now();
 let last = "",
@@ -41,7 +41,7 @@ while (Date.now() - t0 < 70000) {
     console.log("finished in", ((Date.now() - t0) / 1000).toFixed(0) + "s, turns:", turns);
     break;
   }
-  if (s.dlg === "arcade") {
+  if (s.dlg === "circuit") {
     await p.keyboard.press("Escape");
     await p.evaluate(() => window.__city.won());
     continue;

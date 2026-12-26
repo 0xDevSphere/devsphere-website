@@ -94,22 +94,19 @@ void main(){ ivec2 q=ivec2(gl_FragCoord.xy); vec2 p=vec2(gl_FragCoord.x,uArt.y-g
 
 /** The last pass: copies the scene to the screen. Inside uRing (the raven's light) it prints the letters the scene is made of. */
 export const LETTERS = `#version 300 es
-precision highp float; out vec4 o; uniform sampler2D sScene,sFit,sFace; uniform vec2 uSize,uOut,uCell; uniform vec3 uRing; uniform float uNight; uniform ivec2 uCount; uniform vec4 uClear[4]; uniform vec3 uWave[4],uPaper; uniform int uN; uniform float uRot; // uCount: marks, letters
+precision highp float; out vec4 o; uniform sampler2D sScene,sFit,sFace; uniform vec2 uSize,uOut,uCell; uniform vec3 uRing; uniform float uNight; uniform ivec2 uCount; uniform vec4 uShade[4]; uniform vec3 uVeil; uniform float uBar; uniform int uN; // uCount: marks, letters
 float bayer(vec2 p){ ivec2 i=ivec2(p)&3; int v=i.x^i.y; return (float(((v&1)<<3)|((i.y&1)<<2)|(v&2)|((i.y&2)>>1))+.5)/16.; }
 vec3 px(vec2 p){ ivec2 i=clamp(ivec2(p),ivec2(0),ivec2(uSize)-1); return texelFetch(sScene,ivec2(i.x,int(uSize.y)-1-i.y),0).rgb; }
-void main(){ vec2 p=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut*uSize; vec4 c4=texelFetch(sScene,ivec2(int(p.x),int(uSize.y)-1-int(p.y)),0); vec3 c=c4.rgb; o=vec4(c,1);
-  // clearings: a calm ground for the words; once the damage has begun (uRot) its edge breaks up into letters
-  bool code=false; vec2 org=vec2(0);
-  for(int i=0;i<uN;i++){ vec4 r=uClear[i]; vec2 k=floor((p-r.xy)/uCell), m=(k+.5)*uCell; float far=uWave[i].z-length(m+r.xy-uWave[i].xy); if(far<0.) continue;
-    vec2 e=max(-m,m-r.zw)/uCell; float d=max(e.x,e.y), rag=fract(sin(dot(k,vec2(12.9898,78.233)))*43758.5453);
-    if(d<-.5-rag*1.5&&far>uCell.x*(3.+rag*4.)){ o=vec4(mix(c,uPaper,.965),1); return; }
-    if(uRot>0.&&d<9.*rag*rag+.5){ code=true; org=r.xy; } }
-  if(c4.a<.75) return; // the raven stays in pixels
-  p-=org; vec2 cell=floor(p/uCell); float d=1.-length((cell+.5)*uCell+org-uRing.xy)/uRing.z;
-  if(!code&&d*5.<=bayer(cell)) return;
+vec3 scene(vec2 p){ vec4 c4=texelFetch(sScene,ivec2(int(p.x),int(uSize.y)-1-int(p.y)),0); vec3 c=c4.rgb;
+  if(uRing.z<1.||c4.a<.75) return c; // the raven stays in pixels
+  vec2 cell=floor(p/uCell); if((1.-length((cell+.5)*uCell-uRing.xy)/uRing.z)*5.<=bayer(cell)) return c;
   vec3 sum=vec3(0); float l[6], lo=9., hi=0.;
-  for(int i=0;i<6;i++){ vec3 q=px(org+(cell+(vec2(i%2,i/2)+.5)/vec2(2,3))*uCell); sum+=q/6.; l[i]=dot(q,vec3(.3,.6,.1)); lo=min(lo,l[i]); hi=max(hi,l[i]); }
+  for(int i=0;i<6;i++){ vec3 q=px((cell+(vec2(i%2,i/2)+.5)/vec2(2,3))*uCell); sum+=q/6.; l[i]=dot(q,vec3(.3,.6,.1)); lo=min(lo,l[i]); hi=max(hi,l[i]); }
   int n=0; if(hi-lo>.09){ for(int i=0;i<6;i++) n|=int((l[i]-lo)/(hi-lo)*3.+.5)<<(i*2); n=int(texelFetch(sFit,ivec2(n&63,n>>6),0).r*255.+.5); }
   else n=uCount.x+int(cell.x+cell.y*37.+8600.)%uCount.y; // an even patch spells out Git words
   float ink=texture(sFace,vec2((float(n)+fract(p.x/uCell.x))/float(uCount.x+uCount.y),fract(p.y/uCell.y))).a;
-  o=vec4(uNight>.5?mix(c*.5,min(sum*1.45+.1,1.),ink):mix(c,sum*vec3(.42,.46,.62),ink*.85),1); }`;
+  return uNight>.5?mix(c*.5,min(sum*1.45+.1,1.),ink):mix(c,sum*vec3(.42,.46,.62),ink*.85); }
+// Words stand in the scene without a box. On their side the night (by day: the mist) is thicker, in whole steps. uShade: where it begins, which way it grows (0: down), how soft, how strong
+void main(){ vec2 p=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut*uSize; float v=smoothstep(46.,0.,p.y)*uBar;
+  for(int i=0;i<uN;i++){ vec4 r=uShade[i]; float d=r.y==0.?p.y-r.x:(p.x-r.x)*r.y; v=max(v,smoothstep(-r.z,0.,d)*r.w); }
+  o=vec4(mix(scene(p),uVeil,floor(v*20.+bayer(floor(p)))/20.),1); }`;

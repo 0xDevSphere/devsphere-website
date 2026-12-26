@@ -8,15 +8,13 @@
   --straw: #e2b23c;
   --teal: #2f6f86;
   --night: #28325a;
-  --line: #e8dac4;
+  --veil: #dfe9ee; /* mist by day, night after dark: what the scene fades to behind words */
+  --line: #b9c6d4;
   --alt: #ecdfca;
   --alt-edge: #cbb89f;
   --hover: #f5ead7;
   --sky: #28325a;
   --wood: #7d5b55;
-  --wood-lit: #a27a68;
-  --wood-dark: #4b3642;
-  --frame: 12px;
   --gut: clamp(16px, 4vw, 64px);
   --pixel: "Jersey 10", ui-monospace, monospace;
 }
@@ -30,14 +28,13 @@
   --straw: #f0c04f;
   --teal: #8fd6dd;
   --night: #17121f;
-  --line: #3b3145;
+  --veil: #0f1634;
+  --line: #46507e;
   --alt: #2b2334;
   --alt-edge: #0c0911;
   --hover: #413650;
   --sky: #fbf4e6;
   --wood: #6f4d49;
-  --wood-lit: #94695b;
-  --wood-dark: #2b1d2c;
   color-scheme: only dark;
 }
 *,
@@ -134,14 +131,14 @@ button {
 
 h1,
 h2 {
-  font: 400 clamp(52px, 5.6vw, 104px)/0.8 var(--pixel);
+  font: 400 clamp(56px, 6.4vw, 124px)/0.8 var(--pixel);
   text-wrap: balance;
 }
 h1 {
   font-size: clamp(60px, 8vw, 132px);
   line-height: 0.76;
   max-width: 7.6em;
-  color: var(--sky);
+  color: var(--ink);
 }
 .wrap {
   width: 100%;
@@ -203,17 +200,13 @@ dialog:not(#arcade),
 .card {
   position: relative;
 }
-/* in the valley nothing has a box: the engine clears the picture where these stand (clearings() in story/index.ts) */
-.story :is(.card, .house) {
+/* in the valley words have no box: the scene fades behind them, see shades() in story/index.ts */
+.story :is(main .card, .house, #arcade .card) {
+  padding-inline: 0;
   background: none;
   border: 0;
-}
-.story :is(main .card, .house, #arcade .card) > * {
-  opacity: 0;
-}
-.story :is(main .card, .house, #arcade .card)[data-lit] > * {
-  opacity: 1;
-  transition: opacity 0.3s steps(4);
+  opacity: var(--lit, 0);
+  mask: linear-gradient(transparent var(--cut, 0), #000 calc(var(--cut, 0px) + 1px));
 }
 
 [data-stop]:focus,

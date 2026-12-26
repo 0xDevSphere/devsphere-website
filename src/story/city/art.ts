@@ -17,8 +17,8 @@ export type House = { art: Art; w: number; h: number; lamps: Pt[]; chimney?: Pt 
 export function house(seed: number, w: number, floors: number, shop: number): House {
   const R = (k: number) => hash(seed * 13.7 + k),
     wall = WALLS[Math.floor(R(1) * 4)],
-    FL = 34,
-    base = 50,
+    FL = 46, // she is 69 high, others about 57: doors and floors are made for them
+    base = 100,
     body = base + floors * FL,
     pitched = R(2) > 0.45,
     top = pitched ? 34 : 24,
@@ -90,78 +90,90 @@ export function house(seed: number, w: number, floors: number, shop: number): Ho
   a.rect(x0 - 2, top, w + 4, 3, wall[3]);
   a.rect(x0 - 1, top + 3, w + 2, 2, wall[0]);
   // windows
-  const n = Math.max(2, Math.floor(w / 23)),
+  const n = Math.max(2, Math.floor(w / 30)),
     gap = w / n;
   for (let f = 0; f < floors; f++)
     for (let k = 0; k < n; k++) {
-      const x = Math.round(x0 + gap * (k + 0.5) - 6),
-        y = top + f * FL + 9,
+      const x = Math.round(x0 + gap * (k + 0.5) - 8),
+        y = top + f * FL + 11,
         r = R(20 + f * 9 + k),
         on = r > 0.42;
-      a.rect(x - 2, y - 2, 16, 21, wall[0]);
-      a.rect(x, y, 12, 17, (i, j) =>
-        on ? (j < y + 4 ? LIT[1] : LIT[r > 0.8 ? 2 : 0]) : i - x + (j - y) * 0.6 < 9 ? "#28304e" : "#364268",
+      a.rect(x - 2, y - 2, 20, 29, wall[0]);
+      a.rect(x, y, 16, 25, (i, j) =>
+        on ? (j < y + 6 ? LIT[1] : LIT[r > 0.8 ? 2 : 0]) : i - x + (j - y) * 0.6 < 13 ? "#28304e" : "#364268",
       );
       if (on && r > 0.86) {
-        a.oval(x + 6, y + 9, 2.5, 3, INK); // someone is home
-        a.rect(x + 2, y + 12, 8, 5, INK);
-      } else if (on && r > 0.7) a.rect(x, y, 4, 17, CLOTH[(k + f) % 4]);
-      a.rect(x + 5.5, y, 1, 17, INK);
-      a.rect(x, y + 7, 12, 1, INK);
-      a.rect(x - 3, y + 18, 18, 2, wall[3]);
+        a.oval(x + 8, y + 12, 3.5, 4, INK); // someone is home
+        a.rect(x + 2, y + 16, 12, 9, INK);
+      } else if (on && r > 0.7) a.rect(x, y, 5, 25, CLOTH[(k + f) % 4]);
+      a.rect(x + 7.5, y, 1, 25, INK);
+      a.rect(x, y + 10, 16, 1, INK);
+      a.rect(x - 3, y + 26, 22, 2, wall[3]);
       if (r < 0.22) {
-        a.rect(x - 1, y + 15, 14, 4, "#6b3f4c"); // a flower box
-        for (let q = 0; q < 6; q++) a.rect(x + q * 2.2, y + 12 + (q % 2) * 2, 2, 3, q % 3 ? "#3d6670" : "#c2517a");
+        a.rect(x - 1, y + 22, 18, 5, "#6b3f4c"); // a flower box
+        for (let q = 0; q < 8; q++) a.rect(x + q * 2.2, y + 19 + (q % 2) * 2, 2, 3, q % 3 ? "#3d6670" : "#c2517a");
       }
-      if (f === 1 && k === 1 && w > 80) {
-        a.rect(x - 9, y + 20, 30, 2, INK); // a balcony
-        for (let q = 0; q <= 28; q += 4) a.rect(x - 9 + q, y + 11, 1, 9, INK);
-        a.rect(x - 9, y + 11, 30, 1, INK);
+      if (f === floors - 1 && k === 1 && w > 90) {
+        a.rect(x - 10, y + 29, 36, 3, INK); // a balcony
+        for (let q = 0; q <= 34; q += 4) a.rect(x - 10 + q, y + 13, 1, 16, INK);
+        a.rect(x - 10, y + 13, 35, 1, INK);
       }
     }
   // street floor
   const g = top + floors * FL;
   a.rect(x0, g + 2, w, base - 2, (x) => (x < x0 + 3 ? ROOF[3] : x > x0 + w - 4 ? ROOF[0] : ROOF[1]));
-  const dw = 17,
+  const dw = 30,
     dx = shop % 2 ? x0 + 6 : x0 + w - dw - 6;
-  a.rect(dx - 2, g + 11, dw + 4, base - 11, ROOF[3]);
-  a.rect(dx, g + 13, dw, base - 13, "#53303f");
-  a.rect(dx + 3, g + 16, dw - 6, 13, LIT[1]);
-  a.rect(dx + dw - 4, g + 34, 2, 3, "#e2b23c");
-  const sx = shop % 2 ? dx + dw + 6 : x0 + 6,
-    sw = w - dw - 18;
-  a.rect(sx - 1, g + 13, sw + 2, 29, ROOF[3]);
-  a.rect(sx, g + 14, sw, 26, (x, y) => (y > g + 36 ? LIT[1] : (x - sx) % 17 === 16 ? INK : LIT[2]));
-  if (shop === 0)
-    for (let k = 0; k < sw - 4; k += 4)
-      a.rect(sx + 2 + k, g + 27 - (k % 3) * 2, 3, 13 + (k % 3) * 2, CLOTH[(k >> 2) % 4]); // books
-  else if (shop === 1) {
-    for (let k = 5; k < sw - 4; k += 14) {
-      a.rect(sx + k, g + 33, 7, 5, "#8a5a50"); // cups
-      a.rect(sx + k + 7, g + 34, 2, 2, "#8a5a50");
-    }
-  } else if (shop === 2) {
-    for (let k = 3; k < sw - 9; k += 14) {
-      a.rect(sx + k, g + 20, 10, 20, INK); // machines
-      a.rect(sx + k + 2, g + 22, 6, 6, k % 28 < 14 ? "!8fd6dd" : "!e98aa8");
-    }
-  } else
-    for (let k = 4; k < sw - 6; k += 12) {
-      a.rect(sx + k, g + 31, 8, 9, "#7d4a48"); // plants
-      a.oval(sx + k + 4, g + 27, 5, 6, k % 24 < 12 ? "#3d6670" : "#5a8088");
-    }
-  const c = CLOTH[shop];
-  a.poly(
-    [
-      [sx - 1, g + 4],
-      [sx + sw + 1, g + 4],
-      [sx + sw + 4, g + 15],
-      [sx - 4, g + 15],
-    ],
-    (x) => (Math.floor((x - sx + 40) / 6) % 2 ? "#e9dcc6" : c),
-  );
-  for (let k = -4; k < sw + 4; k += 6) a.rect(sx + k, g + 15, 4, 2, Math.floor((k + 40) / 6) % 2 ? "#cdbba8" : c);
-  lamps.push([sx + sw / 2, g + 26], [dx + dw / 2, g + 24]);
+  a.rect(dx - 3, g + 6, dw + 6, base - 6, ROOF[3]);
+  a.rect(dx, g + 9, dw, 11, LIT[1]); // a light over the door
+  a.rect(dx + dw / 2, g + 9, 1, 11, ROOF[3]);
+  a.rect(dx, g + 24, dw, base - 24, "#53303f");
+  a.rect(dx, g + 24, 1, base - 24, "#7a4a55");
+  a.rect(dx + 5, g + 30, dw - 10, 26, LIT[1]);
+  a.rect(dx + dw / 2, g + 30, 1, 26, "#53303f");
+  a.rect(dx + 5, g + 64, dw - 10, 24, "#45283a"); // the panel below the glass
+  a.rect(dx + dw - 5, g + 60, 2, 5, "#e2b23c");
+  lamps.push([dx + dw / 2, g + 44]);
+  const sx = shop % 2 ? dx + dw + 8 : x0 + 6,
+    sw = w - dw - 20;
+  if (sw > 14) {
+    const sh = 56,
+      sill = g + 20 + sh; // where the goods stand
+    a.rect(sx - 2, g + 18, sw + 4, sh + 5, ROOF[3]);
+    a.rect(sx, g + 20, sw, sh, (x, y) => (y > sill - 5 ? LIT[1] : (x - sx) % 25 === 24 ? INK : LIT[2]));
+    if (shop === 0)
+      for (let k = 0; k < sw - 5; k += 5)
+        a.rect(sx + 2 + k, sill - 22 - (k % 3) * 4, 4, 22 + (k % 3) * 4, CLOTH[(k / 5) % 4]); // books
+    else if (shop === 1) {
+      a.rect(sx, sill - 9, sw, 2, "#8a5a50"); // cups on a shelf
+      for (let k = 5; k < sw - 8; k += 15) {
+        a.rect(sx + k, sill - 17, 9, 8, "#a87468");
+        a.rect(sx + k + 9, sill - 15, 3, 4, "#a87468");
+      }
+    } else if (shop === 2) {
+      for (let k = 3; k < sw - 14; k += 19) {
+        a.rect(sx + k, sill - 36, 15, 36, INK); // machines
+        a.rect(sx + k + 2, sill - 33, 11, 11, k % 38 < 19 ? "!8fd6dd" : "!e98aa8");
+        a.rect(sx + k + 2, sill - 18, 11, 2, "#6d5f7c");
+      }
+    } else
+      for (let k = 4; k < sw - 10; k += 18) {
+        a.rect(sx + k, sill - 13, 12, 13, "#7d4a48"); // plants
+        a.oval(sx + k + 6, sill - 20, 8, 10, k % 36 < 18 ? "#3d6670" : "#5a8088");
+      }
+    const c = CLOTH[shop];
+    a.poly(
+      [
+        [sx - 1, g + 3],
+        [sx + sw + 1, g + 3],
+        [sx + sw + 4, g + 17],
+        [sx - 4, g + 17],
+      ],
+      (x) => (Math.floor((x - sx + 40) / 8) % 2 ? "#e9dcc6" : c),
+    );
+    for (let k = -4; k < sw + 4; k += 8) a.rect(sx + k, g + 17, 6, 3, Math.floor((k + 40) / 8) % 2 ? "#cdbba8" : c);
+    lamps.push([sx + sw / 2, g + 40]);
+  }
   a.rect(x0 - 1, H - 3, w + 2, 3, ROOF[0]);
   return { art: a, w, h: H, lamps, chimney };
 }
@@ -246,37 +258,38 @@ export function quay(w: number, h: number): Art {
   return a;
 }
 
+export const TRAM = 92; // how high it is, from the rails
 export function tram(): Art {
-  const a = new Art(150, 52),
+  const a = new Art(150, TRAM + 4),
     B = ["#6d2341", "#8f2f52", "#a83a63", "#c2607f"];
-  a.line(66, 0, 76, 8, INK, 2);
-  a.line(86, 0, 76, 8, INK, 2);
+  a.line(66, 0, 76, 10, INK, 2);
+  a.line(86, 0, 76, 10, INK, 2);
   a.rect(60, 0, 32, 1, INK);
-  a.rect(8, 8, 134, 3, ROOF[1]);
+  a.rect(8, 10, 134, 4, ROOF[1]);
   a.poly(
     [
-      [4, 11],
-      [146, 11],
-      [149, 24],
-      [149, 45],
-      [1, 45],
-      [1, 24],
+      [4, 14],
+      [146, 14],
+      [149, 34],
+      [149, 86],
+      [1, 86],
+      [1, 34],
     ],
-    (_, y) => (y < 14 ? "#d8c6ae" : y < 31 ? "#efe0c8" : y < 33 ? B[0] : y > 42 ? B[0] : B[y < 36 ? 3 : 2]),
+    (_, y) => (y < 18 ? "#d8c6ae" : y < 55 ? "#efe0c8" : y < 58 ? B[0] : y > 82 ? B[0] : B[y < 63 ? 3 : 2]),
   );
-  for (let k = 0; k < 7; k++) {
-    const x = 9 + k * 19.5,
-      door = k === 2 || k === 5;
-    a.rect(x, door ? 15 : 16, 15, door ? 28 : 13, (_, y) => (door && y > 30 ? B[1] : y < 19 ? "!f7c066" : "!ffe2a0"));
-    if (door) a.rect(x + 7, 15, 1, 28, INK);
+  for (let k = 0; k < 6; k++) {
+    const x = 8 + k * 23,
+      door = k === 1 || k === 4;
+    a.rect(x, 21, 19, door ? 63 : 28, (_, y) => (door && y > 58 ? B[1] : y < 27 ? "!f7c066" : "!ffe2a0"));
+    if (door) a.rect(x + 9, 21, 1, 63, INK);
     else if (k % 2 === 0) {
-      a.oval(x + 7, 23, 2.5, 3, INK);
-      a.rect(x + 3, 26, 9, 3, INK);
+      a.oval(x + 9, 34, 4, 5, INK); // somebody on the way home
+      a.rect(x + 3, 40, 13, 9, INK);
     }
   }
-  a.rect(146, 34, 3, 4, "!fff2cc");
-  a.rect(6, 45, 138, 3, INK);
-  for (const x of [22, 36, 112, 126]) a.oval(x, 47, 4.5, 4.5, "#15122a");
+  a.rect(145, 66, 4, 6, "!fff2cc");
+  a.rect(6, 86, 138, 4, INK);
+  for (const x of [22, 38, 112, 128]) a.oval(x, 89, 6, 6, "#15122a");
   return a;
 }
 
@@ -398,7 +411,7 @@ export function deck(w: number, h: number): Art {
   for (let x = 4; x < w; x += 28) a.rect(x, h, 5, 10, "#2b1d2c");
   return a;
 }
-/** A lost commit: a node of light, `f` 0..3 turns it. */
+/** A block of memory: a node of light, `f` 0..3 turns it. */
 export function node(f: number): Art {
   const a = new Art(15, 15),
     w = [6, 4, 2, 4][f];
@@ -471,9 +484,10 @@ export function beacon(): Art {
     ROOF[2],
   );
   a.rect(36, 0, 2, 4, INK);
-  a.rect(28, 150, 18, 36, "#53303f");
-  a.rect(31, 154, 12, 9, "!f7c066");
-  for (const y of [80, 112]) a.rect(33, y, 8, 13, "!f7c066");
+  a.rect(23, 114, 28, 72, "#53303f");
+  a.rect(28, 121, 18, 20, "!f7c066");
+  a.rect(45, 150, 2, 5, "#e2b23c");
+  a.rect(33, 78, 8, 16, "!f7c066");
   return a;
 }
 
@@ -500,7 +514,7 @@ export function towers(w: number, h: number): Art {
       a.rect(x + bw - 9, y + 25, 4, 90, (_, j) => ((j - y) % 18 < 13 ? s : undefined)); // a long sign
     } else {
       a.rect(x + 9, y + 26, bw - 28, 40, INK);
-      a.rect(x + 11, y + 28, bw - 32, 36, "#2b4560"); // a screen with the city's history on it: a branch that comes back
+      a.rect(x + 11, y + 28, bw - 32, 36, "#2b4560"); // a screen with the city's history on it
       const l = x + 15,
         e = x + bw - 25;
       a.rect(l, y + 53, e - l, 2, "!6fa7ad");
@@ -648,7 +662,7 @@ export function ring(): Art {
 /** Where the street is gone: a curtain of its own source, `f` 0 or 1. */
 export function rift(k: number, f: number): Art {
   const a = new Art(30, 150),
-    rows = ["force", "HEAD", "<<<<", "null", "push", "====", ">>>>", "0000", "lost"];
+    rows = ["sudo", "0xff", "<<<<", "null", "free", "====", ">>>>", "0000", "lost"];
   for (let j = 0; j < 15; j++) {
     const s = rows[Math.floor(hash(k * 9 + j * 3.1 + (j % 4 ? 0 : f)) * rows.length)];
     a.text(
@@ -659,6 +673,15 @@ export function rift(k: number, f: number): Art {
       j % 5 === f * 2 ? "!fbe4ee" : j % 3 ? "!a8648a" : "!d58aa8",
     );
   }
+  return a;
+}
+/** The laptop on somebody's knees, seen from the side; its screen shines on them. */
+export function laptop(): Art {
+  const a = new Art(18, 14);
+  a.line(12, 11, 16, 1, "#3b3557", 2);
+  a.line(11, 10, 15, 1, "!d9f3ff", 1);
+  a.rect(0, 11, 13, 2, "#4b4468");
+  a.rect(1, 11, 10, 1, "#8d86ab");
   return a;
 }
 /** Shows the way, `an` in radians. */

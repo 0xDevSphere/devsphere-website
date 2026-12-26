@@ -20,7 +20,7 @@ hour until it is told to use the visitor's time again. `?hour=21` in the address
 
 ## Welcome
 A workshop wall with an LED sign, the raven sitting on it, and a window onto the real valley behind. Three choices (time, season,
-festival) change what is outside. Scrolling (or Enter) burns the wall away in the raven's cold fire, starting at the pointer. The notice board on the first screen burns the same way; on touch screens it follows the finger (`TOUCH` in `src/story/notice.ts`). It is gone
+festival) change what is outside. Scrolling (or Enter) burns the wall away in the raven's cold fire, starting at the pointer.  It is gone
 for that visit and back on the next one (`src/story/welcome.ts`). Hidden on it: eyes in the knotholes, letters that switch off, a raven
 that reacts, and a prompt that answers when you type (`help` lists some words).
 
@@ -31,10 +31,10 @@ red moon, dead trees, hooded people, and a skeleton raven (`mood.cursed`). The c
 `public/sounds/CREDITS.md`) changes with hour, season and place, is muted until the visitor turns it on.
 
 ## Text
-One line per section. The rest folds into a terminal strip (`.term`) that prints its lines when opened.
+One line per section, and at most four short facts under it, always in sight. Only the owl's answers fold.
 
 ## Words inside the world
-Some words belong to the scene: the headline on a screen, names painted on the workshop, barn, open-source building and
+Some words belong to the scene: names painted on the workshop, barn, open-source building and
 books, the notice on a cloth under a hot air balloon, a few lines from the raven, and the owl's short answer to each question.
 Everything needed to understand or join the club is also normal page text, so nothing depends on the scene.
 
@@ -43,28 +43,30 @@ Students walk the lane, stop, sit, use phones, cheer when a lamp lights and wave
 with the wind. The raven carries a soul lantern (cold blue fire); at the end it hangs in the tower and lights the beacon.
 
 ## Screens
-Wide: words beside the scene. Tall (`STACK` in `src/story/light.ts`, same rule in `src/styles/phone.css`): scene on top, and each card held at the
+Wide: words beside the scene. Tall (`STACK` in `src/story/light.ts`, same rule in `src/styles/phone.css`): scene on top, and the words held at the
 bottom of the screen while the raven arrives, so no screen is empty. Sideways
-phones: narrower cards. `node tests/ui.mjs sizes` checks every phone and tablet size, both ways up.
+phones: narrower columns. `node tests/ui.mjs sizes` checks every phone and tablet size, both ways up.
 
 ## Palette
-Each colour has one job. Ink `#28325a`: words and structure · Paper `#fbf4e6`: reading · Straw `#e2b23c`: light and the main button ·
-Teal `#2f6f86`: the raven's fire, Git and focus · Rose `#a83a63`: club news only. Night swaps the variables under `[data-sky="night"]` in `global.css`.
+Each colour has one job. Ink `#28325a`: words and structure · Paper `#fbf4e6`: windows that open · Veil `#dfe9ee`: what the scene fades to behind words · Straw `#e2b23c`: light and the main button ·
+Teal `#2f6f86`: the raven's fire, Git and focus · Rose `#a83a63`: club news only. Night swaps the variables under `[data-sky="night"]` in `base.css`.
 Muted, never neon. No green, no orange, no monochrome.
 
 ## Type
 Jersey 10 (headings, buttons, names) and Familjen Grotesk (everything read). Nothing else.
 
-## Boards
-Every box is a wooden board with one frame (`--wood`, `--frame` in `base.css`), like the one with the headline. Never a plain box with a coloured
-line on one side. In winter snow lies on them as an uneven drift. The team's two houses share one wall and one roof colour.
+## Words without boxes
+No cards, frames or panels on the page. Words stand in the scene, and on their side the scene itself fades: into night after dark, into mist by day
+(`shades()` in `src/story/index.ts`, the last shader in `shaders.ts`). Beside the scene the fade comes from the edge of the screen; on tall screens, and for the
+team and the partners, it rises from below. The menu has the same fade under it, and words are cut where the menu begins. The raven and the owl speak in plain words
+edged with `--veil`. Only things that open over the page (profiles, documents, the clock) are windows with a frame.
 
 ## Logo
 The club's own mark (`src/components/Logo.astro`), top left on every page and as the browser icon. The raven is the guide, not the logo.
 
 ## Rules
 Square corners · no index numbers or decorative dots near headings · no filler or invented numbers ·
-text sits on paper cards, never on moving scenery except the hero headline · tap targets 44 px and up ·
+text always has the veil behind it, never bare moving scenery · tap targets 44 px and up ·
 no copied layouts, art or code from reference sites.
 
 ## Scene (`src/story/`)
@@ -78,6 +80,20 @@ no copied layouts, art or code from reference sites.
 - Team portraits: `scripts/portraits.py` turns each photo into a 72 px portrait (same size, same eye line, same background).
 - Puzzles: `src/lib/git.ts` is the rules, `src/story/puzzles.ts` the screen, `tests/git.test.ts` the proof. The arcade opens only from its button or its door, as a dialog; pressing a machine picks its puzzle.
 - Paused when the tab is hidden. Reduced motion, no WebGL2 or no JS: the plain page on a gradient, complete.
+
+## Slow devices
+`src/story/pace.ts` watches the time of each frame in both worlds. Below 28 frames a second the picture is made with half the px, then with larger ones. It never steps down on a
+device that keeps up, and the step is remembered for the visit.
+
+## Story mode (`/city`, `src/story/city/`)
+"The Last Backup": the whole world is one machine. The city is the running copy, the snowy valley its backup. Someone gave an unsigned program full access and it wrote over the
+memory. She, the raven, brings five memory blocks home. Opens when the five quests on the main page are done.
+- Letters are damage. Pixels are what is healthy or repaired.
+- One step at a time: an arrow and a column of light always show where to go. Q turns the world over, 180 degrees.
+- She can save the fox or the wolf. The saved one walks with her, the other burns into letters.
+- People set the size of everything: she is 69 px high, others 57. Doors are 73 to 76 px, a floor is 46, a street lamp 104. Make the building bigger, not only its door.
+- `film.ts` is the shot list of the film and `film.json` what is said. `node scripts/film.mjs` films it frame by frame into `public/video/film.mp4`.
+- `scripts/voices.py` speaks the lines and `scripts/score.py` plays the score from recorded instruments and real footsteps.
 
 ## Licences
 Ambient sounds: see `public/sounds/CREDITS.md`. Jersey 10 and Familjen Grotesk: SIL OFL via fontsource. Content and photos: DevSphere, RV University.

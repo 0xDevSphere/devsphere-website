@@ -5,8 +5,7 @@
 }
 .house {
   margin-top: 30svh;
-  padding: clamp(18px, 2.6vw, 44px);
-  background: var(--paper);
+  padding-block: clamp(18px, 2.6vw, 44px);
 }
 .house > h3 {
   font: 400 clamp(46px, 4.6vw, 84px)/0.8 var(--pixel);

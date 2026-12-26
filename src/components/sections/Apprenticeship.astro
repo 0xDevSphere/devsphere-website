@@ -1,5 +1,4 @@
 ---
-import Icon from "../Icon.astro";
 import { settings } from "../../lib/site";
 const site = await settings();
 const steps = [
@@ -18,14 +17,11 @@ const steps = [
       <ol class="steps">
         {steps.map(([cmd, t, b]) => (
           <li>
-            <details class="term" name="step">
-              <summary>
-                <code>{cmd}</code>
-                <span>{t}</span>
-                <Icon name="plus" />
-              </summary>
-              <p style="--i:0">{b}</p>
-            </details>
+            <code>{cmd}</code>
+            <div>
+              <h3>{t}</h3>
+              <p>{b}</p>
+            </div>
           </li>
         ))}
       </ol>

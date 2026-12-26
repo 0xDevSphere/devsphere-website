@@ -1,57 +1,10 @@
 [
-  {
-    "at": 1.6,
-    "who": "Owl",
-    "text": "The lantern is home. Look at them all down there."
-  },
-  {
-    "at": 7.0,
-    "who": "Raven",
-    "text": "Hundreds of students. Every light is something one of them made."
-  },
-  {
-    "at": 14.2,
-    "who": "Someone",
-    "text": "Why won’t it go through? Fine. Force it."
-  },
-  {
-    "at": 17.4,
-    "who": "Owl",
-    "text": "Force? No. Wait!"
-  },
-  {
-    "at": 24.0,
-    "who": "Owl",
-    "text": "It is writing over everything. Every name. Every commit."
-  },
-  {
-    "at": 30.0,
-    "who": "Raven",
-    "text": "Hold on! The world is turning over!"
-  },
-  {
-    "at": 36.8,
-    "who": "Raven",
-    "text": "So this is the other side. The city. It has forgotten itself."
-  },
-  {
-    "at": 41.4,
-    "who": "Owl",
-    "text": "Your lantern has not. It still remembers five commits."
-  },
-  {
-    "at": 45.9,
-    "who": "Raven",
-    "text": "Then I will need hands."
-  },
-  {
-    "at": 55.2,
-    "who": "Owl",
-    "text": "Find the five. Bring them home."
-  },
-  {
-    "at": 58.4,
-    "who": "Raven",
-    "text": "And whoever did this."
-  }
+  { "at": 0.8, "who": "Raven", "text": "This whole world runs on one machine. I carry the light that started it." },
+  { "at": 6.1, "who": "Student", "text": "Not signed? It’s only a warning. Run it anyway." },
+  { "at": 8.75, "who": "Owl", "text": "Not signed? No. Wait!" },
+  { "at": 12.9, "who": "Raven", "text": "It wrote over everything. Every name. Every memory." },
+  { "at": 20.0, "who": "Raven", "text": "Hold on! The world is turning over!" },
+  { "at": 25.0, "who": "Raven", "text": "The city. It has forgotten itself." },
+  { "at": 27.8, "who": "Owl", "text": "Five blocks of its memory are left. Bring them home." },
+  { "at": 32.0, "who": "Raven", "text": "I will. And I will find whoever did this." }
 ]

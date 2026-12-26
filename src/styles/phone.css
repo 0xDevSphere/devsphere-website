@@ -86,9 +86,6 @@
     width: min(680px, 100%);
     margin-inline: auto;
   }
-  :root {
-    --frame: 8px;
-  }
   /* one screen per section: the picture above, its card held at the bottom of the screen while the raven arrives */
   section {
     display: block;
@@ -111,7 +108,7 @@
     padding-block: 28px;
   }
   .card {
-    padding: 16px 18px 18px;
+    padding-block: 16px 18px;
   }
   .card > * + * {
     margin-top: 10px;
@@ -128,23 +125,15 @@
   .story .hero {
     min-height: 100svh;
   }
-  .board .rest {
-    margin-top: max(24svh, 100svh - 470px);
-    padding: 16px 18px 18px;
-    color: #28325a;
-    background: #f3e6cd;
-    border: var(--frame) solid var(--wood);
-    border-top-color: var(--wood-lit);
-    outline: 3px solid var(--wood-dark);
-    outline-offset: -3px;
+  .hero .rest {
+    margin-top: max(15svh, 100svh - 440px);
   }
   .team {
     padding-block: 40svh 0;
   }
   .house {
     margin-top: 44px;
-    margin-inline: calc(var(--gut) * -1);
-    padding: 24px var(--gut) 32px;
+    padding-block: 24px 32px;
   }
   .story .last > .wrap {
     min-height: 104svh;
@@ -160,29 +149,12 @@
     transform: none;
     transition: none;
   }
-  /* the header is one bar, so nothing shows between its parts */
   header.top {
     inset: 0 0 auto;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-    background: var(--night);
-    pointer-events: auto;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 calc(6px + env(safe-area-inset-left));
   }
   header.top::before {
     inset: 100% 0 auto;
-  }
-  .tools-top,
-  .quests > summary,
-  .logo {
-    color: #fbf4e6;
-    background: none;
-  }
-  header.top :is(.dial, .log, .menu nav) {
-    color: var(--ink);
-  }
-  .tools-top > details[open] > summary,
-  .tools-top > details > summary:hover {
-    color: #28325a;
-    background: #fbf4e6;
   }
   .dial,
   .log,
@@ -209,36 +181,17 @@
   .days {
     gap: 3px;
   }
-  .board,
-  .board[data-stand] {
-    position: relative;
-    top: auto;
+  .hero .card {
     width: 100%;
-    transform: none !important;
+    padding-block: 12px 24px;
   }
-  .cap {
-    display: none;
-  }
-  .page {
-    margin: 0;
-    padding: 0;
-    background: none;
-    border: 0;
-    outline: 0;
-    box-shadow: none;
-  }
-  .board h1 {
-    width: fit-content;
-    max-width: 8.6em;
-    padding: 10px 14px 14px;
-    font-size: clamp(36px, min(10.6vw, 5.4svh), 84px);
-    color: #28325a;
-    background: #f3e6cd;
-    border: 8px solid var(--wood);
-    border-bottom-color: var(--wood-dark);
+  h1 {
+    max-width: 8em;
+    font-size: clamp(44px, min(13vw, 6.6svh), 96px);
+    line-height: 0.82;
   }
   .lead {
-    margin-top: 0;
+    font-size: 1.1rem;
   }
   .say[data-at="0"] {
     display: none;
@@ -249,8 +202,7 @@
     font-size: 21px;
   }
   .say {
-    font-size: 24px;
-    padding: 18px 16px 14px;
+    font-size: 26px;
   }
 }
 @media (max-width: 600px) {
@@ -288,9 +240,6 @@
 }
 /* phones on their side: less air around everything */
 @media (min-aspect-ratio: 1/1) and (max-height: 560px) and (min-width: 481px) {
-  :root {
-    --frame: 8px;
-  }
   .card {
     padding: 14px 16px 16px;
   }
@@ -301,27 +250,19 @@
   .hero {
     min-height: 100svh;
   }
-  .board {
-    width: 54vw;
-  }
-  .cap {
-    height: 9px;
-    background-size: 100% 18px;
-  }
-  .page {
-    padding: 8px 14px 10px;
-    border-width: 8px;
+  .hero .card {
+    width: 56vw;
   }
   .lead {
     margin-top: 6px;
     font-size: 0.95rem;
     line-height: 1.35;
   }
-  .board .acts {
-    margin-top: 8px;
+  .rest > .acts {
+    margin-top: 10px;
   }
-  .board h1 {
-    font-size: clamp(26px, 4.4vw, 42px);
+  h1 {
+    font-size: clamp(30px, 6vw, 56px);
   }
   .card,
   .track .card,

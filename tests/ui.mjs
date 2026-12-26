@@ -95,18 +95,21 @@ const parts = async () => {
     assert.match(await p.locator("dialog[open]").innerText(), /Tech Lead[\s\S]*website/);
     await p.keyboard.press("Escape");
   });
-  await check("details stay folded until asked for, then print", async () => {
-    const d = p.locator("#workshops .term");
-    assert.equal(await d.locator("li").first().isVisible(), false);
-    await d.locator("summary").click();
-    await p.waitForFunction(() => {
-      const li = [...document.querySelectorAll("#workshops .term li")].at(-1);
-      return li.checkVisibility() && li.getAnimations().every((a) => a.playState === "finished");
-    });
-    const step = p.locator("#apprenticeship .term");
-    await step.nth(0).locator("summary").click();
-    await step.nth(1).locator("summary").click();
-    assert.equal(await p.locator("#apprenticeship .term[open]").count(), 1);
+  await check("programs and the track say everything without a press; words have no box", async () => {
+    for (const q of ["#workshops li", "#apprenticeship .steps li"]) {
+      await p.evaluate((q) => document.querySelector(q).scrollIntoView({ block: "center", behavior: "instant" }), q);
+      await p.waitForFunction(
+        (q) => document.querySelector(q).closest("[data-lit]")?.style.getPropertyValue("--lit") === "1",
+        q,
+      );
+      assert.ok((await p.locator(q).count()) >= 4 && (await p.locator(q).last().isVisible()));
+    }
+    assert.deepEqual(
+      await p.$$eval("main .card, .house, .say, .logo, .tools-top", (n) =>
+        n.filter((e) => getComputedStyle(e).backgroundColor !== "rgba(0, 0, 0, 0)").map((e) => e.className),
+      ),
+      [],
+    );
   });
   await check("opening an answer closes the last one", async () => {
     await p.locator(".faq summary").nth(0).click();
@@ -228,24 +231,20 @@ const sizes = async () => {
         await p.setViewportSize({ width, height });
         const why = await p.evaluate(async () => {
           await new Promise((r) => setTimeout(r, 190)); // the valley re-measures 120 ms after a resize
-          const board = document.querySelector(".board"),
-            settled = () => {
-              const b = board.getBoundingClientRect();
-              return (
-                b.left >= 0 && !(board.matches("[data-stand]") && scrollY < 5 && (b.top < 60 || b.bottom > innerHeight))
-              );
+          const first = document.querySelector(".hero .card"),
+            fits = () => {
+              const b = first.getBoundingClientRect();
+              return b.left >= 0 && (scrollY > 5 || (b.top >= 50 && b.bottom <= Math.max(innerHeight, 480)));
             };
-          for (let k = 0; k < 40 && !settled(); k++) await new Promise((r) => setTimeout(r, 100)); // and glides into place
+          for (let k = 0; k < 40 && !fits(); k++) await new Promise((r) => setTimeout(r, 100)); // and glides into place
           const W = document.documentElement.clientWidth,
             out = [],
             box = (e) => e.getBoundingClientRect(),
             seen = (e) => e.checkVisibility() && box(e).width > 1;
           if (document.documentElement.scrollWidth > W) out.push("page scrolls sideways");
-          {
-            const e = document.querySelector(".board"),
-              b = box(e);
-            if (e.matches("[data-stand]") && scrollY < 5 && (b.top < 60 || b.bottom > innerHeight))
-              out.push(`the board does not fit: ${Math.round(b.top)} to ${Math.round(b.bottom)} of ${innerHeight}`);
+          if (!fits()) {
+            const b = box(first);
+            out.push(`the headline does not fit: ${Math.round(b.top)} to ${Math.round(b.bottom)} of ${innerHeight}`);
           }
           const logo = box(document.querySelector(".logo")),
             bar = box(document.querySelector(".tools-top"));
@@ -253,7 +252,7 @@ const sizes = async () => {
           const quests = document.querySelector(".quests");
           if (seen(quests) && box(quests).right > bar.left + 1) out.push("quests overlap");
           for (const e of document.querySelectorAll(
-            "main .card, main .board, #arcade .card, .house, .btn, h1, h2, .person, .moves button, .levels button, .graphs figure, .logos li, .path a",
+            "main .card, #arcade .card, .house, .btn, h1, h2, .person, .moves button, .levels button, .graphs figure, .logos li, .path a",
           ))
             if (seen(e)) {
               const b = box(e);
@@ -338,12 +337,12 @@ const valley = async () => {
     await p.keyboard.press("Escape");
     assert.equal(await p.locator(".clock[open]").count(), 0);
   });
-  await check("the balloon's notice is readable, clear of the board, and goes to its link", async () => {
+  await check("the balloon's notice is readable, clear of the headline, and goes to its link", async () => {
     const c = p.locator("[data-cloth][data-on]");
     await c.waitFor();
     const a = await c.boundingBox(),
-      b = await p.locator(".board").boundingBox();
-    assert.ok(a.x > b.x + b.width, "covers the board");
+      b = await p.locator(".hero .card").boundingBox();
+    assert.ok(a.x > b.x + b.width, "covers the headline");
     await c.click({ position: { x: 20, y: 20 } });
     await p.waitForFunction(() => location.hash === "#puzzles");
   });
@@ -398,41 +397,6 @@ const valley = async () => {
       await m.close();
     }
   });
-  await check(
-    "on a phone the board waits, burns as far as the finger scrolls, and an address bar that hides does not finish it",
-    async () => {
-      const m = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
-      await ready(m);
-      const look = () =>
-        m.evaluate(() => ({
-          gone: document.querySelector(".board").hasAttribute("data-gone"),
-          burning: !!document.querySelector(".sheet").style.maskImage,
-        }));
-      const to = async (f, want) => {
-        await m.evaluate((f) => scrollTo({ top: 800 * f, behavior: "instant" }), f);
-        await m.waitForTimeout(1500);
-        let at = await look();
-        for (let k = 0; k < 30 && JSON.stringify(at) !== JSON.stringify(want); k++) {
-          await m.waitForTimeout(200);
-          at = await look();
-        }
-        assert.deepEqual(at, want, `at ${f}`);
-      }; // slow machines draw late
-      const whole = { gone: false, burning: false },
-        half = { gone: false, burning: true };
-      await to(0.2, whole);
-      await to(0.45, half);
-      await m.setViewportSize({ width: 390, height: 856 });
-      await m.waitForTimeout(400);
-      await to(0.45, half);
-      await m.evaluate(() => {
-        scrollTo({ top: 680, behavior: "instant" });
-      });
-      await m.waitForFunction(() => document.querySelector(".board").hasAttribute("data-gone"));
-      await to(0, whole);
-      await m.close();
-    },
-  );
   await check("on a phone there is always something to read: no screen without a card", async () => {
     const bare = await q.evaluate(async () => {
       const out = [];
@@ -586,29 +550,24 @@ const world = async () => {
     await p.getByRole("button", { name: "Leave" }).click();
     await p.waitForFunction(() => window.__story.stats().inside === 0);
   });
-  await check(
-    "the notice board burns when you leave the first screen, and comes back at the top and for the keyboard",
-    async () => {
-      const top = (y) => p.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y),
-        gone = (v) =>
-          p.waitForFunction(
-            (v) =>
-              document.querySelector(".board").hasAttribute("data-gone") === v &&
-              (v || !document.querySelector(".sheet").style.maskImage),
-            v,
-          );
-      await top(0);
-      await gone(false);
-      await top(200);
-      await gone(true);
-      await top(0);
-      await gone(false);
-      await top(200);
-      await gone(true);
-      await p.locator(".board .btn").focus();
-      await gone(false);
-    },
-  );
+  await check("words fade out of the way as the page moves on, never show behind the menu, and come back", async () => {
+    const lit = () => p.evaluate(() => +document.querySelector(".hero .card").style.getPropertyValue("--lit"));
+    await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await p.waitForTimeout(150);
+    assert.equal(await lit(), 1);
+    await p.evaluate(() => scrollTo({ top: innerHeight * 0.5, behavior: "instant" }));
+    await p.waitForTimeout(150);
+    assert.ok((await lit()) < 1);
+    const under = await p.evaluate(() => {
+      const c = document.querySelector(".hero .card"),
+        bar = document.querySelector("header.top").getBoundingClientRect().bottom;
+      return bar - c.getBoundingClientRect().top - parseFloat(c.style.getPropertyValue("--cut"));
+    });
+    assert.ok(Math.abs(under) < 2, `${under} px of words behind the menu`);
+    await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await p.waitForTimeout(150);
+    assert.equal(await lit(), 1);
+  });
   await check("the raven flies on, never back, from lamp to lamp", async () => {
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await p.waitForFunction(() => window.__story.stats().down && window.__story.stats().at < 0.1, null, {
@@ -633,7 +592,7 @@ const world = async () => {
     assert.ok(back[0] < 3, `flew back ${back[0]} px`);
     assert.ok(back[1] < 3, `the train went back ${back[1]} px`);
   });
-  await check("a menu link lands where the whole board can be read", async () => {
+  await check("a menu link lands where all the words can be read", async () => {
     for (const [link, card] of [
       ["#programs", "#workshops .card"],
       ["#apprenticeship", "#apprenticeship .card"],

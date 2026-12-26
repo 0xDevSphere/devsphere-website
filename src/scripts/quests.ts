@@ -52,7 +52,7 @@ const door = () => {
     if (!found && !end) continue;
     d.querySelector("p")!.textContent = end
       ? "The city is whole again, thanks to you."
-      : `${found} of 5 lost commits found.`;
+      : `${found} of 5 memory blocks found.`;
     go.textContent = end ? "Visit the city" : "Continue the story";
     go.href = "/city";
     quiet.hidden = true;

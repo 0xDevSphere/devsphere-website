@@ -10,8 +10,7 @@ export function startMusic(buttons: HTMLElement[], on = false) {
   let ctx: AudioContext | null = null,
     out: GainNode,
     zero = 0,
-    want: Mood = {},
-    film: { s: AudioBufferSourceNode; g: GainNode; from: number } | null = null;
+    want: Mood = {};
   const files = new Map<string, Promise<AudioBuffer | null>>(),
     ready = new Map<string, AudioBuffer>(),
     loops = new Map<string, GainNode>();
@@ -51,19 +50,12 @@ export function startMusic(buttons: HTMLElement[], on = false) {
     }
     if (!document.hidden) ctx.resume().catch(() => {});
   };
-  const cut = () => {
-    if (!film) return;
-    film.g.gain.setTargetAtTime(0, ctx!.currentTime, 0.25);
-    film.s.stop(ctx!.currentTime + 1.5);
-    film = null;
-  };
   const show = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(on)));
   const set = (v: boolean) => {
     on = v;
     show();
     if (on) wake();
     else {
-      cut();
       ctx?.suspend();
     }
   };
@@ -75,9 +67,6 @@ export function startMusic(buttons: HTMLElement[], on = false) {
   const running = () => on && ctx?.state === "running";
   return {
     set,
-    /** Waits until a piece can play, but not long. */
-    wait: (name: string) =>
-      on && ctx ? Promise.race([load(name), new Promise((r) => setTimeout(r, 3000))]) : Promise.resolve(),
     /** How loud each layer should be now, 0 to 1. */
     mood(m: Mood) {
       want = m;
@@ -100,24 +89,12 @@ export function startMusic(buttons: HTMLElement[], on = false) {
         }
       for (const [k, g] of loops) g.gain.setTargetAtTime(want[k as keyof Mood] ?? 0, ctx!.currentTime, 0.7);
     },
-    cue(name: Cue, loud = 1) {
+    cue(name: Cue, loud = 1, pitch = 1) {
       const b = ready.get("effects");
       if (!running() || !b) return;
       const [at, long] = EFFECTS[name];
-      play(b, gain(loud), at, long);
+      play(b, gain(loud), at, long).playbackRate.value = pitch;
     },
-    /** Keeps the film's music with its picture. Gives the second the music is at, if it plays. */
-    film(t: number | null): number | null {
-      if (t === null) return (cut(), null);
-      if (!running()) return null;
-      const b = ready.get("film");
-      if (!b) return (void load("film"), null);
-      if (!film && t < b.duration) {
-        const g = gain(1);
-        film = { g, s: play(b, g, t), from: ctx!.currentTime - t };
-      }
-      return film && ctx!.currentTime - film.from;
-    },
-    state: () => ({ on, running: !!running(), loaded: [...ready.keys()], film: !!film, want }),
+    state: () => ({ on, running: !!running(), loaded: [...ready.keys()], want }),
   };
 }

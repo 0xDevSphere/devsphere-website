@@ -4,6 +4,7 @@
   --ink: #e8dcc8;
   --soft: #a8968c;
   --paper: #140e18;
+  --veil: #0d0914;
   --edge: #060409;
   --rose: #ff7a72;
   --straw: #d2303a;
@@ -15,7 +16,7 @@
   --hover: #3d2840;
   --sky: #07050d;
 }
-[data-fest="halloween"] :is(.logo, .quests:not(.fresh) > summary, .graphs figure) {
+[data-fest="halloween"] .graphs figure {
   background: #1c1220;
 }
 [data-fest="halloween"] .btn:not(.alt),
@@ -28,29 +29,15 @@
 [data-fest="halloween"] .tools-top .join:hover {
   background: #fff6e4;
 }
-[data-fest="halloween"] .say {
-  --box: #140e18;
-  --rim: #7d1a2a;
-  color: #e8dcc8;
-}
-[data-fest="halloween"] .say::before {
-  color: #e8dcc8;
-}
 [data-fest="halloween"] .cloth {
   background: #5a0f1e;
   border-color: #2a0810;
 }
 [data-fest="halloween"][data-sky] {
   --wood: #35253a;
-  --wood-lit: #4d3850;
-  --wood-dark: #0b0810;
 }
 [data-fest="halloween"] .person :is(img, canvas) {
   filter: grayscale(0.85) contrast(1.15) brightness(0.8);
-}
-[data-fest="halloween"] :is(.page, .board h1, .board .rest) {
-  color: #e8dcc8;
-  background: #140e18;
 }
 .story[data-at="0"] .tools-top .join {
   display: none;
@@ -135,13 +122,6 @@
   }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 340px) and (min-width: 481px) {
-  .page {
-    padding-block: 4px 6px;
-    border-width: 6px;
-  }
-  .board .acts {
-    margin-top: 4px;
-  }
   .lead {
     margin-top: 2px;
   }

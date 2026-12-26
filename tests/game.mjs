@@ -67,16 +67,15 @@ const runs = {
     assert.equal(await g.p.locator("[data-film]").first().isVisible(), false);
     await g.p.goto("about:blank");
     await g.p.goto(url + "#film-quiet");
-    await g.until(() => window.__city?.state().mode === "film");
-    await g.until(() => window.__city.state().reel > 2);
-    assert.match(await g.p.locator(".caption").innerText(), /Owl[\s\S]*lantern is home/);
-    assert.equal((await g.state()).side, 1, "the film opens in the valley");
-    await g.p.evaluate(() => window.__city.seek(32.5));
-    await g.until(() => window.__city.state().side === 0 && !window.__city.state().turning);
-    await g.p.evaluate(() => window.__city.seek(52.8));
-    await g.until(() => window.__city.state().form === 1);
-    await g.p.evaluate(() => window.__city.seek(62.5));
-    await g.until(() => window.__city.state().mode === "play");
+    await g.until(() => document.querySelector("#film").currentTime > 2 && window.__city);
+    assert.match(await g.p.locator(".caption").innerText(), /Raven[\s\S]*runs on one machine/);
+    assert.deepEqual(
+      await g.p.evaluate(() => [Math.round(document.querySelector("#film").duration), window.__city.state().mode]),
+      [39, "title"],
+      "the game waits behind the film",
+    );
+    await g.p.evaluate(() => (document.querySelector("#film").currentTime = 38));
+    await g.until(() => window.__city.state().mode === "play" && !document.querySelector("#film").checkVisibility());
     await g.read();
     const s = await g.state();
     assert.equal(s.form, 1);
@@ -113,10 +112,9 @@ const runs = {
   async workshops(open) {
     const g = await open({ saved: { done: [], end: true } });
     await g.p.evaluate(() => localStorage.setItem("devsphere-city", '{"done":[],"end":false}'));
+    await g.p.goto("about:blank");
     await g.p.goto(url + "#film-quiet");
-    await g.p.reload();
     await g.until(() => window.__city);
-    await g.p.evaluate(() => window.__city.state().mode === "title" && window.__city.begin());
     await g.p.click("[data-leave]");
     await g.until(() => window.__city.state().mode === "play");
     await g.read();
@@ -273,10 +271,10 @@ const runs = {
     await g.put(223, 362);
     await g.p.waitForTimeout(150);
     await g.read();
-    await g.until(() => window.__city.state().near === "Git arcade");
+    await g.until(() => window.__city.state().near === "Arcade");
     await g.p.keyboard.press("e");
     await g.p.waitForTimeout(150);
-    assert.equal(await g.p.locator("#arcade[open]").count(), 0, "no power yet");
+    assert.equal(await g.p.locator("#circuit[open]").count(), 0, "no power yet");
     await g.read();
     await g.flip();
     await g.put(252, 390);
@@ -286,14 +284,15 @@ const runs = {
     assert.equal((await g.state()).goal.turn, true);
     await g.flip();
     await g.put(223, 362);
-    await g.until(() => window.__city.state().near === "Git arcade");
+    await g.until(() => window.__city.state().near === "Arcade");
     await g.p.keyboard.press("e");
-    await g.p.waitForSelector("#arcade[open]");
-    const x = (await g.state()).x;
-    await g.hold("d", 300);
-    assert.equal((await g.state()).x, x, "she waits while a panel is open");
-    await g.p.keyboard.press("Escape");
-    await g.p.evaluate(() => window.__city.won());
+    await g.p.waitForSelector("#circuit[open]");
+    // every circuit has an answer, and the third one opens the way
+    for (const answer of ["AB", "ABC", "ABC"]) {
+      for (const k of answer) await g.p.click(`[data-switches] button:text-is("${k}")`);
+      await g.p.waitForTimeout(2800);
+    }
+    assert.equal(await g.p.locator("#circuit[open]").count(), 0);
     assert.ok((await g.state()).done.includes("arcade"));
   },
   async sound(open) {
@@ -308,13 +307,25 @@ const runs = {
     assert.ok(w.valley > 0.5 && w.city === 0 && w.broken === 0, "the same piece, other instruments");
     await g.p.click("[data-sound]");
     await g.until(() => !window.__music.state().running);
-    // the film and its music keep the same time
-    const f = await open({ hash: "#film" });
-    await f.p.mouse.click(5, 300);
-    await f.until(() => window.__music.state().film && window.__city.state().reel > 3, 15000);
-    await f.p.click("[data-leave]");
-    await f.until(() => window.__city.state().mode === "play");
-    assert.equal((await f.p.evaluate(() => window.__music.state())).film, false);
+    // the film can be seen again by someone in the middle of the story, with its sound, and gives the game back as it was
+    await g.p.evaluate(() => (location.hash = "#film"));
+    await g.until(() => document.querySelector("#film").currentTime > 1);
+    assert.equal(await g.p.evaluate(() => document.querySelector("#film").muted), false);
+    assert.ok(
+      (await g.p.evaluate(() => document.querySelector("#film").webkitAudioDecodedByteCount)) > 0,
+      "it is heard",
+    );
+    await g.p.click("[data-hear]");
+    assert.equal(await g.p.evaluate(() => document.querySelector("#film").muted), true);
+    await g.until(() => document.querySelector("[data-hear]").textContent === "Turn sound on");
+    await g.p.click("[data-hear]");
+    assert.equal(await g.p.evaluate(() => document.querySelector("#film").muted), false);
+    await g.p.keyboard.press(" ");
+    await g.p.waitForSelector("[data-roll]", { state: "visible" });
+    await g.p.click("[data-roll]");
+    await g.p.waitForSelector("[data-roll]", { state: "hidden" });
+    await g.p.keyboard.press("Escape");
+    assert.equal((await g.state()).done.length, 3);
   },
   /** The whole way: the quests on the home page, the door, the film, the city, and back. */
   async door(open) {
@@ -358,7 +369,9 @@ const runs = {
     await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
     await p.waitForFunction(() => !document.querySelector("#join [data-door]").hidden, null, { timeout: 15000 });
     await p.click("#join [data-door] .linkish");
-    await p.waitForFunction(() => window.__city?.state().mode === "film", null, { timeout: 20000 });
+    await p.waitForFunction(() => window.__city && document.querySelector("#film").currentTime > 1, null, {
+      timeout: 20000,
+    });
     await p.click("[data-leave]");
     await p.evaluate(() => localStorage.setItem("devsphere-city", '{"done":["oak","crew"],"end":false}'));
     await p.goto(home);
@@ -379,6 +392,9 @@ const runs = {
     await g.p.waitForTimeout(200);
     const s = await g.state();
     assert.deepEqual([s.side, s.turning], [1, false], "no turning picture with reduced motion");
+    await g.p.evaluate(() => (location.hash = "#film"));
+    await g.p.waitForSelector("[data-roll]", { state: "visible" });
+    assert.equal(await g.p.evaluate(() => document.querySelector("#film").paused), true, "the film waits for a press");
   },
   async phone(open) {
     const g = await open({

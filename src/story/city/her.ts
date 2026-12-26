@@ -503,15 +503,15 @@ export function change(t: number): Art {
     }
     const body = new Art(BOX.w, BOX.h);
     her(pose, body);
-    // colour runs up her from the ground; above it she is still a shape of feathers and light
-    const up = FOOT + 4 - part(t, 0.5, 0.72) * 84;
+    // she is a figure of light first; then colour runs up her from the ground
+    const up = FOOT + 4 - part(t, 0.5, 0.68) * 84;
     for (let i = 0; i < body.d.length; i += 4) {
       if (!body.d[i + 3] || body.d[i + 3] === 180) continue;
       const y = Math.floor(i / 4 / body.w),
         x = (i / 4) % body.w;
       if (y < up + (hash(Math.floor(x / 2) * 7 + Math.floor(y / 2) * 3) - 0.5) * 7) {
         const e = y > up - 5;
-        body.px(x, y, e ? COLD[1] : F[1]);
+        body.px(x, y, e ? "!f4fffd" : COLD[1]);
       }
     }
     stamp(a, body, 0, 0);

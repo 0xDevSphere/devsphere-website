@@ -10,7 +10,7 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 LINES = json.loads((Path(__file__).parent.parent / "src/story/city/film.json").read_text())
-CAST = {"Raven": ("af_heart", 0.92, "en-us"), "Owl": ("bm_george", 0.86, "en-gb"), "Someone": ("am_puck", 1.0, "en-us")}
+CAST = {"Raven": ("af_heart", 0.92, "en-us"), "Owl": ("bm_george", 0.86, "en-gb"), "Student": ("am_puck", 1.0, "en-us")}
 model, out = Path(sys.argv[1]), Path(sys.argv[2])
 k = Kokoro(str(model / "kokoro-v1.0.onnx"), str(model / "voices-v1.0.bin"))
 for i, l in enumerate(LINES):

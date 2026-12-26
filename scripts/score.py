@@ -3,7 +3,8 @@
   uv run --with numpy --with scipy --with soundfile scripts/score.py <folder with the samples>
 
 Samples: VSCO 2 Community Edition (CC0), https://github.com/sgossner/VSCO-2-CE. Each file is saved in the folder
-with its path as the name, "/" written as "__". The spoken lines (scripts/voices.py) lie in the same folder.
+with its path as the name, "/" written as "__". The spoken lines (scripts/voices.py) lie in the same folder,
+and the steps by Fantozzi (CC0), https://opengameart.org/content/fantozzis-footsteps-grasssand-stone, as .wav.
 Writes public/sounds/story/. Needs ffmpeg.
 """
 import json, re, subprocess, sys, tempfile
@@ -268,67 +269,80 @@ def broken():
 
 
 def film():
-    """The film. Its times are those of FILM in src/story/city/film.ts."""
-    m = Mix(64)
+    """The film. Its times are those of FILM and SHOTS in src/story/city/film.ts."""
+    m = Mix(40)
     b0 = lambda s: s / BEAT
-    # 0 to 20: the valley, at peace
-    bed(m, [(1, "violas"), (2, "violins")], range(0, 6), vel=0.6)
-    bed(m, [(0, "cellos")], range(0, 6), vel=0.6)
-    for b in range(6):
+    # 0 to 8: the valley, at peace
+    bed(m, [(1, "violas"), (2, "violins"), (0, "cellos")], range(0, 2), vel=0.6)
+    bed(m, [(0, "cellos"), (1, "violas")], range(2, 3), at=8, vel=0.4)
+    for b in range(2):
         r, a, c, e = CHORDS[b]
         m.note("bassP", r - (12 if r > 45 else 0), b * 4, 3, 0.8)
         for i, n in enumerate([r + 12, a, c, e, c + 12, e, c, a]):
-            m.note("harp", n, b * 4 + i / 2, 2, 0.6 + 0.04 * b)
-    tune(m, "flute", range(0, 6), 0, 12, 0.85)
-    tune(m, "horn", range(4, 6), 16, -12, 0.7)
-    m.hit("gong", 17.2, 0.5, 2.8, back=True, send=0.3)
-    # 20: the push
-    for n, g in (("gong", 0.7), ("drum", 0.95), ("timp", 0.8)):
-        m.hit(n, 20, g, 8, send=0.5)
+            m.note("harp", n, b * 4 + i / 2, 2, 0.6 + 0.06 * b)
+    tune(m, "flute", range(0, 2), 0, 12, 0.7)
+    m.note("horn", "C4", 4, 4, 0.6)
+    # 6.9: the screen. One low note, and breath drawn in
+    m.note("celloT", "D2", b0(8.5), b0(2.2), 0.6)
+    m.note("violaT", "Eb4", b0(9.2), b0(1.6), 0.4)
+    m.hit("gong", 7.9, 0.6, 2.8, back=True, send=0.3)
+    # 9.2: the blast
+    for n, g in (("gong", 0.9), ("drum", 1.1), ("timp", 0.9)):
+        m.hit(n, 10.9, g, 8, send=0.5)
     for n in ("D2", "Eb2", "A2"):
-        m.note("celloT", n, b0(20.1), 5, 0.8)
-    # 23 to 33: it spreads
-    for i, (n, w) in enumerate([("D3", "celloT"), ("Eb3", "celloT"), ("A3", "violaT"), ("Bb3", "violaT"), ("E4", "violaT"), ("F4", "violaT")]):
-        for k in range(4):
-            t = 23 + i * 1.1 + k * 2.6
-            if t < 32.4:
-                m.note(w, n, b0(t), min(b0(2.9), b0(33 - t)), 0.35 + 0.13 * i + 0.1 * k)
-    for t in (24, 26.2, 28, 29.4, 30.5, 31.3, 31.9, 32.4):
-        m.hit("drum", t, 0.35 + (t - 24) * 0.045, 3, low=400)
-        m.note("piano", "F5", b0(t - 0.7), 0.8, 0.7, back=True)
-    m.hit("roll", 28.6, 0.6, 4.4, send=0.5)
-    m.hit("scrape", 25, 0.22, 6, pan=-0.5, send=0.7)
-    for n, v in (("D2", 0.7), ("A2", 0.7), ("Eb3", 0.6)):
-        m.note("horn", n, b0(30), b0(3), v)
-    m.hit("gong", 30.2, 0.75, 2.8, back=True, send=0.3)
-    # 33: the world turns over
-    m.hit("gong", 33, 0.85, 9, send=0.6)
-    m.hit("drum", 33, 1, 5)
-    # 36 to 47: the city, and one piano
-    for t, n, v in [(36.4, "F4", 0.7), (37.4, "C5", 0.75), (39, "D5", 0.6), (40.6, "C5", 0.6), (42.2, "A4", 0.55), (44, "Bb4", 0.5), (45.6, "G4", 0.55)]:
+        m.note("celloT", n, b0(11.0), b0(3), 0.9)
+    # 10 to 20: it runs. The drums come closer together, a voice joins with every shot
+    for i, n in enumerate(np.arange(12.1, 21.6, BEAT / 2)):
+        m.note("celloP", ("D3", "D3", "Eb3", "D3", "A3", "Ab3")[i % 6], b0(n), 0.5, 0.6 + i * 0.025)
+        if i % 2 == 0:
+            m.note("bassP", "D2", b0(n), 1, 0.8 + i * 0.015)
+    for t0, w, n, v in [(13.4, "violaT", "A3", 0.6), (13.4, "violaT", "Bb3", 0.6), (15.8, "violaT", "E4", 0.75), (15.8, "celloT", "Eb3", 0.8), (17.9, "violaT", "F4", 0.9), (17.9, "violaT", "Gb4", 0.8)]:
+        for k in np.arange(t0, 21.4, 2.4):
+            m.note(w, n, b0(k), min(b0(2.6), b0(21.7 - k)), v)
+    for t, g in [(13.4, 0.7), (15.8, 0.8), (16.9, 0.5), (17.9, 0.9), (18.5, 0.5), (18.9, 1.0), (19.8, 0.7), (20.3, 0.6), (20.7, 0.65), (21.0, 0.7), (21.25, 0.75), (21.45, 0.8)]:
+        m.hit("drum", t, g, 3)
+    for t, ns in [(13.4, "D2 A2"), (15.8, "Eb2 Bb2"), (17.9, "F2 C3 Gb3"), (19.8, "D2 A2 Eb3")]:
+        for n in ns.split():
+            m.note("horn", n, b0(t), b0(1.9), 0.95)
+    m.hit("roll", 17.1, 0.7, 4.4, send=0.5)
+    m.hit("scrape", 12.2, 0.24, 6, pan=-0.5, send=0.7)
+    m.hit("scrape", 17.9, 0.2, 4, pan=0.5, send=0.7)
+    m.hit("gong", 18.9, 0.85, 2.8, back=True, send=0.3)
+    # 17.6 the light goes out, 20.2 the world turns over
+    m.hit("gong", 18.9, 0.6, 4)
+    m.hit("gong", 21.7, 1.0, 7, send=0.6)
+    m.hit("drum", 21.7, 1.1, 5)
+    # 22.6 to 26: the dead city, and one piano
+    for t, n, v in [(24.5, "F4", 0.7), (25.8, "C5", 0.7), (26.9, "A4", 0.55)]:
         m.note("piano", n, b0(t), 3, v)
-    for t, n in [(36.4, "D2"), (40.6, "Bb1"), (44, "C2")]:
-        m.note("piano", n, b0(t), 5, 0.55)
-        m.note("bass", midi(n) if midi(n) > 30 else midi(n) + 12, b0(t), b0(3.4), 0.55)
-    # 47.5 to 53.5: she changes
-    c = 47.5
-    for i, ch in enumerate(("Bb2 F3 D4 F4", "C3 G3 E4 G4", "D3 A3 F4 A4")):
+    m.note("piano", "D2", b0(24.5), 5, 0.6)
+    m.note("bass", "D2", b0(24.5), b0(3), 0.5)
+    # 26 to 29: she changes
+    for i, ch in enumerate(("Bb2 F3 D4 F4", "C3 G3 E4 G4")):
         for n, w in zip(ch.split(), ("cellos", "cellos", "violas", "violins")):
-            m.note(w, n, b0(c + 2 * i), b0(2.2), 0.6 + 0.2 * i)
-    for i in range(24):
-        m.note("harp", CHORDS[[6, 7, 4][min(2, i // 8)]][1 + i % 3] + 12 * (i // 6 % 2), b0(c + i / 4), 1, 0.35 + i * 0.018)
-    m.hit("roll", c + 3.4, 0.5, 2.8, send=0.5)
-    m.hit("gong", c + 3.4, 0.45, 2.6, back=True, send=0.3)
-    # 53.5: light
-    c = 53.5
-    m.hit("timp", c, 0.8, 5)
-    m.hit("drum", c, 0.6, 4)
+            m.note(w, n, b0(27.6 + 1.9 * i), b0(2.1), 0.65 + 0.25 * i)
+    for i in range(20):
+        m.note("harp", CHORDS[6 + i // 10][1 + i % 3] + 12 * (i // 5 % 2), b0(27.6 + i * 0.19), 1, 0.4 + i * 0.025)
+    m.hit("roll", 28.6, 0.6, 2.2, send=0.5)
+    m.hit("gong", 28.0, 0.5, 2.6, back=True, send=0.3)
+    # 29: light, and the title at 32
+    m.hit("timp", 31.4, 0.9, 5)
+    m.hit("drum", 31.4, 0.7, 4)
     for n, w in (("F2", "bass"), ("F3", "cellos"), ("C4", "violas"), ("F4", "violins"), ("A4", "violins"), ("C4", "horn"), ("F3", "horn")):
-        m.note(w, n, b0(c), b0(7.4), 0.95)
-    for t, n, d in [(0, "F4", 1), (0.8, "C5", 2), (2.4, "D5", 1), (3.2, "C5", 1.2), (4.2, "A4", 4.4)]:
-        m.note("violins", midi(n) + 12, b0(c + t), d * 1.1, 0.8)
-        m.note("piano", n, b0(c + t), d + 2, 0.9)
-    return speak(m.done(False, -19)[: int(64 * SR)])
+        m.note(w, n, b0(31.4), b0(4), 0.95)
+    for t, n, d in [(0, "F4", 1), (0.8, "C5", 2), (2.0, "D5", 1)]:
+        m.note("violins", midi(n) + 12, b0(31.4 + t), d * 1.1, 0.8)
+        m.note("piano", n, b0(31.4 + t), d + 2, 0.9)
+    m.hit("drum", 35.4, 1.0, 4)
+    m.hit("gong", 35.4, 0.7, 4, send=0.6)
+    for n, w in (("D2", "bass"), ("D3", "cellos"), ("A3", "violas"), ("F4", "violins"), ("A2", "horn")):
+        m.note(w, n, b0(35.4), b0(2.6), 0.9)
+    x = m.done(False, -17)[: int(39.6 * SR)]
+    # it almost stops before the blast, so the blast is heard
+    t = np.arange(len(x)) / SR
+    x *= np.interp(t, [0, 8.3, 8.8, 10.7, 10.89, 10.9], [1, 1, 0.75, 0.75, 0.1, 1])[:, None]
+    x *= np.interp(t, [0, 23.3, 24.1, 24.2, 37.6, 38.6], [1, 1, 0.12, 1, 1, 0])[:, None]
+    return speak(x)
 
 
 def speak(x):
@@ -340,11 +354,11 @@ def speak(x):
         g = np.gcd(r, SR)
         d = resample_poly(d, SR // g, r // g)
         d = sosfilt(butter(2, 85, "high", fs=SR, output="sos"), d)
-        far = l["who"] == "Someone"  # heard from somewhere in the crowd
+        far = l["who"] == "Student"  # a small voice, further from the microphone
         if far:
             d = sosfilt(butter(1, 3400, "low", fs=SR, output="sos"), d)
-        d *= 10 ** ((-20 if far else -17) / 20) / np.sqrt((d[np.abs(d) > 0.02] ** 2).mean())
-        pan = {"Owl": 0.18, "Raven": -0.06}.get(l["who"], -0.35)
+        d *= 10 ** ((-17 if far else -14) / 20) / np.sqrt((d[np.abs(d) > 0.02] ** 2).mean())
+        pan = {"Owl": 0.18, "Raven": -0.06}.get(l["who"], -0.12)
         a = (pan + 1) * np.pi / 4
         s = np.outer(d, [np.cos(a), np.sin(a)]) * 1.41
         o = int(l["at"] * SR)
@@ -358,10 +372,10 @@ def speak(x):
     hall = sosfilt(butter(2, [250, 4200], "band", fs=SR, output="sos"), r.normal(size=(len(t), 2)), axis=0) * np.exp(-t * 4.2)[:, None]
     hall /= np.sqrt((hall**2).sum(0))
     wet = np.stack([fftconvolve(room[:, c], hall[:, c])[: len(x)] for c in (0, 1)], 1)
-    y = x * (1 - 0.62 * duck)[:, None] + room + wet * 0.16
+    y = x * (1 - 0.76 * duck)[:, None] + room + wet * 0.16
     over = np.abs(y) > 0.75
     y[over] = np.sign(y[over]) * (0.75 + 0.2 * np.tanh((np.abs(y[over]) - 0.75) / 0.2))
-    return y
+    return y * 0.79  # room for the codec: the peak stays under -1 dB
 
 
 def effects():
@@ -405,14 +419,16 @@ def effects():
 
     add("lost", 5, lost, 0.55)
     r = np.random.default_rng(5)
-    for i in range(4):  # steps on wet stone
+    # real steps, left and right by turns; the camera stands a little way off, so they lose some of their edge
+    for name, ground, top in (("stone", "Stone", 3800), ("snow", "Sand", 5200)):
+        for i, foot in enumerate(("L1", "R1", "L2", "R2", "L3", "R3")):
 
-        def step(m, i=i):
-            t = np.arange(int(0.16 * SR)) / SR
-            x = r.normal(size=(len(t), 2)) * (np.exp(-t * 55) + 0.25 * np.exp(-((t - 0.05) ** 2) * 9000))[:, None]
-            m.put(sosfilt(butter(2, [180, 1500 + 200 * i], "band", fs=SR, output="sos"), x, axis=0), 0, 0.4, 0, 0.12)
+            def step(m, f=SRC / f"Fantozzi-{ground}{foot}.wav", top=top, pan=(-0.08, 0.08)[i % 2]):
+                x = sosfilt(butter(2, [70, top], "band", fs=SR, output="sos"), raw(f), axis=0)
+                x[-1500:] *= np.linspace(1, 0, 1500)[:, None]
+                m.put(x / np.sqrt((x**2).mean()) * 0.1, 0, 1, pan, 0.14)
 
-        add(f"step{i}", 0.4, step, 0.13)
+            add(f"{name}{i}", 0.6, step, 0.16)
 
     def wing(m):
         t = np.arange(int(0.34 * SR)) / SR

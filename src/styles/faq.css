@@ -27,6 +27,7 @@ details[open] summary {
 }
 summary svg {
   flex: none;
+  margin-right: 4px; /* room to turn */
   width: 18px;
   height: 18px;
   transition: transform 0.12s steps(2);

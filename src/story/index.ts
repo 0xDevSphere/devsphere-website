@@ -1,4 +1,3 @@
-import { startNotice } from "./notice";
 import { Art, hash, mood, SHADOW } from "./paint";
 import * as W0 from "./world";
 import { beak, headroom, idle, lantern, owl, ravenFlying, ravenPerched, type Pose } from "./birds";
@@ -18,7 +17,8 @@ import {
   type Hour,
 } from "./light";
 import { GROUND, SKY, SPRITE, VS } from "./shaders";
-import { startLetters, type Clearing } from "./letters";
+import { pace } from "./pace";
+import { startLetters, type Shade } from "./letters";
 import { facing, startLamplight } from "./lamplight";
 
 export { clock24, dress, hourNow };
@@ -142,6 +142,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     narrow = false,
     wide0 = 0,
     high0 = 0; // rise: eye height, so the horizon sits that far above the feet
+  const speed = pace();
   const size = () => {
     const w = innerWidth,
       touch = matchMedia("(pointer: coarse)").matches,
@@ -150,13 +151,15 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     wide0 = w; // a phone's address bar comes and goes: do not rebuild for it
     narrow = matchMedia(STACK).matches;
     px = (narrow ? w < 600 : high0 < 560) ? sharp : high0 > 1300 && w > 1900 ? 4 : 3;
+    if (speed.soft > 1) px += narrow ? 0.5 : 1;
     W = Math.ceil(w / px);
     H = Math.ceil(high0 / px);
     ground = narrow ? Math.round(H * 0.6) : H - Math.round(Math.min(H * 0.17, 60)); // tall screens: the scene sits above the text
     rise = Math.round(narrow ? Math.min(H * 0.2, 92) : H * 0.3);
     POLE = Math.round(Math.max(64, Math.min(132, narrow ? ground * 0.32 : Math.min(ground * 0.5, ground - 152)))); // room above the raven for its words
-    canvas.width = W * 2; // two px for each art px: enough for the letters, and no more to fill
-    canvas.height = H * 2;
+    const fine = speed.soft ? 1 : 2; // two px for each art px: enough for the letters, and no more to fill
+    canvas.width = W * fine;
+    canvas.height = H * fine;
     lamplight.size(W, H);
     canvas.style.width = `${W * px}px`;
     canvas.style.height = `${H * px}px`;
@@ -186,9 +189,6 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       ["bat0", () => W0.bat(0)],
       ["bat1", () => W0.bat(1)],
       ["boards", () => W0.boards(90)],
-      ["post0", () => W0.post(false)],
-      ["post1", () => W0.post(true)],
-      ["post2", () => W0.post(true, true)],
       ["ceiling", W0.ceilingLamp],
       ["skyLantern", W0.skyLantern],
       ["sleigh", W0.sleigh],
@@ -456,13 +456,12 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       [tower + 66, "cheer", true, 3],
     );
   }
-  const notice = startNotice();
-  let clear = 0; // where the notice clears the headline board, in art px
+  let clear = 0; // where the balloon's notice clears the headline, in art px
   function layout() {
     size();
     build();
     clear =
-      (notice.layout(px, ground, narrow) +
+      (document.querySelector(".hero .card")!.getBoundingClientRect().right +
         14 +
         (document.querySelector<HTMLElement>("[data-cloth]")?.offsetWidth ?? 0) / 2) /
       px;
@@ -478,7 +477,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     });
   }
   const stops = [...document.querySelectorAll<HTMLElement>("[data-stop]")];
-  /** Goes to a stop, to where the raven sits and the whole board can be read. */
+  /** Goes to a stop, to where the raven sits and all its words can be read. */
   const land = (i: number) => {
     const own = path.filter((q) => q.i === i),
       card = stops[i]?.querySelector(".house") ?? stops[i]?.querySelector(".card");
@@ -569,7 +568,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     poked = -9,
     shown = "",
     trainAt = 0;
-  let words: Clearing[] = []; // the boards in view
+  let words: { x: number; y: number; w: number; h: number }[] = []; // where words stand on the screen, in CSS px
   const pins = {
     raven: [...document.querySelectorAll<HTMLElement>('[data-say="raven"]')],
     owl: document.querySelector<HTMLElement>('[data-say="owl"]'),
@@ -586,13 +585,9 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       h = el.offsetHeight,
       X = Math.max(10, Math.min(innerWidth - w - 10, x * px - w / 2));
     let Y = under ? y * px : y * px - h;
-    // speech keeps clear of the header, and never covers a board
+    // speech keeps clear of the header, and never covers other words
     if (!under && Y < 92) Y = Y > 40 ? 92 : -1;
-    if (
-      Y < 0 ||
-      (!under &&
-        words.some((c) => Y + h > c.y * px && Y < (c.y + c.h) * px && X + w > c.x * px && X < (c.x + c.w) * px))
-    ) {
+    if (Y < 0 || (!under && words.some((c) => Y + h > c.y && Y < c.y + c.h && X + w > c.x && X < c.x + c.w))) {
       delete el.dataset.on;
       return;
     }
@@ -1280,22 +1275,6 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       P.u("uLight"),
       hour.light.map((v) => 0.45 + v * 0.55),
     );
-    // the notice board's posts stand behind the lane, so people pass in front of them
-    {
-      const b = notice.step(dt, cam, mood.cursed);
-      if (b && b.x - cam > -W && cam < W * 2)
-        for (const [side, up] of [
-          [0.12, 0.62],
-          [0.88, 0.4],
-        ]) {
-          const x = b.x + b.w * side - 4 - cam,
-            foot = base + 3,
-            from = b.y + b.h * up;
-          let y = foot - 16;
-          for (; y > from; y -= 16) sprite(art[b.burnt ? "post1" : "post0"], x, y);
-          sprite(art[b.burnt ? "post2" : "post0"], x, y);
-        }
-    }
     // people with something to do at each stop; they cheer when its lamp catches, and wave when the pointer comes near
     const h = 34,
       tall0 = Math.round(h * 0.3),
@@ -1608,43 +1587,43 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       allLetters ? 9999 : ring.r,
       px < 3 ? 4 : 3,
       inside > 0.5 ? 1 : hour.night[0],
-      (words = clearings(dt)),
-      paper,
-      root.dataset.rot !== undefined, // letters are damage: they come once story mode is open, and go when the city is repaired
+      shades(),
+      veil,
+      root.classList.contains("welcome") ? 0 : 0.8 * (1 - inside),
     );
   }
-  // the words of the page: where they stand, the raven's light clears the picture for them
-  const places = [...document.querySelectorAll<HTMLElement>("main .card, .house, #arcade .card")].map((el) => ({
-    el,
-    open: 0,
-    from: [0, 0],
-  }));
-  let paper = [1, 1, 1],
-    paperOf = "";
-  function clearings(dt: number) {
+  // the words of the page have no boxes: the scene grows dark (by day: misty) on their side while they are on the screen
+  const places = [...document.querySelectorAll<HTMLElement>("main .card, .house, #arcade .card")],
+    rest = document.querySelector<HTMLElement>(".hero .rest")!;
+  let veil = [1, 1, 1],
+    veilOf = "";
+  function shades() {
     const key = `${root.dataset.sky}${root.dataset.fest}`,
-      out: Clearing[] = [];
-    if (key !== paperOf) {
-      paperOf = key;
-      paper = rgb(getComputedStyle(root).getPropertyValue("--paper").trim());
+      bar = inside > 0.5 ? 0 : document.querySelector("header.top")!.getBoundingClientRect().bottom,
+      out: Shade[] = [];
+    if (key !== veilOf) {
+      veilOf = key;
+      veil = rgb(getComputedStyle(root).getPropertyValue("--veil").trim());
     }
-    for (const q of places) {
-      const b = q.el.getBoundingClientRect(),
-        seen = b.width > 1 && b.bottom > 0 && b.top < innerHeight * 0.97 && !root.classList.contains("welcome");
-      if (!seen) {
-        if (q.open) delete q.el.dataset.lit;
-        q.open = 0;
-        continue;
-      }
-      const r = narrow
-          ? { x: -40, y: b.top / px, w: W + 80, h: b.height / px + (q.el.matches(".house") ? 0 : 60) }
-          : { x: b.left / px, y: b.top / px, w: b.width / px, h: b.height / px },
-        near = (v: number, a: number, l: number) => Math.max(a, Math.min(a + l, v));
-      if (!q.open) q.from = [near(ring.x, r.x, r.w) - r.x, near(ring.y, r.y, r.h) - r.y]; // the light comes from the raven's side
-      q.open = Math.min(1, q.open + dt / 0.6);
-      if (q.open > 0.3) q.el.dataset.lit = "";
-      const far = Math.hypot(Math.max(q.from[0], r.w - q.from[0]), Math.max(q.from[1], r.h - q.from[1])) + 90;
-      out.push({ ...r, wave: [r.x + q.from[0], r.y + q.from[1], q.open >= 1 ? 1e5 : far * q.open] });
+    words = [];
+    if (root.classList.contains("welcome")) return out;
+    for (const el of places) {
+      const first = narrow && el.contains(rest), // on a phone the headline stands in the sky, the rest at the bottom
+        b = (first ? rest : el).getBoundingClientRect(),
+        seen = Math.min(b.bottom, innerHeight) - Math.max(b.top, bar),
+        k = b.width > 1 ? Math.max(0, Math.min(1, seen / Math.min(b.height, innerHeight * (narrow ? 0.1 : 0.4)))) : 0;
+      el.toggleAttribute("data-lit", k > 0.3);
+      const own = (q: DOMRect) => words.push({ x: q.left, y: q.top, w: q.width, h: q.height });
+      if (first) own(el.firstElementChild!.getBoundingClientRect());
+      if (!k) continue;
+      own(b);
+      el.style.setProperty("--lit", String(first ? 1 : Math.round(k * 20) / 20));
+      el.style.setProperty("--cut", `${Math.round(Math.max(0, bar - el.getBoundingClientRect().top))}px`); // nothing shows behind the menu
+      const mid = (b.left + b.width / 2) / innerWidth;
+      if (narrow || el.matches(".house") || Math.abs(mid - 0.5) < 0.1)
+        out.push([(b.top - 6) / px, 0, narrow ? 34 : 70, 0.9 * k]);
+      else if (mid < 0.5) out.push([(b.right - b.width * 0.2) / px, -1, W * 0.3, 0.8 * k]);
+      else out.push([(b.left + b.width * 0.06) / px, 1, W * 0.24, 0.8 * k]);
     }
     return out;
   }
@@ -1701,6 +1680,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     if (dt <= 0) return;
     const a = performance.now();
     draw(Math.min(0.04, dt));
+    if (!inside && speed.slow(dt)) layout();
     redress();
     busy += performance.now() - a;
     frames++;

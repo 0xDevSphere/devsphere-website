@@ -1,8 +1,7 @@
 ---
-// The Lost Commit: story mode. The home page opens it once its quests are done and the lantern is home.
+// The Last Backup: story mode. The home page opens it once its quests are done and the lantern is home.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import Arcade from "../components/sections/Arcade.astro";
 import Club from "../components/sections/Club.astro";
 import Dialogs from "../components/shell/Dialogs.astro";
 import FirstPaint from "../components/shell/FirstPaint.astro";
@@ -34,7 +33,7 @@ const places = [
   ["workshops", "Workshops and hackathons"],
   ["archive", "Open source and events"],
   ["oak", "Apprenticeship and questions"],
-  ["arcade", "Git arcade"],
+  ["arcade", "Arcade"],
   ["crew", "The team"],
   ["pier", "The pier"],
 ];
@@ -92,7 +91,15 @@ const places = [
     <button type="button" class="news" data-open="events" hidden></button>
   </main>
   <p class="place" aria-live="polite"></p>
+  <video id="film" poster="/video/film.jpg" preload="none" playsinline aria-label="The film before the story">
+    <source src="/video/film-small.mp4" media="(max-width: 1100px)" type="video/mp4" />
+    <source src="/video/film.mp4" type="video/mp4" />
+  </video>
   <p class="caption" aria-live="polite"></p>
+  <button type="button" class="btn roll" data-roll>
+    Play
+  </button>
+  <button type="button" class="leave hear" data-hear></button>
   <button type="button" class="leave" data-leave>
     Skip
   </button>
@@ -144,6 +151,9 @@ const places = [
       ))}
     </ul>
     <p>
+      <button type="button" data-film hidden>
+        Watch the film
+      </button>
       <button type="button" data-skip>
         Skip the story
       </button>
@@ -214,7 +224,7 @@ const places = [
   <dialog id="card" aria-labelledby="card-t">
     <h2 id="card-t">Your contribution</h2>
     <form>
-      <label for="handle">Your GitHub username</label>
+      <label for="handle">Your GitHub or Discord name</label>
       <div>
         <input
           id="handle"
@@ -252,7 +262,18 @@ const places = [
     </form>
   </dialog>
   <Club live={live} />
-  <Arcade />
+  <dialog id="circuit" aria-labelledby="circuit-t">
+    <h2 id="circuit-t">Light the lamp</h2>
+    <p data-count></p>
+    <div data-wires></div>
+    <output data-says></output>
+    <div data-switches role="group" aria-label="Switches"></div>
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+  </dialog>
   <Dialogs live={live} />
 </Base>
 

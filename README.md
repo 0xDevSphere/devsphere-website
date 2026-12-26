@@ -20,6 +20,23 @@ The valley follows the visitor's clock and calendar. On the welcome screen anyon
 | **Diwali** | **Christmas** |
 | ![Diwali: lamps along the lane and sky lanterns over the open-source building](docs/media/diwali.png) | ![Christmas: snow, presents and a sleigh pulled by ravens](docs/media/christmas.png) |
 
+## Story mode
+
+[![The raven becomes a girl with a lantern in a city that has turned into letters](docs/media/story.png)](public/video/film.mp4)
+
+Finish the five small quests on the page (the flag at the top) and a second world opens at `/city`. It starts with a 39 second film with voices and a recorded
+score. Then you play.
+
+**The Last Backup.** The whole world runs on one machine. Somebody gave an unsigned program full access, and it wrote over the city's memory. Everything it
+touched turned into letters. You are the raven: walk the streets, turn the world over to its backup, and bring five blocks of memory home.
+
+| | |
+|---|---|
+| ![The repaired city at night with the fox beside her](docs/media/city.png) | ![The backup: the same place as a snowy valley](docs/media/valley.png) |
+| Walk with WASD, the arrow keys or a click. `E` acts, `Q` turns the world over, `Space` flies. | Save the fox or the wolf. The one you save walks with you. |
+
+Progress is kept in the browser. To play without the quests, open `/city` yourself; `/city#film` starts with the film.
+
 ## Inside
 
 | Welcome wall | Git arcade |
@@ -29,6 +46,8 @@ The valley follows the visitor's clock and calendar. On the welcome screen anyon
 
 - An events calendar and a notice that flies under the balloon.
 - Team portraits as pixel art.
+- No boxes: words stand in the scene, and the night or the mist grows thicker behind them.
+- Slow devices get an easier picture by themselves.
 - Ambient sound that changes with the hour, season and place. Muted until you turn it on.
 - Works without motion, without WebGL and with the keyboard alone.
 
@@ -55,6 +74,9 @@ To see a certain moment, add it to the address: `?hour=21&season=autumn&festival
 | `pnpm build` | Checks the Git rules, then builds the site into `dist/` |
 | `pnpm test` | Checks the Git rules behind the puzzles |
 | `pnpm test:ui` | Drives the page in Chrome, including 136 screen sizes. Needs the site running |
+| `node tests/game.mjs` | Checks story mode: rules, controls, the film's player. Needs the site running |
+| `node tests/walk.mjs` | Plays the whole story, following only the game's own directions. Needs the site running |
+| `node scripts/film.mjs` | Records the film again (Chrome and ffmpeg). Needs the site running |
 | `pnpm test:admin` | Signs in to the local admin panel, edits, and puts everything back. Needs the site running |
 
 Vercel builds every push: the production branch goes live, other branches get a preview address. If the Git rules or the build fail, nothing is published.
@@ -81,12 +103,13 @@ the file, list it in `src/pages/index.astro`, and give it a place in `build()` i
 | `src/scripts/` | What the page does in the browser, one file for each job; `home.ts` starts it |
 | `src/styles/` | One file for each subject. `global.css` sets the order; phones are in `phone.css` |
 | `src/story/` | The valley: engine (`index.ts`), shaders, hours and seasons (`light.ts`), world, birds, sound, puzzles |
+| `src/pages/city.astro`, `src/scripts/city.ts`, `src/story/city/` | Story mode: page, controls, and the city itself. Its texts are in `words.ts` |
 | `src/lib/` | Git rules, stored content and its checks |
 | `src/pages/admin.astro`, `src/scripts/admin/`, `src/pages/api/` | The admin panel and its server part |
 | `docs/` | Requirements: [PRD.md](docs/PRD.md), [Word](docs/DevSphere-PRD.docx), [PDF](docs/DevSphere-PRD.pdf). Edit the first; `uv run --with python-docx scripts/prd.py` makes the other two |
 | [DESIGN.md](DESIGN.md) | Colours, type and the rules of the world |
 
-Built with Astro on Vercel. Sounds: [credits](public/sounds/CREDITS.md). Fonts: Jersey 10 and Familjen Grotesk (SIL OFL).
+Built with Astro on Vercel. Sounds, music and voices: [credits](public/sounds/CREDITS.md). Fonts: Jersey 10 and Familjen Grotesk (SIL OFL).
 
 ## Licence
 

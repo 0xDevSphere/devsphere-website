@@ -198,16 +198,20 @@ function house(
   return a;
 }
 const door = (a: Art, x: number, y: number, h: number, r = WOOD) => {
-  a.rect(x - 2, y - 2, 22, h + 2, WOOD[0]);
-  a.rect(x, y, 18, h, (i) => (i % 5 === 0 ? r[1] : r[2]));
-  a.rect(x + 13, y + h / 2, 2, 3, STRAW[3]);
+  const w = h > 50 ? 28 : 18; // a tall one is also wider
+  a.rect(x - 2, y - 2, w + 4, h + 2, WOOD[0]);
+  a.rect(x, y, w, h, (i) => (i % 5 === 0 ? r[1] : r[2]));
+  a.rect(x + w - 5, y + h / 2, 2, 3, STRAW[3]);
 };
 
-export const workshop = () =>
-  house(136, 58, 40, SLATE, CREAM, (a, y, x) => {
-    door(a, x + 12, y + 20, 38);
-    win(a, x + 46, y + 14, 34, 22);
-    win(a, x + 94, y + 14, 26, 22);
+/** `up`: how much higher the walls and the doors are where people walk in front of them, in the city. */
+export const workshop = (up = 0) =>
+  house(136, 58 + up, 40, SLATE, CREAM, (a, y, x) => {
+    door(a, x + 12, y + 58 + up - Math.min(76, 38 + up), Math.min(76, 38 + up)); // the walls grow, a door stays a door
+    const wall = y;
+    y += up * 0.5;
+    win(a, x + 50, y + 14 - up * 0.3, 32, 22 + up * 0.3);
+    win(a, x + 94, y + 14 - up * 0.3, 26, 22 + up * 0.3);
     for (const [k, c] of [
       [52, INK],
       [68, INK],
@@ -220,27 +224,29 @@ export const workshop = () =>
     a.oval(x + 118, 40, 9, 9, (i, j) => (i + j < x + 156 ? STONE[4] : STONE[2]));
     a.line(x + 118, 40, x + 125, 32, INK);
     a.rect(x + 117, 48, 2, 8, STONE[0]);
-    a.rect(x + 126, y + 38, 20, 20, (i, j) => (j % 6 === 0 ? WOOD[1] : WOOD[3]));
-    a.rect(x + 40, y + 46, 44, 3, WOOD[3]);
-    a.rect(x + 44, y + 49, 2, 9, WOOD[1]);
-    a.rect(x + 78, y + 49, 2, 9, WOOD[1]);
+    a.rect(x + 126, wall + up + 38, 20, 20, (i, j) => (j % 6 === 0 ? WOOD[1] : WOOD[3]));
+    a.rect(x + 40, wall + up + 46, 44, 3, WOOD[3]);
+    a.rect(x + 44, wall + up + 49, 2, 9, WOOD[1]);
+    a.rect(x + 78, wall + up + 49, 2, 9, WOOD[1]);
   });
-export const barn = () =>
+export const barn = (up = 0) =>
   house(
     150,
-    66,
+    66 + up,
     46,
     SLATE,
     TIMBER,
     (a, y, x) => {
-      a.rect(x + 40, y + 12, 70, 54, CREAM[3]);
-      a.rect(x + 43, y + 15, 64, 51, (i, j) => (j > y + 50 ? "!d9a75c" : (i * 3 + j) % 23 === 0 ? LAMP2 : LAMP));
+      a.rect(x + 40, y + 12, 70, 54 + up, CREAM[3]);
+      a.rect(x + 43, y + 15, 64, 51 + up, (i, j) =>
+        j > y + 50 + up ? "!d9a75c" : (i * 3 + j) % 23 === 0 ? LAMP2 : LAMP,
+      );
       for (const k of [48, 66, 86]) {
-        a.rect(x + k, y + 34, 15, 11, INK);
-        a.rect(x + k + 1, y + 35, 13, 9, "!8fe3e8");
-        a.rect(x + k + 3, y + 37, 6, 1, INK);
-        a.rect(x + k + 3, y + 40, 9, 1, "!8fd6dd");
-        a.rect(x + k - 1, y + 46, 18, 3, WOOD[1]);
+        a.rect(x + k, y + up + 34, 15, 11, INK);
+        a.rect(x + k + 1, y + up + 35, 13, 9, "!8fe3e8");
+        a.rect(x + k + 3, y + up + 37, 6, 1, INK);
+        a.rect(x + k + 3, y + up + 40, 9, 1, "!8fd6dd");
+        a.rect(x + k - 1, y + up + 46, 18, 3, WOOD[1]);
       }
       a.rect(x + 14, y + 18, 16, 16, CREAM[3]);
       win(a, x + 16, y + 20, 12, 12);
@@ -637,8 +643,9 @@ export function tree(h: number, kind: number): Art {
   glow(9, 0.12, 0.86, w * 0.75);
   return a;
 }
-export function cottage(w: number, kind: number): Art {
-  const wall = Math.max(3, Math.round(w * 0.42)),
+/** `lived`: near enough to walk in, with a door for people. */
+export function cottage(w: number, kind: number, lived = false): Art {
+  const wall = lived ? 106 : Math.max(3, Math.round(w * 0.42)),
     rf = Math.max(3, Math.round(w * 0.4)),
     a = new Art(w + 4, wall + rf + 4),
     y = rf + 2,
@@ -656,6 +663,13 @@ export function cottage(w: number, kind: number): Art {
     ],
     (i, j) => (j === y ? r[0] : i > w * 0.62 ? r[1] : j & 1 && w > 14 ? r[2] : r[3]),
   );
+  if (lived) {
+    door(a, w * 0.36, y + wall - 73, 73);
+    for (const x of [0.1, 0.74]) win(a, Math.round(w * x), y + 36, 24, 30);
+    a.rect(3, y + wall - 5, w - 2, 5, STONE[1]);
+    a.rect(w * 0.36 - 6, y + wall - 80, 40, 4, sk[1]); // a small roof over the door
+    return a;
+  }
   const q = Math.max(1, Math.round(w * 0.13));
   for (const x of w > 10 ? [0.2, 0.44, 0.74] : [0.3, 0.7]) a.rect(w * x, y + wall * 0.32, q, q + 1, LAMP);
   return a;
@@ -686,9 +700,9 @@ export function commit(c: string): Art {
   return a;
 }
 /** The open-source stop: a repository whose windows are a contribution graph. */
-export function repo(): Art {
+export function repo(up = 0): Art {
   const w = 176,
-    h = 134,
+    h = 134 + up,
     a = new Art(w + 12, h + 34),
     y = 34,
     x = 6,
@@ -706,9 +720,10 @@ export function repo(): Art {
       const v = hash(c * 7 + r) * 0.75 + (c / 14) * 0.42;
       a.rect(x + 12 + c * 11, y + 14 + r * 11, 9, 9, shades[v > 0.88 ? 3 : v > 0.62 ? 2 : v > 0.36 ? 1 : 0]);
     }
-  door(a, x + 78, y + h - 34, 34);
-  a.rect(x + 70, y + h - 40, 34, 4, CREAM[3]);
-  for (const k of [14, 42, 116, 144]) win(a, x + k, y + h - 32, 16, 14);
+  const dh = up ? 76 : 34;
+  door(a, x + (up ? 74 : 78), y + h - dh, dh);
+  a.rect(x + (up ? 68 : 70), y + h - dh - 6, up ? 40 : 34, 4, CREAM[3]);
+  for (const k of [14, 42, 116, 144]) win(a, x + k, y + h - 32 - up * 0.7, 16, 14 + up * 0.3);
   // the sign on the roof
   a.rect(x + 22, 26, 2, 8, INK);
   a.rect(x + 104, 26, 2, 8, INK);
@@ -748,18 +763,22 @@ export function screen(): Art {
 }
 export const HALL = { door: [62, 84], h: 40 }; // the doorway: left and right edge from the building's left, and its height
 /** The arcade from outside: a hall with its doors open. */
-export const hall = () =>
+export const hall = (up = 0) =>
   house(
     146,
-    66,
+    66 + up,
     40,
     SLATE,
     CREAM,
     (a, y, x) => {
-      const [l, r] = HALL.door;
-      a.rect(x + l - 14, y + 66 - HALL.h - 4, r - l + 28, HALL.h + 4, WOOD[0]);
-      a.rect(x + l, y + 66 - HALL.h, r - l, HALL.h, (i, j) => (j > y + 58 ? "!d9a75c" : (i + j) % 9 ? LAMP : LAMP2));
-      for (const d of [l - 12, r + 1]) a.rect(x + d, y + 66 - HALL.h, 11, HALL.h, (i) => (i % 4 ? WOOD[2] : WOOD[1])); // both leaves folded back
+      const [l, r] = HALL.door,
+        high = up ? 80 : HALL.h;
+      a.rect(x + l - 14, y + 66 + up - high - 4, r - l + 28, high + 4, WOOD[0]);
+      a.rect(x + l, y + 66 + up - high, r - l, high, (i, j) =>
+        j > y + 58 + up ? "!d9a75c" : (i + j) % 9 ? LAMP : LAMP2,
+      );
+      for (const d of [l - 12, r + 1]) a.rect(x + d, y + 66 + up - high, 11, high, (i) => (i % 4 ? WOOD[2] : WOOD[1])); // both leaves folded back
+      y += up * 0.4;
       for (const k of [12, 104]) {
         win(a, x + k, y + 20, 28, 24);
         a.rect(x + k + 5, y + 29, 7, 15, SLATE[0]);
@@ -897,23 +916,6 @@ export function wall(h: number): Art {
   a.line(106, y + 26, 119, y + 26, CREAM[4]);
   a.line(107, y + 23, 112, y + 16, CREAM[4]);
   a.rect(101, y + 39, 24, 2, SLATE[1]);
-  return a;
-}
-/** A piece of a wooden post, 8 px wide; stacked to any height. Burnt ones are charred, the last piece ends in splinters. */
-export function post(burnt: boolean, top = false): Art {
-  const a = new Art(8, 16),
-    tone = mood.cursed ? ["#4d3850", "#35253a", "#1d1420"] : ["#a27a68", "#7d5b55", "#4b3642"];
-  a.rect(0, 0, 8, 16, (x, y) =>
-    top && y < 3 + hash(x * 5) * 9
-      ? ""
-      : burnt
-        ? hash(x * 3 + y * 7) > 0.94
-          ? mood.cursed
-            ? "!#e0343c"
-            : "!#4fd6e0"
-          : ["#3a2f3c", "#2a2230", "#1d1722"][x < 2 ? 0 : x < 6 ? 1 : 2]
-        : tone[x < 2 ? 0 : x > 5 || (y * 3 + x) % 13 === 0 ? 2 : 1],
-  );
   return a;
 }
 export function boards(h: number): Art {

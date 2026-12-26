@@ -1,11 +1,13 @@
 // The picture of the game: sprites sorted by where they stand, lamplight, mirrors in the water, and the damage printed in letters.
 import type { Art } from "../paint";
 import { facing, startLamplight } from "../lamplight";
-import { measure, MARKS, WORDS } from "../letters";
+import { measure, MARKS } from "../letters";
 import { SKY, SPRITE, VS } from "../shaders";
 import { NIGHT, rgb, type Hour } from "../light";
 
 const CELL = 3,
+  // what the broken world is written in; only letters that SHAPES knows
+  WORDS = "MEMORY KERNEL ROOT SIGNAL CIPHER BLOCK HASH NODE CACHE STACK THREAD SUDO NULL DEVSPHERE ",
   HOLES = 10; // the most repaired places at once
 // Which letter stands for each cell of a broken picture, worked out once per cell: r the letter, g how bright.
 const CHOOSE = `#version 300 es
@@ -20,7 +22,7 @@ void main(){ vec2 off=mod(uCam,uCell), cell=floor(gl_FragCoord.xy), wc=cell+floo
   float turn=h1(wc+floor(uT*(1.+3.*h1(wc+9.))*uStill)); if(turn>.96) n=int(turn*7919.)%uCount.x; // it never settles
   o=vec4(float(n)/255.,dot(sum,vec3(.3,.6,.1)),haze(wc*vec2(.085,.13)+vec2(uT*.05*uStill,0.))*.7+haze(wc*vec2(.3,.42)-uT*.04*uStill)*.3,1); }`;
 const FINAL = `#version 300 es
-precision highp float; out vec4 o; uniform sampler2D sScene,sLet,sFace; uniform vec2 uSize,uOut,uCell,uCam; uniform vec3 uHeal[${HOLES}]; uniform float uT,uStill,uBase,uWet,uFall,uDay; uniform ivec2 uCount;
+precision highp float; out vec4 o; uniform sampler2D sScene,sLet,sFace; uniform vec2 uSize,uOut,uCell,uCam; uniform vec3 uHeal[${HOLES}],uRot; uniform float uT,uStill,uBase,uWet,uFall,uDay; uniform ivec2 uCount;
 float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 vec4 at(vec2 p){ ivec2 i=clamp(ivec2(p),ivec2(0),ivec2(uSize)-1); return texelFetch(sScene,ivec2(i.x,int(uSize.y)-1-i.y),0); }
 float haze(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y); }
@@ -36,7 +38,7 @@ vec4 px(vec2 p){ p=floor(p); vec4 c=at(p);
   if(wet(m)||d>75.) m.rgb=mix(vec3(.11,.14,.3),vec3(.6,.75,.82),uDay);
   float glint=step(.955,h1(vec2(floor(g.x/7.+row*3.),row+floor(uT*1.6))))*step(5.,d);
   return vec4(mix(mix(vec3(.05,.07,.165),vec3(.36,.54,.65),uDay),m.rgb*mix(vec3(.62,.68,.86),vec3(.84,.9,.95),uDay),.72-d*.006)+glint*vec3(.13,.16,.26),1.); }
-float whole(vec2 k){ vec2 c=(k+.5)*uCell-mod(uCam,uCell); float r=h1(k+floor(uCam/uCell)), m=-99.; for(int i=0;i<${HOLES};i++) m=max(m,uHeal[i].z-length((c-uHeal[i].xy)*vec2(1.,1.12))); return m/uCell.x-r*r*7.; }
+float whole(vec2 k){ vec2 c=(k+.5)*uCell-mod(uCam,uCell); float r=h1(k+floor(uCam/uCell)), m=-99.; for(int i=0;i<${HOLES};i++) m=max(m,uHeal[i].z-length((c-uHeal[i].xy)*vec2(1.,1.12))); m=min(m,length((c-uRot.xy)*vec2(1.,1.12))-uRot.z); return m/uCell.x-r*r*7.; }
 void main(){ vec2 p=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut*uSize, off=mod(uCam,uCell), k=floor((p+off)/uCell); float ok=whole(k); vec4 c=at(p); bool fine=ok>1.2||abs(c.a-.5)<.05; if(fine) c=px(p);
   // rain or snow, and darker corners
   vec2 e=p/uSize-.5; float dim=1.-.42*(1.-.7*uDay)*smoothstep(.16,.5,dot(e,e)), fall=0.;
@@ -53,7 +55,7 @@ void main(){ vec2 p=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut*uSize, off=m
   vec2 f=fract((q+off)/uCell); float ink=texture(sFace,vec2((float(n)+f.x)/float(uCount.x+uCount.y),f.y)).a;
   vec3 dead=mix(vec3(.5,.36,.52),vec3(.95,.84,.92),smoothstep(.08,.5,t))*(.42+t); if(h1(wc+floor(uT*.9*uStill)*.7)>.97) dead=vec3(.86,.34,.46);
   o=vec4(mix(grey*.42,dead,ink),1);
-  if(ok>-1.6) o.rgb=mix(vec3(.05,.13,.17),vec3(.62,.96,.93),ink); // the seam, where it is being mended
+  if(ok>-1.6) o.rgb=uRot.z>0.?mix(vec3(.3,.03,.12),vec3(1.,.62,.72),ink):mix(vec3(.05,.13,.17),vec3(.62,.96,.93),ink); // the seam: burning, or being mended
 }`;
 
 // Two worlds on the two sides of one ground: it turns half round under the picture.
@@ -124,7 +126,7 @@ export function createStage(canvas: HTMLCanvasElement, still: boolean) {
     h: a.h,
   });
   const kept = new Map<string, Tex>();
-  const { face, fit, wide, h: high } = measure(CELL),
+  const { face, fit, wide, h: high } = measure(CELL, WORDS),
     marks = [
       plain(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 64, 64, 0, gl.RED, gl.UNSIGNED_BYTE, fit)),
       plain(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, wide, high, 0, gl.RGBA, gl.UNSIGNED_BYTE, face)),
@@ -135,6 +137,7 @@ export function createStage(canvas: HTMLCanvasElement, still: boolean) {
   const S = {
     day: null as Hour | null, // the hour in the valley; null is the city's night
     turn: 0, // 0 to 1 while the world turns over
+    rot: [0, 0, -999], // a circle where the damage spreads
     keep: false, // keep this frame as the side that turns away
     W: 0,
     H: 0,
@@ -150,12 +153,15 @@ export function createStage(canvas: HTMLCanvasElement, still: boolean) {
       if (!t) kept.set(key, (t = upload(make())));
       return t;
     },
+    soft: 0, // steps down for slow devices, see pace.ts
     size(): void {
       S.px = innerWidth < 600 || innerHeight < 560 ? 2 : innerHeight > 1000 && innerWidth > 1900 ? 4 : 3;
+      if (S.soft > 1) S.px++;
       S.W = Math.ceil(innerWidth / S.px);
       S.H = Math.ceil(innerHeight / S.px);
-      canvas.width = S.W * 2;
-      canvas.height = S.H * 2;
+      const fine = S.soft ? 1 : 2;
+      canvas.width = S.W * fine;
+      canvas.height = S.H * fine;
       canvas.style.width = `${S.W * S.px}px`;
       canvas.style.height = `${S.H * S.px}px`;
       light.size(S.W, S.H);
@@ -284,6 +290,7 @@ export function createStage(canvas: HTMLCanvasElement, still: boolean) {
       gl.uniform1f(P.u("uWet"), S.wet);
       gl.uniform1f(P.u("uFall"), still ? 0 : S.fall);
       gl.uniform2i(P.u("uCount"), MARKS.length, WORDS.length);
+      gl.uniform3fv(P.u("uRot"), S.rot);
       gl.uniform3fv(P.u("uHeal"), Array.from({ length: HOLES }, (_, i) => heal[i] ?? [0, 0, -999]).flat());
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (S.keep) {

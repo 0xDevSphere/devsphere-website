@@ -1,5 +1,4 @@
 ---
-import Icon from "../Icon.astro";
 import { ordered } from "../../lib/site";
 const programs = await ordered("programs");
 ---
@@ -11,17 +10,11 @@ const programs = await ordered("programs");
         <div class="card">
           <h2>{p.data.title}</h2>
           <p>{p.data.body}</p>
-          <details class="term">
-            <summary>
-              What to expect
-              <Icon name="plus" />
-            </summary>
-            <ul>
-              {p.data.points.map((x, i) => (
-                <li style={`--i:${i}`}>{x}</li>
-              ))}
-            </ul>
-          </details>
+          <ul>
+            {p.data.points.map((x) => (
+              <li>{x}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

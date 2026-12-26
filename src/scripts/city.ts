@@ -2,7 +2,9 @@
 import { startCity, type Facts } from "../story/city/index";
 import { startTalk } from "../story/city/talk";
 import { iso, nice, startCalendar, type Span } from "../story/calendar";
-import { paintCard, startPuzzles } from "../story/puzzles";
+import { paintCard } from "../story/puzzles";
+import { startCircuit } from "../story/city/circuit";
+import { line } from "../story/city/film";
 import { startMusic } from "../story/city/music";
 import { open } from "./dialogs";
 
@@ -34,26 +36,19 @@ const came = location.hash,
       return false; // storage blocked: only the way through the home page
     }
   },
-  unlocked = /^#film/.test(came) || has("devsphere-story") || has("devsphere-city");
-if (came) history.replaceState(null, "", location.pathname + location.search);
+  unlocked = came.startsWith("#film") || has("devsphere-story") || has("devsphere-city");
 for (const e of document.querySelectorAll<HTMLElement>("[data-film]")) e.hidden = !unlocked;
 $("[data-locked]").hidden = unlocked;
 
-const sound = startMusic([...document.querySelectorAll<HTMLElement>("[data-sound]")], came === "#film");
+const sound = startMusic([...document.querySelectorAll<HTMLElement>("[data-sound]")]);
 const talk = startTalk($(".talk"), () => {});
 $(".talk").addEventListener("click", (e) => {
   if (!(e.target as Element).closest("[data-picks]")) talk.press();
 });
 startCalendar($("#events"), facts.events, facts.feasts);
-startPuzzles($("#arcade"), (_, __, did) => {
-  sound.cue(did === "win" ? "restore" : did === "pick" ? "lamp" : "step0");
-  if (did === "win") {
-    window.setTimeout(() => {
-      if (game?.state().done.includes("arcade")) return;
-      $<HTMLDialogElement>("#arcade").close();
-      game?.won();
-    }, 1600); // time to read what was learnt
-  }
+startCircuit($<HTMLDialogElement>("#circuit"), (did) => {
+  if (did === "won") return game?.won();
+  sound.cue(did === "lamp" ? "restore" : "lamp");
 });
 
 // the next event of the coming month, otherwise the club's notice
@@ -89,23 +84,75 @@ const mark = () => {
   for (const b of document.querySelectorAll<HTMLElement>("[data-go]"))
     b.toggleAttribute("data-done", !!s && (b.dataset.go === "pier" ? s.ended : s.done.includes(b.dataset.go!)));
 };
-const hint = $(".act"),
-  map = $<HTMLDialogElement>("#map");
+const map = $<HTMLDialogElement>("#map");
+// the film: a video over the game, which waits behind it
+const root = document.documentElement,
+  film = $<HTMLVideoElement>("#film");
+let seen = false;
+const play = () => film.play().catch(() => {}); // a browser may want a press first: then the Play button stays
+const watch = (loud: boolean) => {
+  map.close();
+  talk.close();
+  sound.set(loud);
+  sound.mood({});
+  root.setAttribute("data-watch", "");
+  film.muted = !loud;
+  hear.textContent = loud ? "Mute" : "Turn sound on";
+  film.currentTime = 0;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) play();
+};
+const leave = () => {
+  if (!root.hasAttribute("data-watch")) return;
+  seen = true;
+  film.pause();
+  root.removeAttribute("data-watch");
+  game?.enter();
+};
+film.onplay = film.onpause = () => root.toggleAttribute("data-rolling", !film.paused);
+film.onended = $("[data-leave]").onclick = leave;
+film.onclick = () => (film.paused ? play() : film.pause());
+$("[data-roll]").onclick = play;
+film.ontimeupdate = () => {
+  const l = line(film.currentTime),
+    p = $(".caption"),
+    now = l?.text ?? "";
+  if (p.dataset.is === now) return;
+  p.dataset.is = now;
+  p.replaceChildren(...(l ? [Object.assign(document.createElement("b"), { textContent: l.who }), l.text] : []));
+};
+const hear = $("[data-hear]");
+film.onvolumechange = () => (hear.textContent = film.muted ? "Turn sound on" : "Mute");
+hear.onclick = (e) => {
+  if (e.detail) hear.blur(); // pressed with the pointer: Space goes on pausing the film
+  film.muted = !film.muted;
+  sound.set(!film.muted);
+};
+for (const b of document.querySelectorAll<HTMLElement>("[data-film]")) b.onclick = () => watch(!b.dataset.film);
+addEventListener(
+  "keydown",
+  (e) => {
+    if (!root.hasAttribute("data-watch")) return;
+    e.stopPropagation(); // not for the game
+    if (e.key === "Escape") leave();
+    if (e.key !== " " || (e.target as Element).closest("button")) return;
+    e.preventDefault();
+    film.click();
+  },
+  true,
+);
+const arrive = (hash: string) => {
+  if (!hash.startsWith("#film")) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  watch(hash === "#film");
+};
+addEventListener("hashchange", () => arrive(location.hash));
+arrive(came);
+const hint = $(".act");
 startCity($<HTMLCanvasElement>("#city"), facts, {
   talk,
   open,
   cue: sound.cue,
   mood: sound.mood,
-  film: sound.film,
-  caption(line) {
-    const p = $(".caption"),
-      now = line ? `${line.who}|${line.text}` : "";
-    if (p.dataset.is === now) return;
-    p.dataset.is = now;
-    p.replaceChildren(
-      ...(line ? [Object.assign(document.createElement("b"), { textContent: line.who }), line.text] : []),
-    );
-  },
   goal(g) {
     const box = $(".goal"),
       text = g ? g.text : "";
@@ -135,20 +182,12 @@ startCity($<HTMLCanvasElement>("#city"), facts, {
   hint.onclick = g.act;
   $("[data-wing]").onclick = g.wing;
   for (const b of document.querySelectorAll<HTMLElement>("[data-turn]")) b.onclick = g.turn;
-  $("[data-leave]").onclick = g.skip;
-  const film = async (loud: boolean) => {
-    if (g.state().mode !== "title") return;
-    sound.set(loud);
-    if (loud) await sound.wait("film");
-    g.begin();
-  };
-  for (const b of document.querySelectorAll<HTMLElement>("[data-film]")) b.onclick = () => film(!b.dataset.film);
-  if (/^#film/.test(came)) film(came === "#film");
+  if (seen && !root.hasAttribute("data-watch")) g.enter();
   $("[data-skip]").onclick = () => {
     map.close();
     g.skip();
   };
-  $("[data-again]:not(#arcade *)").onclick = g.again;
+  $("[data-again]").onclick = g.again;
   for (const b of document.querySelectorAll<HTMLElement>("[data-go]"))
     b.onclick = () => {
       map.close();
@@ -174,7 +213,7 @@ $<HTMLFormElement>("#card form").onsubmit = async (e) => {
   $<HTMLAnchorElement>("#card [data-save]").href = await paintCard(
     $<HTMLCanvasElement>("#card canvas"),
     $<HTMLInputElement>("#handle").value.trim(),
-    "brought the lost commits home",
+    "brought the city’s memory home",
     day,
   );
   $("#card .made").hidden = false;

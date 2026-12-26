@@ -5,25 +5,19 @@ const site = await settings();
 
 <section class="hero" data-stop>
   <div class="wrap">
-    <div class="board">
-      <div class="sheet">
-        <div class="cap" aria-hidden="true"></div>
-        <div class="page">
-          <h1>Open source starts with one small commit</h1>
-          <div class="rest">
-            <p class="lead">
-              RV University’s open source and Web3 club. Learn Git, build at hackathons, get real work merged. Free for
-              every RVU student.
-            </p>
-            <p class="acts">
-              <a class="btn" href={site.joinForm} target="_blank" rel="noopener">
-                Join DevSphere
-              </a>
-            </p>
-          </div>
-        </div>
+    <div class="card">
+      <h1>Open source starts with one small commit</h1>
+      <div class="rest">
+        <p class="lead">
+          RV University’s open source and Web3 club. Learn Git, build at hackathons, get real work merged. Free for
+          every RVU student.
+        </p>
+        <p class="acts">
+          <a class="btn" href={site.joinForm} target="_blank" rel="noopener">
+            Join DevSphere
+          </a>
+        </p>
       </div>
-      <canvas aria-hidden="true" hidden></canvas>
     </div>
     <a class="cloth" href="#calendar" data-notice hidden></a>
   </div>

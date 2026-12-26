@@ -1,4 +1,5 @@
-// The Lost Commit: the game. Walk the city, find five commits, and the person who lost them.
+// The Last Backup: the game. Walk the city, bring back five blocks of its memory, and find the person who lost them.
+import { pace } from "../pace";
 import { CLOCK, FIELDS, hourNow } from "../light";
 import { hash, mood, type Art } from "../paint";
 import { beak, idle, lantern, owl, ravenFlying, ravenPerched } from "../birds";
@@ -31,7 +32,7 @@ import * as H from "./her";
 import { createStage, WATER, WET, type Look, type Tex } from "./stage";
 import * as T from "./words";
 import { beast, BOX, burn, RISE, type Beast } from "./beasts";
-import { FILM, left, line, way } from "./film";
+import { FILM, SHOTS, STUDENT } from "./film";
 import type { Cue, Mood } from "./music";
 import type { startTalk } from "./talk";
 
@@ -47,10 +48,8 @@ export type Facts = {
 type Hooks = {
   talk: ReturnType<typeof startTalk>;
   open(id: string): void;
-  cue(name: Cue, loud?: number): void;
+  cue(name: Cue, loud?: number, pitch?: number): void;
   mood(m: Mood): void;
-  film(t: number | null): number | null;
-  caption(line?: { who: string; text: string }): void;
   goal(g: { step: number; text: string; turn: boolean } | null): void;
   prompt(at: { x: number; y: number; name: string } | null): void;
   place(name: string): void;
@@ -87,7 +86,7 @@ const KEY = "devsphere-city",
       [1360, 1424],
     ],
   ],
-  PIER = 1930, // the quay ends here until all five commits are back
+  PIER = 1930, // the quay ends here until all five blocks are back
   END = 2420,
   HOME = { x: 900, y: 62 },
   // the five places to repair, in the order of the story: centre and reach
@@ -102,12 +101,12 @@ const KEY = "devsphere-city",
   LYING: Record<Beast, [number, number]> = { fox: [1120, 58], wolf: [1226, 80] },
   BURN = 3.6, // seconds
   FLOOR: Record<Step, number> = { workshops: 0, choice: 0, archive: 0, oak: 1, arcade: 1, crew: 2, pier: 2 }, // streets open one after the other
-  ORDER = ["fork", "commit", "review", "merge"];
+  ORDER = ["hash", "sign", "send", "verify"];
 export const PLACES: [string, string, number, number][] = [
   ["Workshops and hackathons", "workshops", 300, 40],
   ["Open source and events", "archive", 1500, 40],
   ["Apprenticeship and questions", "oak", 990, 380],
-  ["Git arcade", "arcade", 224, 380],
+  ["Arcade", "arcade", 224, 380],
   ["The team, in the valley", "crew", 640, 700],
   ["The pier", "pier", 1900, 700],
 ];
@@ -135,6 +134,9 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   if (!made) return null;
   const S = made;
   S.fall = facts.season === "winter" ? 2 : 1;
+  const speed = pace();
+  S.soft = speed.soft;
+  if (S.soft) S.size();
   addEventListener("resize", S.size);
   const { talk } = ui;
 
@@ -172,13 +174,13 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     things.push({ x, y, w: a.w, tex: S.upload(a), side, ...o });
     if (o.wall !== undefined) walls[side].push([x + 4, y - o.wall, x + a.w - 4, y + 3]);
   };
-  const WORDS = ["GIT", "WEB3", "AI", "BUILD", "CODE", "SHIP", "LEARN"],
+  const WORDS = ["DATA", "WEB3", "AI", "BUILD", "CODE", "SHIP", "LEARN"],
     GLOW = ["!ffe2a0", "!9fdfe4", "!f0a3b8"];
   const houses = (from: number, to: number, y: number, seed: number) => {
-    for (let x = from, k = seed; to - x > 56; k++) {
+    for (let x = from, k = seed; to - x > 60; k++) {
       const left = to - x,
-        w = left < 122 ? left - 2 : Math.min(left - 64, 62 + Math.round(hash(k * 3.3) * 50)),
-        b = C.house(k, w, 2 + Math.floor(hash(k * 7.1) * 2.8), k % 4);
+        w = left < 150 ? left - 2 : Math.min(left - 66, 84 + Math.round(hash(k * 3.3) * 46)),
+        b = C.house(k, w, 1 + Math.floor(hash(k * 7.1) * 2.8), k % 4);
       stand(snowy(b.art), x - 4, y, {
         lamps: b.lamps.map(([i, j]) => [i, j - b.h + 8, 40]),
         key: k,
@@ -187,7 +189,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       if (k % 2 === 0) {
         const word = WORDS[(k >> 1) % WORDS.length],
           t = C.banner(word, GLOW[(k >> 1) % 3]);
-        stand(t, x + w - 9, y + 0.4, { dy: -Math.min(b.h - 40 - t.h * 0.2, 62), lamps: [[12, -70, 40]] });
+        stand(t, x + w - 9, y + 0.4, { dy: -Math.min(b.h - 40 - t.h * 0.2, 110), lamps: [[12, -70, 40]] });
       }
       x += w + 1;
     }
@@ -195,23 +197,23 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   const [A, B, Q] = ROW;
   // the first street: what the club does
   const sign = C.sign(40),
-    club = C.house(9, sign.w + 12, 2, 2);
+    club = C.house(9, sign.w + 12, 1, 2);
   houses(-420, 80, A, 3);
-  stand(snowy(workshop(), 4), 90, A, {
+  stand(snowy(workshop(52), 4), 90, A, {
     lamps: [
-      [84, -34, 50],
-      [140, -34, 40],
+      [84, -54, 50],
+      [140, -54, 40],
     ],
   });
-  stand(snowy(barn(), 4), 304, A, { lamps: [[109, -30, 66]] });
+  stand(snowy(barn(44), 4), 304, A, { lamps: [[109, -30, 66]] });
   houses(530, 830, A, 12);
   stand(club.art, 830, A, { lamps: club.lamps.map(([i, j]) => [i, j - club.h + 8, 40]) });
   stand(sign, 840, A + 0.5, { dy: -club.h + 28, lamps: [0.2, 0.5, 0.8].map((k) => [sign.w * k, -club.h + 8, 56]) });
   houses(838 + club.w, 1290, A, 21);
-  stand(snowy(repo(), 3), 1300, A, {
+  stand(snowy(repo(46), 3), 1300, A, {
     lamps: [
-      [60, -110, 60],
-      [130, -110, 60],
+      [60, -144, 60],
+      [130, -144, 60],
       [94, -20, 44],
     ],
   });
@@ -219,10 +221,10 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   houses(1656, 2300, A, 30);
   // the second street: the oak, and the arcade
   houses(-420, 110, B, 40);
-  stand(snowy(hall(), 4), 120, B, {
+  stand(snowy(hall(48), 4), 120, B, {
     lamps: [
       [103, -20, 60],
-      [60, -106, 40],
+      [60, -140, 40],
     ],
   });
   houses(340, 652, B, 47);
@@ -266,15 +268,15 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   for (const k of [0, 1, 2])
     for (let x = -400 + k * 50; x < (k === 2 ? 1900 : 2200); x += 176) {
       if (!clear(x, k)) continue;
-      stand(C.lampPost(78), x - 8, ROW[k] + 26, {
+      stand(C.lampPost(104), x - 8, ROW[k] + 26, {
         wall: 4,
         lamps: [
-          [8, -66, 78],
+          [8, -92, 78],
           [8, -4, 44],
         ],
       });
       if (hash(x + k) > 0.5 && k !== 2 && clear(x + 86, k)) {
-        stand(snowy(C.plane(58 + hash(x) * 22, x + k)), x + 60, ROW[k] + 24, { wall: 5 });
+        stand(snowy(C.plane(92 + hash(x) * 26, x + k)), x + 60, ROW[k] + 24, { wall: 5 });
         if (hash(x * 3 + k) > 0.4) stand(C.bench(), x + 98, ROW[k] + 24, { wall: 6 });
       }
     }
@@ -284,22 +286,22 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   const country = (from: number, to: number, y: number, seed: number) => {
     for (let x = from, k = seed; x < to - 50; k++) {
       const home = hash(k * 5.3) > 0.45,
-        h = home ? 74 + hash(k) * 30 : 84 + hash(k * 3) * 50,
-        a = home ? cottage(h, k % 3) : tree(h, k % 3);
+        h = home ? 158 + hash(k) * 36 : 120 + hash(k * 3) * 70,
+        a = home ? cottage(h, k % 3, true) : tree(h, k % 3);
       if (x + a.w > to) break;
       stand(snowy(a, 3), x, y + (home ? 0 : 4), home ? { key: k, smoke: [h * 0.74, -a.h] } : {});
       x += a.w + 6 + hash(k * 7) * 34;
     }
   };
   country(-420, 80, A, 5);
-  stand(snowy(workshop(), 4), 90, A);
-  stand(snowy(barn(), 4), 304, A);
+  stand(snowy(workshop(52), 4), 90, A);
+  stand(snowy(barn(44), 4), 304, A);
   country(530, 1290, A, 14);
-  stand(snowy(repo(), 3), 1300, A);
+  stand(snowy(repo(46), 3), 1300, A);
   stand(snowy(planner()), 1512, A + 6);
   country(1660, 2300, A, 33);
   country(-420, 110, B, 41);
-  stand(snowy(hall(), 4), 120, B);
+  stand(snowy(hall(48), 4), 120, B);
   country(340, 740, B, 52);
   stand(snowy(oak(), 4), 880, B + 8);
   stand(snowy(stump()), 1116, B + 14);
@@ -307,7 +309,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   stand(screen(), 1212, B + 8);
   country(1430, 2300, B, 63);
   country(-420, 2300, Q, 75);
-  for (const k of [0, 1, 2]) for (let x = -400 + k * 50; x < 2200; x += 176) stand(streetlamp(78), x - 4, ROW[k] + 26);
+  for (const k of [0, 1, 2]) for (let x = -400 + k * 50; x < 2200; x += 176) stand(streetlamp(104), x - 4, ROW[k] + 26);
   stand(C.beacon(), 2240, Q + 10, { wall: 8 });
   const posts = [252].map((x) => ({ x, y: B + 50, on: false }));
   for (const p of posts) stand(streetlamp(62), p.x - 4, p.y);
@@ -338,10 +340,10 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     {
       x: 223,
       y: 344,
-      name: "Git arcade",
+      name: "Arcade",
       side: 0,
       step: "arcade",
-      run: () => (power() ? ui.open("arcade") : talk.say([T.DARK], true)),
+      run: () => (power() ? ui.open("circuit") : talk.say([T.DARK], true)),
     },
     {
       x: 994,
@@ -350,13 +352,13 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       run: () =>
         talk.say(
           [
-            ["Apprenticeship", "Three months of real tasks with a mentor. Fork: any member can apply with one form."],
-            ["Apprenticeship", "Commit: tasks matched to what you want to learn. Review: every task earns points."],
+            ["Apprenticeship", "Three months of real tasks with a mentor. Any member can apply with one form."],
+            ["Apprenticeship", "Tasks matched to what you want to learn. Every task earns points."],
           ],
           true,
           () =>
             talk.ask(
-              ["Apprenticeship", "Merge: after three months, apply for the core team."],
+              ["Apprenticeship", "After three months, apply for the core team."],
               [
                 ["Apply", facts.apply],
                 ["Later", () => talk.close()],
@@ -404,6 +406,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       k,
       t: 0,
       says: "",
+      gone: 0, // when the damage reached them, in the film
     };
   }).filter(
     (f) =>
@@ -422,7 +425,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       [1390, 712],
       [1120, 56],
     ][i % 8];
-    folk.push({ x, y, v: 0, act: i % 2 ? "stand" : "wave", k: 50 + i, t: 0, says: v.name });
+    folk.push({ x, y, v: 0, act: i % 2 ? "stand" : "wave", k: 50 + i, t: 0, gone: 0, says: v.name });
     spots.push({ x, y: y + 4, name: v.name, run: () => talk.say([[v.name, v.quote]], true) });
   });
 
@@ -482,6 +485,8 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     ring: S.upload(C.ring()),
     node: [0, 1, 2, 3].map((f) => S.upload(C.node(f))),
     pillar: S.upload(C.pillar()),
+    seat: S.upload(C.bench()),
+    laptop: S.upload(C.laptop()),
     dot: S.cached("dot", () => {
       const a = C.pool(3);
       a.d.fill(0);
@@ -533,6 +538,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     stuck = 0,
     ping = 0, // the mark where she was sent
     near: Spot | null = null,
+    trodden = 0, // which recorded step was last
     cheer = 0;
   // who lies in the street, and who came along
   const mate = { x: HOME.x - 40, y: HOME.y, vx: 0, vy: 0, face: 1, stride: 0, idle: 0 };
@@ -589,7 +595,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   }
   const closed = (x: number) => side === 0 && !done.has("workshops") && RIFTS.some((r) => Math.abs(x - r) < 16),
     whole = (x: number, y: number) =>
-      (side === 1 && (mode !== "film" || Math.hypot(x - me.x, (y - me.y) * 1.12) < left(reel, S.W / 2))) ||
+      (side === 1 && Math.hypot(x - rot[0], (y - rot[1]) * 1.12) > rot[2]) ||
       Math.hypot(x - HOME.x, (y - HOME.y) * 1.12) < Math.max(ruin, home) - 12 ||
       [...heal].some(([z, r]) => Math.hypot(x - ZONES[z][0], (y - ZONES[z][1]) * 1.12) < r - 12),
     free = (x: number, y: number) => {
@@ -659,22 +665,17 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     if (still) S.turn = 0;
   };
   const root = document.documentElement;
+  /** The film itself, which scripts/film.mjs turns into the video that visitors see. */
   const begin = () => {
     if (mode !== "title") return;
-    if (still) return finish(); // no moving picture for those who asked for none
     mode = root.dataset.mode = "film";
     side = 1;
     root.dataset.side = "valley";
     ruin = -999;
     lit = 1;
-    [me.x, me.y] = way(0);
-    vx = me.x - 40;
-    deep = 2;
   };
   /** The film is over, or was skipped: she stands in the broken city. */
   const finish = () => {
-    ui.film(null);
-    ui.caption();
     S.turn = 0;
     S.keep = false;
     side = lit = 0;
@@ -689,26 +690,53 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     where = 0;
     talk.say(T.AFTER, true);
   };
-  /** One moment of the film. The music, when it plays, keeps the time. */
+  /** One moment of the film. */
+  let take = -1,
+    cam: { x: number; row: number; zoom: number; look: number; shake: number; beasts: number } | null = null,
+    rot = [0, 0, -999];
   const show = (dt: number) => {
-    const was = reel;
-    reel = ui.film(reel) ?? reel + dt;
-    const past = (t: number) => was < t && reel >= t;
-    ui.caption(line(reel));
-    const [x, y, up] = way(reel);
-    me.vx = dt ? Math.max(-120, Math.min(120, (x - me.x) / dt)) : 0;
+    reel += dt;
+    const i = SHOTS.findLastIndex((s) => reel >= s.at),
+      s = SHOTS[i],
+      u = Math.min(1, (reel - s.at) / ((SHOTS[i + 1]?.at ?? FILM.end) - s.at)),
+      e = s.out ? 1 - (1 - u) ** 3 : u,
+      mix = ([a, b]: [number, number], t = e) => a + (b - a) * t;
+    if (take !== i) {
+      take = i;
+      if (reel >= FILM.turn + 2) side = 0;
+      for (const f of folk) f.gone = 0;
+      // those who are in this shot; once it has begun they run from it
+      for (let k = 0; k < (s.crowd ?? 0); k++) {
+        const f = folk[k];
+        f.x = s.cam[0] - 200 + (k + hash(k + i)) * (400 / s.crowd!);
+        f.y = ROW[s.row] + 48 + hash(k * 3 + i) * 50;
+        f.act = s.rot || k % 3 ? "walk" : "wave";
+        f.v = s.rot ? Math.sign(f.x - s.rot[0]) * (46 + hash(k) * 24) : (k % 2 ? 1 : -1) * 14;
+        f.t = 1;
+      }
+    }
+    cam = {
+      x: mix(s.cam),
+      row: s.row,
+      zoom: mix(s.zoom),
+      look: mix(s.look),
+      shake: (s.shake ?? 0) * (s.out ? (1 - u) ** 2 : 1), // the recorder moves the picture, so it moves smoothly
+      beasts: s.beasts ? mix(s.beasts, u) : 0,
+    };
+    rot = s.rot ? [s.rot[0], s.rot[1], mix([s.rot[2], s.rot[3]], s.out ? e : u ** 1.3)] : [0, 0, -999];
+    const b = s.bird ?? [-9999, 700, 0, -9999, 700, 0],
+      fall = s.bird && b[2] && !b[5] ? u * u * (3 - 2 * u) : u;
+    [me.x, me.y, me.up] = [mix([b[0], b[3]], u), mix([b[1], b[4]], u), mix([b[2], b[5]], fall)];
+    me.vx = s.form?.[0] ? ((b[3] - b[0]) / (FILM.title - s.at)) * +(b[3] !== b[0]) : 0; // she walks into the dark
     me.vy = 0;
-    [me.x, me.y, me.up] = [x, y, up];
-    me.fly = up > 0;
-    me.face = reel > FILM.turn ? 1 : -1;
-    if (past(FILM.push)) shake = 1.8;
-    if (reel >= FILM.push) lit = Math.max(0, lit - dt * 1.5);
-    if (reel > FILM.spread && reel < FILM.turn) shake = Math.max(shake, 0.12 + ((reel - FILM.spread) / 10) * 0.35);
+    me.fly = me.up > 0;
+    me.face = b[3] < b[0] && !s.form ? -1 : 1;
+    me.form = me.goal = s.form ? Math.min(1, mix(s.form, u) * 1.25) : 0;
+    home = s.home ? mix(s.home) : 0;
+    shake = 0;
+    lit = reel < FILM.dark ? 1 : 0;
+    if (reel - dt < FILM.light && reel >= FILM.light) flash = 1;
     if (side && reel >= FILM.turn && !S.turn) turn();
-    me.form = me.goal = Math.max(0, Math.min(1, (reel - FILM.change) / (FILM.light - FILM.change)));
-    if (past(FILM.light)) [flash, shake] = [1, 0.4];
-    if (reel >= FILM.light) home = Math.min(190, home + dt * 120);
-    if (reel >= FILM.end) finish();
   };
   /** What to do now, where, and in which of the two worlds. There is only ever one thing. */
   const plan = () => {
@@ -793,7 +821,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     y: newbie.y,
     name: "Talk",
     run: () => {
-      if (ended) return talk.say([["Someone", "I am writing a new guide. The first line says: ask."]], true);
+      if (ended) return talk.say([["Student", "I am writing a new guide. The first line says: ask."]], true);
       const question = () =>
         talk.ask(
           ["Raven", "…"],
@@ -918,8 +946,16 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     const trod = Math.floor(me.stride * 2);
     me.stride = (me.stride + (v * dt) / (v > 140 ? 62 : 44)) % 1;
     if (mode === "film") show(dt);
-    else if (me.form === 1 && v > 8 && Math.floor(me.stride * 2) !== trod)
-      ui.cue(`step${Math.floor(hash(S.clock) * 4) as 0 | 1 | 2 | 3}`, side ? 0.5 : 0.8);
+    else if (me.form === 1 && v > 8 && Math.floor(me.stride * 2) !== trod) {
+      // left and right by turns, one of three takes each, never the same twice running
+      trodden += 1 + 2 * (1 + Math.floor(Math.random() * 2));
+      const foot = (trodden % 6) as 0 | 1 | 2 | 3 | 4 | 5;
+      ui.cue(
+        `${side ? "snow" : "stone"}${foot}`,
+        (v > 140 ? 0.95 : 0.65) + Math.random() * 0.2,
+        0.94 + Math.random() * 0.12,
+      );
+    }
     ui.mood(
       mode === "film"
         ? {}
@@ -936,10 +972,15 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     // people go on with their lives where the city is whole
     for (const f of folk) {
       if (!whole(f.x, f.y)) {
+        if (mode === "film" && side) f.gone ||= S.clock;
         f.t = 0;
         continue;
       }
       f.t += dt;
+      if (mode === "film" && side && rot[2] > 0) {
+        f.x += f.v * dt; // they only run
+        continue;
+      }
       if (f.act !== "walk" || f.t < 0.5 || cheer > 0) continue;
       const x = f.x + f.v * dt;
       if (
@@ -1034,32 +1075,30 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       title = mode === "title",
       narrow = W < 300;
     // the camera: follows her along the street, and into the next one
-    const aim = title
-        ? narrow
-          ? 840 + sign.w / 2
-          : 950
-        : me.x + (mode === "film" ? 0 : me.vx * 0.32) + (me.form === 1 ? me.face * 18 : 0),
-      ease = vx === 0 ? 1 : Math.min(1, dt * (title ? 1.3 : mode === "film" ? 5 : 3.6)),
+    const aim = title ? (narrow ? 840 + sign.w / 2 : 950) : me.x + me.vx * 0.32 + (me.form === 1 ? me.face * 18 : 0),
+      ease = vx === 0 ? 1 : Math.min(1, dt * (title ? 1.3 : 3.6)),
       band = document.querySelector<HTMLElement>(mode === "title" ? ".front" : ".talk"),
       lift = band && band.offsetHeight ? band.offsetHeight / S.px : 0;
     vx += (Math.max(-300 + W / 2, Math.min((me.y > ROW[2] ? END + 60 : 2240) - W / 2, aim)) - vx) * ease;
     if (W > 2500) vx = 950;
-    deep += (street(title ? 60 : me.y)[0] - deep) * (still ? 1 : Math.min(1, dt * (mode === "film" ? 2.4 : 7)));
+    deep += (street(title ? 60 : me.y)[0] - deep) * (still ? 1 : Math.min(1, dt * 7));
     vs += (lift * 0.8 - vs) * (vs === 0 && title ? 1 : Math.min(1, dt * 5));
+    if (cam && mode === "film") [vx, deep, vs] = [cam.x, cam.row, 0];
     cx = vx - W / 2;
     const jolt = still ? 0 : shake * 3,
       jx = Math.sin(clock * 47) * jolt,
       jy = Math.cos(clock * 53) * jolt,
       last = Math.max(0, deep - 1), // the quay sits higher: the canal is in front of it
-      floor = Math.round(HH * (narrow ? 0.7 : 0.75) - last * HH * 0.1 - vs * 0.62 + me.up * 0.16 + jy),
+      floor = Math.round(HH * (narrow ? 0.7 : 0.75) - last * HH * 0.1 - vs * 0.62 + (cam ? 0 : me.up * 0.16) + jy),
       ox = Math.round(cx + jx),
+      eye = ox + W / 2, // whole pixels, so nobody trembles against the ground
       // places on the street in view, on those behind it (smaller steps, higher up) and on those the camera has passed
       at = (x: number, y: number): [number, number, number] => {
         const [k, z] = street(y),
           d = deep - k;
         return d >= 0
-          ? [(x - vx) / (1 + 0.3 * d) + W / 2 - jx, floor + z * LOW - 42 * d, d]
-          : [(x - vx) * (1 - 0.5 * d) + W / 2 - jx, floor + z * LOW - d * HH * 0.9, d];
+          ? [(x - eye) / (1 + 0.3 * d) + W / 2, floor + z * LOW - 42 * d, d]
+          : [(x - eye) * (1 - 0.5 * d) + W / 2, floor + z * LOW - d * HH * 0.9, d];
       },
       sx = (x: number) => x - ox,
       warm: number[][] = [],
@@ -1183,7 +1222,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     // festival lights from lamp to lamp
     if (look.fest) {
       const k = Math.round(deep),
-        y = at(0, ROW[k] + 26)[1] - 74;
+        y = at(0, ROW[k] + 26)[1] - 100;
       for (let x = -400 + k * 50; x < 2200; x += 176) {
         if (sx(x) > W || sx(x) < -180) continue;
         add(ROW[k] + 13, () => {
@@ -1207,22 +1246,61 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     for (const f of folk) {
       const [x, y, d] = feet(f.x, f.y);
       if (x < -30 || x > W + 30 || d < -0.4 || d > 1.3) continue;
+      if (mode === "film" && f.k >= (SHOTS[take]?.crowd ?? 0)) continue; // only those the shot asks for
       const live = f.t > 0.4,
         a: Do = live && cheer > 0 ? "cheer" : f.act,
         n = live ? Math.floor((clock + f.k * 0.37) * (a === "walk" ? 8 : 4)) % 8 : f.k % 8,
         t = S.cached(`p${f.k % 24}|${n}|${a}|${dressed}`, () => citizen(f.k % 24, n, a, dressed)),
         o: Look = { fog: Math.max(0, d * 0.24), bright: 0.82 };
+      if (f.gone) {
+        // the damage has them: they fall apart into letters
+        const u = Math.min(1, (clock - f.gone) / 1.5),
+          b = S.cached(`g${f.k}|${n}|${a}|${Math.round(u * 20)}`, () => burn(citizen(f.k % 24, n, a, dressed), u, f.k));
+        if (u < 1)
+          add(f.y, () =>
+            S.draw(b, x - (f.v < 0 ? FOLK.w - FOLK.cx : FOLK.cx), y - FOLK.foot - RISE, {
+              on: 1,
+              rim: 0,
+              flip: f.v < 0,
+            }),
+          );
+        continue;
+      }
       add(f.y, () => {
         S.draw(art.shade, x - 15, y - 3);
         S.draw(t, x - (f.v < 0 ? FOLK.w - FOLK.cx : FOLK.cx), y - FOLK.foot, { ...o, flip: f.v < 0 });
       });
     }
+    if (cam?.beasts)
+      for (const k of ["wolf", "fox"] as const) {
+        const wx = cam.beasts - (k === "wolf" ? 62 : 0),
+          [x, y] = feet(wx, k === "wolf" ? 60 : 78),
+          f = Math.floor(clock * 15 + (k === "wolf" ? 3 : 0)) % 8,
+          near = Math.hypot(wx - rot[0], 0) - rot[2], // it takes hold of them from behind
+          u = Math.max(0, Math.min(0.3, 0.3 - (near + 10) * 0.012)),
+          n = Math.round(u * 40) / 40,
+          t = S.cached(`j${k}${f}|${n}`, () => burn(beast(k, "run", f), n, k === "fox" ? 3 : 8));
+        add(k === "wolf" ? 60 : 78, () =>
+          S.draw(t, x - BOX.cx, y - BOX.foot - RISE, { rim: 0.4, bright: 1.1, on: 0.5 }),
+        );
+      }
+    if (mode === "film" && side) {
+      const [x, y, d] = feet(STUDENT.x, STUDENT.y),
+        n = Math.floor(clock * 4) % 8,
+        t = S.cached(`w${n}`, () => citizen(9, n, "sit", dressed));
+      if (d > -0.4 && d < 0.6)
+        add(STUDENT.y, () => {
+          S.draw(art.seat, x - 18, y - 15);
+          S.draw(t, x - FOLK.cx, y - FOLK.foot);
+          S.draw(art.laptop, x + 5, y - 31, { on: 1, rim: 0 });
+        });
+    }
     if (!side) {
       const [x, y, d] = feet(tramX, 402),
         on = lamp(tramX + 70, 402);
-      if (d > -0.5 && d < 1.4) {
-        if (on > 0.5) warm.push([x + 40, y - 6, 46, 1], [x + 110, y - 6, 46, 1]);
-        add(402, () => S.draw(art.tram, x, y - 48, { on, fog: Math.max(0, d * 0.24) }));
+      if (mode !== "film" && d > -0.5 && d < 1.4) {
+        if (on > 0.5) warm.push([x + 40, y - 30, 56, 1], [x + 110, y - 30, 56, 1]);
+        add(402, () => S.draw(art.tram, x, y - C.TRAM, { on, fog: Math.max(0, d * 0.24) }));
       }
     }
     {
@@ -1481,7 +1559,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
         return [x, y - 20, Math.abs(d) < 0.5 ? r : -999];
       },
       holes = side
-        ? [[x, y - 26, mode === "film" ? left(reel, S.W / 2) : 9999]]
+        ? [[W / 2, HH / 2, 9999]]
         : [
             [x, y - 26, title ? 0 : me.form > 0.45 || mode !== "film" ? 74 + Math.sin(clock * 2) * 2 + flash * 60 : 34],
             title || ended
@@ -1496,6 +1574,10 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
           ],
       top = at(2277, ROW[2] + 10);
     if (side) soul[2] *= 0.25; // daylight
+    if (side && rot[2] > 0) {
+      const [rx, ry] = at(rot[0], rot[1]);
+      S.rot = [rx, ry, rot[2]];
+    } else S.rot = [0, 0, -999];
     S.end(
       warm,
       soul,
@@ -1528,7 +1610,6 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       return;
     }
     if (move || k === " " || k === "enter" || k === "e") e.preventDefault();
-    if (mode === "film" && !e.repeat && (k === "escape" || k === "enter")) return finish();
     if (move || k === "shift") keys.add(k);
     if (e.repeat) return;
     if (k === "q") turn();
@@ -1579,15 +1660,25 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   if (ended) root.dataset.free = "";
   let last = performance.now();
   const loop = (now: number) => {
-    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // the first frame may carry an earlier time
+    const took = (now - last) / 1000,
+      dt = Math.max(0, Math.min(0.05, took)); // the first frame may carry an earlier time
     last = now;
+    if (root.hasAttribute("data-watch")) return requestAnimationFrame(loop); // the film is on
     tick(dt);
     frame(dt);
+    if (speed.slow(took)) {
+      S.soft = speed.soft;
+      S.size();
+    }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
   return {
     begin,
+    /** From the film into the city. */
+    enter: () => {
+      if (mode === "title") finish();
+    },
     act,
     wing,
     turn,
@@ -1605,7 +1696,6 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     },
     /** For visitors who only want to look round: the whole city, repaired. */
     skip() {
-      if (mode === "film") return finish();
       for (const z in ZONES) {
         done.add(z);
         heal.set(z, 1);
@@ -1629,6 +1719,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       side,
       turning: S.turn > 0,
       reel,
+      cam,
       goal: todo && {
         id: todo.id,
         turn: todo.turn,
@@ -1646,10 +1737,6 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       ended,
       near: near?.name,
     }),
-    /** For the tests: another moment of the film. */
-    seek(t: number) {
-      reel = t;
-    },
     place(x: number, y: number) {
       [me.x, me.y] = [x, y];
     },
