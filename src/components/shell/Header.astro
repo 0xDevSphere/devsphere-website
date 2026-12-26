@@ -1,6 +1,7 @@
 ---
 import Icon from "../Icon.astro";
 import Logo from "../Logo.astro";
+import StoryDoor from "../StoryDoor.astro";
 import type { Site } from "../../lib/schema";
 type Props = { live: Site };
 const { live } = Astro.props;
@@ -29,7 +30,9 @@ const quests = [
   <details class="quests">
     <summary aria-label="Quests">
       <Icon name="flag" />
-      <span class="word">Quests</span>
+      <span class="word" data-word>
+        Quests
+      </span>
       <span data-count></span>
     </summary>
     <div class="log">
@@ -46,7 +49,8 @@ const quests = [
           </li>
         ))}
       </ul>
-      <p class="prize">All done. You already know your way around, so come and build with us.</p>
+      <p class="promise">Do all five and story mode opens.</p>
+      <StoryDoor />
     </div>
     <p class="sr" role="status"></p>
   </details>

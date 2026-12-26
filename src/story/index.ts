@@ -477,6 +477,20 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       if (b > a + 40) path.push({ y: b, x: i + 0.06, i });
     });
   }
+  const stops = [...document.querySelectorAll<HTMLElement>("[data-stop]")];
+  /** Goes to a stop, to where the raven sits and the whole board can be read. */
+  const land = (i: number) => {
+    const own = path.filter((q) => q.i === i),
+      card = stops[i]?.querySelector(".house") ?? stops[i]?.querySelector(".card");
+    if (!own.length) return;
+    let top = own[0].y - innerHeight / 2;
+    if (card && !narrow) {
+      const r = card.getBoundingClientRect(),
+        full = r.height > innerHeight - 130 ? r.top - innerHeight * 0.4 : r.bottom + 30 - innerHeight;
+      top = Math.max(top, Math.min(own.at(-1)!.y - innerHeight / 2, full + scrollY));
+    }
+    scrollTo({ top: i ? top : 0, behavior: "smooth" });
+  };
   const along = (y: number) => {
     let k = path.findIndex((p) => p.y > y);
     if (k < 0) return path[path.length - 1].x;
@@ -513,6 +527,23 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     { passive: true },
   );
 
+  // the raven can be flown by hand: A and D along the valley, W and S up and down. The up and down arrows keep scrolling the page.
+  const held = new Set<string>(),
+    WAY: Record<string, string> = { a: "back", arrowleft: "back", d: "on", arrowright: "on", w: "up", s: "down" };
+  let high = 0, // how far above its lamp it is held
+    calm = 0, // since a key was last held
+    flown = false;
+  addEventListener("keydown", (e) => {
+    const k = WAY[e.key.toLowerCase()];
+    if (!k || e.ctrlKey || e.metaKey || e.altKey || inside > 0 || root.classList.contains("welcome")) return;
+    if ((e.target as Element).closest?.("input, select, textarea, dialog") || document.querySelector("dialog[open]"))
+      return;
+    e.preventDefault();
+    held.add(k);
+  });
+  addEventListener("keyup", (e) => held.delete(WAY[e.key.toLowerCase()]));
+  addEventListener("blur", () => held.clear());
+
   let at = along(scrollY + innerHeight / 2),
     cam = 0,
     prev = at * step,
@@ -538,6 +569,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     poked = -9,
     shown = "",
     trainAt = 0;
+  let words: Clearing[] = []; // the boards in view
   const pins = {
     raven: [...document.querySelectorAll<HTMLElement>('[data-say="raven"]')],
     owl: document.querySelector<HTMLElement>('[data-say="owl"]'),
@@ -552,9 +584,15 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     }
     const w = el.offsetWidth,
       h = el.offsetHeight,
-      X = Math.max(10, Math.min(innerWidth - w - 10, x * px - w / 2)),
-      Y = under ? y * px : y * px - h;
-    if (!under && Y < 74) {
+      X = Math.max(10, Math.min(innerWidth - w - 10, x * px - w / 2));
+    let Y = under ? y * px : y * px - h;
+    // speech keeps clear of the header, and never covers a board
+    if (!under && Y < 92) Y = Y > 40 ? 92 : -1;
+    if (
+      Y < 0 ||
+      (!under &&
+        words.some((c) => Y + h > c.y * px && Y < (c.y + c.h) * px && X + w > c.x * px && X < (c.x + c.w) * px))
+    ) {
       delete el.dataset.on;
       return;
     }
@@ -612,6 +650,13 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     };
   function frame(dt: number) {
     clock += dt;
+    calm = held.size ? 0 : calm + dt;
+    if (flown && !held.has("on") && !held.has("back")) land(Math.round(at)); // let go: on to the nearest lamp
+    flown = held.has("on") || held.has("back");
+    const push = +held.has("on") - +held.has("back"),
+      lift = +held.has("up") - +held.has("down");
+    if (push) scrollBy({ top: push * innerHeight * 1.05 * dt, behavior: "instant" });
+    if (lift || calm > 2.5) high = Math.max(0, Math.min(ground * 0.7, high + (lift ? lift * 150 : -110) * dt)); // left alone, it lands again
     const goal = along(scrollY + innerHeight / 2);
     follow(goal, dt);
     const pos = at * step,
@@ -657,17 +702,23 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
 
     // the raven: rides along while the valley moves, lands when it rests
     const stop = Math.max(0, Math.min(perch.length - 1, Math.round(at))),
-      rest = Math.abs(speed) < 30 && Math.abs(at - stop) < 0.2;
+      still = Math.abs(speed) < 30 && Math.abs(at - stop) < 0.2 && !push,
+      rest = still && high < 1;
     const i0 = Math.max(0, Math.min(LAST - 1, Math.floor(at))),
       leg = 0.35 * soft(0.05, 0.92, at - i0) + 0.65 * Math.max(0, Math.min(1, (at - i0 - 0.05) / 0.87)),
       p0 = perch[i0],
       p1 = perch[i0 + 1]; // from lamp to lamp, never back and forth
-    const tx = rest ? perch[stop].x : p0.x + (p1.x - p0.x) * leg,
+    const tx = still ? perch[stop].x : p0.x + (p1.x - p0.x) * leg,
       ty = rest
         ? base - perch[stop].y
-        : Math.min(base - p0.y + (p0.y - p1.y) * leg, ground * 0.62) -
-          Math.sin(Math.PI * leg) * 26 +
-          Math.sin(clock * 1.4) * 5;
+        : Math.max(
+            26,
+            (still
+              ? base - perch[stop].y + Math.sin(clock * 1.4) * 5
+              : Math.min(base - p0.y + (p0.y - p1.y) * leg, ground * 0.62) -
+                Math.sin(Math.PI * leg) * 26 +
+                Math.sin(clock * 1.4) * 5) - high,
+          );
     const dx = tx - hero.x,
       dy = ty - hero.y,
       d = Math.hypot(dx, dy);
@@ -1557,8 +1608,9 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       allLetters ? 9999 : ring.r,
       px < 3 ? 4 : 3,
       inside > 0.5 ? 1 : hour.night[0],
-      clearings(dt),
+      (words = clearings(dt)),
       paper,
+      root.dataset.rot !== undefined, // letters are damage: they come once story mode is open, and go when the city is repaired
     );
   }
   // the words of the page: where they stand, the raven's light clears the picture for them
@@ -1713,9 +1765,12 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     /** For the sound: where the visitor is. */
     place: () => ({ hour: now, inside, stop: Math.round(at), season: W0.look.season, fest: W0.look.fest }),
     /** Flies to the next stop. */
-    next: () => {
-      const p = path.find((q) => q.i === Math.round(at) + 1);
-      if (p) scrollTo({ top: p.y - innerHeight / 2, behavior: "smooth" });
+    next: () => land(Math.round(at) + 1),
+    /** Goes to the stop that holds this part of the page. False if it is not at one. */
+    go: (el: Element) => {
+      const i = stops.findIndex((s) => s.contains(el) || el.contains(s));
+      if (i >= 0) land(i);
+      return i >= 0;
     },
     cheer: () => {
       party = nod = clock;
@@ -1731,6 +1786,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       train: Math.round(trainAt),
       lit: +lit.toFixed(2),
       down: hero.down,
+      high: Math.round(high),
       flock: flock.length,
       on: on.filter((v) => v > 0.9).length,
       hour: +now.toFixed(2),

@@ -136,6 +136,7 @@ export function startLetters(
       night: number,
       open: Clearing[],
       paper: number[],
+      rot: boolean,
     ) {
       const { width, height } = gl.canvas;
       // the picture as it is, made larger in whole px; letters only where the circle is
@@ -165,6 +166,7 @@ export function startLetters(
       gl.uniform3fv(P.u("uPaper"), paper);
       const list = open.slice(0, 4);
       gl.uniform1i(P.u("uN"), list.length);
+      gl.uniform1f(P.u("uRot"), rot ? 1 : 0);
       if (list.length) {
         gl.uniform4fv(
           P.u("uClear"),

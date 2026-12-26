@@ -239,13 +239,34 @@ header.top > * {
 .log .won [data-name] {
   color: var(--soft);
 }
-.prize {
-  display: none;
+.promise,
+.log .door {
   padding: 8px 8px 0;
   font-weight: 600;
 }
-.all .prize {
-  display: block;
+.log .door {
+  padding-bottom: 6px;
+}
+.all :is(ul, .promise) {
+  display: none;
+}
+.door .acts {
+  align-items: center;
+  margin-top: 12px;
+}
+.card .door {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 2px solid var(--line);
+}
+/* at the last tower the door is on the board */
+[data-at="12"] .quests.all {
+  visibility: hidden;
+}
+@media (pointer: coarse) {
+  .by-key {
+    display: none;
+  }
 }
 .menu {
   display: none;

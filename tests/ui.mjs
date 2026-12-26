@@ -633,6 +633,23 @@ const world = async () => {
     assert.ok(back[0] < 3, `flew back ${back[0]} px`);
     assert.ok(back[1] < 3, `the train went back ${back[1]} px`);
   });
+  await check("a menu link lands where the whole board can be read", async () => {
+    for (const [link, card] of [
+      ["#programs", "#workshops .card"],
+      ["#apprenticeship", "#apprenticeship .card"],
+      ["#faq", "#faq .card"],
+    ]) {
+      await p.click(`nav[aria-label="Main"] a[href="${link}"]`);
+      await p.waitForFunction(
+        (c) => {
+          const r = document.querySelector(c).getBoundingClientRect();
+          return window.__story.stats().down && r.top > 60 && r.bottom <= innerHeight;
+        },
+        card,
+        { timeout: 12000 },
+      );
+    }
+  });
   await check("the calendar turns its pages", async () => {
     const m = () => p.locator("[data-month]").innerText(),
       a = await m();

@@ -18,9 +18,50 @@ const show = () => {
     e.classList.toggle("won", won);
     e.querySelector(".sr")!.textContent = won ? " (done)" : "";
   }
-  label.textContent = `${done.size}/${items.length}`;
-  box.classList.toggle("all", done.size === items.length);
+  if (done.size === items.length) remember("devsphere-story", "1");
+  door();
 };
+/** Reads or keeps something in this browser; without storage it is only gone at the next visit. */
+const remember = (key: string, value?: string) => {
+  try {
+    if (value) localStorage.setItem(key, value);
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+/** Story mode opens when all five are done, and stays open. It says how far the story is. */
+const door = () => {
+  const open = done.size === items.length || !!remember("devsphere-story");
+  let found = 0,
+    end = false;
+  try {
+    const v = JSON.parse(remember("devsphere-city") ?? "null");
+    if (Array.isArray(v?.done)) found = Math.min(5, v.done.length);
+    end = v?.end === true;
+  } catch {}
+  box.classList.toggle("all", open);
+  if (open && !end) root.dataset.rot = "";
+  else delete root.dataset.rot;
+  box.querySelector("[data-word]")!.textContent = open ? "Story mode" : "Quests";
+  box.querySelector("summary")!.setAttribute("aria-label", open ? "Story mode" : "Quests");
+  label.textContent = open ? (found && !end ? `${found}/5` : "") : `${done.size}/${items.length}`;
+  for (const d of document.querySelectorAll<HTMLElement>("[data-door]")) {
+    const [go, quiet] = d.querySelectorAll("a");
+    d.hidden = !open;
+    if (!found && !end) continue;
+    d.querySelector("p")!.textContent = end
+      ? "The city is whole again, thanks to you."
+      : `${found} of 5 lost commits found.`;
+    go.textContent = end ? "Visit the city" : "Continue the story";
+    go.href = "/city";
+    quiet.hidden = true;
+  }
+  if (open)
+    document.querySelector('[data-say="raven"][data-at="12"]')!.textContent =
+      "The lantern is home. Now let me show you the other side.";
+};
+addEventListener("pageshow", (e) => e.persisted && door()); // back from the story
 let calm = 0;
 /** Marks a quest as done, once, and lets the birds cheer. */
 export const quest = (id: string) => {

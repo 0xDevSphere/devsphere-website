@@ -215,3 +215,8 @@ dialog:not(#arcade),
   opacity: 1;
   transition: opacity 0.3s steps(4);
 }
+
+[data-stop]:focus,
+main:focus {
+  outline: 0;
+}

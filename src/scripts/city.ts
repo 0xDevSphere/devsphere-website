@@ -3,7 +3,7 @@ import { startCity, type Facts } from "../story/city/index";
 import { startTalk } from "../story/city/talk";
 import { iso, nice, startCalendar, type Span } from "../story/calendar";
 import { paintCard, startPuzzles } from "../story/puzzles";
-import { startSound } from "../story/sound";
+import { startMusic } from "../story/city/music";
 import { open } from "./dialogs";
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
@@ -25,17 +25,28 @@ facts.season = document.documentElement.dataset.season!;
 facts.fest = document.documentElement.dataset.fest!;
 let game: Awaited<ReturnType<typeof startCity>> = null;
 
-const sound = startSound(
-  () => ({ hour: 22, inside: 0, stop: 0, season: "summer", fest: "" }),
-  [...document.querySelectorAll<HTMLElement>("[data-sound]")],
-);
+// the home page sends people here with #film once the lantern is home; it stays open for whoever has been here
+const came = location.hash,
+  has = (k: string) => {
+    try {
+      return !!localStorage.getItem(k);
+    } catch {
+      return false; // storage blocked: only the way through the home page
+    }
+  },
+  unlocked = /^#film/.test(came) || has("devsphere-story") || has("devsphere-city");
+if (came) history.replaceState(null, "", location.pathname + location.search);
+for (const e of document.querySelectorAll<HTMLElement>("[data-film]")) e.hidden = !unlocked;
+$("[data-locked]").hidden = unlocked;
+
+const sound = startMusic([...document.querySelectorAll<HTMLElement>("[data-sound]")], came === "#film");
 const talk = startTalk($(".talk"), () => {});
 $(".talk").addEventListener("click", (e) => {
   if (!(e.target as Element).closest("[data-picks]")) talk.press();
 });
 startCalendar($("#events"), facts.events, facts.feasts);
 startPuzzles($("#arcade"), (_, __, did) => {
-  sound.blip(did);
+  sound.cue(did === "win" ? "restore" : did === "pick" ? "lamp" : "step0");
   if (did === "win") {
     window.setTimeout(() => {
       if (game?.state().done.includes("arcade")) return;
@@ -83,7 +94,27 @@ const hint = $(".act"),
 startCity($<HTMLCanvasElement>("#city"), facts, {
   talk,
   open,
-  blip: sound.blip,
+  cue: sound.cue,
+  mood: sound.mood,
+  film: sound.film,
+  caption(line) {
+    const p = $(".caption"),
+      now = line ? `${line.who}|${line.text}` : "";
+    if (p.dataset.is === now) return;
+    p.dataset.is = now;
+    p.replaceChildren(
+      ...(line ? [Object.assign(document.createElement("b"), { textContent: line.who }), line.text] : []),
+    );
+  },
+  goal(g) {
+    const box = $(".goal"),
+      text = g ? g.text + (g.of && !g.turn ? ` ${g.n}/${g.of}` : "") : "";
+    if (box.dataset.is === text) return;
+    box.dataset.is = text;
+    box.hidden = !g;
+    box.querySelector("p")!.textContent = text;
+    document.documentElement.toggleAttribute("data-other", !!g?.turn);
+  },
   place(name) {
     const p = $(".place");
     p.textContent = name;
@@ -99,12 +130,20 @@ startCity($<HTMLCanvasElement>("#city"), facts, {
 }).then((g) => {
   game = g;
   if (!g) return document.documentElement.classList.add("plain"); // no WebGL: the normal pages
-  Object.assign(window, { __city: g });
+  Object.assign(window, { __city: g, __music: sound });
   hint.onclick = g.act;
   $("[data-wing]").onclick = g.wing;
-  $("[data-turn]").onclick = g.turn;
+  for (const b of document.querySelectorAll<HTMLElement>("[data-turn]")) b.onclick = g.turn;
+  $("[data-leave]").onclick = g.skip;
   $("[data-light]").onclick = g.act;
-  $("[data-start]").onclick = g.act;
+  const film = async (loud: boolean) => {
+    if (g.state().mode !== "title") return;
+    sound.set(loud);
+    if (loud) await sound.wait("film");
+    g.begin();
+  };
+  for (const b of document.querySelectorAll<HTMLElement>("[data-film]")) b.onclick = () => film(!b.dataset.film);
+  if (/^#film/.test(came)) film(came === "#film");
   $("[data-skip]").onclick = () => {
     map.close();
     g.skip();

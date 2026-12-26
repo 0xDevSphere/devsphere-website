@@ -1,5 +1,5 @@
 ---
-// The Lost Commit: the new site as a game. Only the dev server shows it until the team agrees.
+// The Lost Commit: story mode. The home page opens it once its quests are done and the lantern is home.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import Arcade from "../components/sections/Arcade.astro";
@@ -11,7 +11,6 @@ import { spans } from "../lib/schema";
 import { publicSite } from "../lib/store";
 
 export const prerender = false;
-if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 const site = await settings();
 const { live } = await publicSite();
 const [programs, faq, voices, partners] = await Promise.all([
@@ -74,9 +73,15 @@ const places = [
     <h1>RV University’s open source and Web3 club</h1>
     <p>Learn Git, build at hackathons, get real work merged. Free for every RVU student.</p>
     <p class="acts">
-      <button type="button" class="btn" data-start>
-        Play the story
+      <button type="button" class="btn" data-film hidden>
+        Enter story mode
       </button>
+      <button type="button" class="linkish" data-film="quiet" hidden>
+        Without sound
+      </button>
+      <a class="btn" href="/" data-locked>
+        Bring the lantern home first
+      </a>
       <a class="btn alt" href={site.joinForm} target="_blank" rel="noopener">
         Join DevSphere
       </a>
@@ -87,6 +92,16 @@ const places = [
     <button type="button" class="news" data-open="events" hidden></button>
   </main>
   <p class="place" aria-live="polite"></p>
+  <p class="caption" aria-live="polite"></p>
+  <button type="button" class="leave" data-leave>
+    Skip
+  </button>
+  <div class="goal" hidden>
+    <p aria-live="polite"></p>
+    <button type="button" data-turn>
+      <kbd>Q</kbd> Turn the world
+    </button>
+  </div>
   <button type="button" class="act" hidden>
     <kbd>E</kbd>
     <span></span>
@@ -103,9 +118,6 @@ const places = [
     </li>
     <li>
       <kbd>E</kbd> Light
-    </li>
-    <li>
-      <kbd>Q</kbd> Turn the world
     </li>
   </ul>
   <div class="thumbs">

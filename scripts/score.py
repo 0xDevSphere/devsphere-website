@@ -3,7 +3,8 @@
   uv run --with numpy --with scipy --with soundfile scripts/score.py <folder with the samples>
 
 Samples: VSCO 2 Community Edition (CC0), https://github.com/sgossner/VSCO-2-CE. Each file is saved in the folder
-with its path as the name, "/" written as "__". Writes public/sounds/story/. Needs ffmpeg.
+with its path as the name, "/" written as "__". The spoken lines (scripts/voices.py) lie in the same folder.
+Writes public/sounds/story/. Needs ffmpeg.
 """
 import json, re, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -15,6 +16,7 @@ SR = 44100
 BEAT = 60 / 72
 BAR = 4 * BEAT
 SRC, OUT = Path(sys.argv[1]), Path(__file__).parent.parent / "public/sounds/story"
+FILM = Path(__file__).parent.parent / "src/story/city/film.json"
 N = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
 
@@ -267,7 +269,7 @@ def broken():
 
 def film():
     """The film. Its times are those of FILM in src/story/city/film.ts."""
-    m = Mix(58)
+    m = Mix(64)
     b0 = lambda s: s / BEAT
     # 0 to 20: the valley, at peace
     bed(m, [(1, "violas"), (2, "violins")], range(0, 6), vel=0.6)
@@ -302,29 +304,64 @@ def film():
     # 33: the world turns over
     m.hit("gong", 33, 0.85, 9, send=0.6)
     m.hit("drum", 33, 1, 5)
-    # 36 to 44: the city, and one piano
-    for t, n, v in [(36.4, "F4", 0.75), (37.4, "C5", 0.8), (39, "D5", 0.7), (40, "C5", 0.65), (41.6, "A4", 0.6)]:
+    # 36 to 47: the city, and one piano
+    for t, n, v in [(36.4, "F4", 0.7), (37.4, "C5", 0.75), (39, "D5", 0.6), (40.6, "C5", 0.6), (42.2, "A4", 0.55), (44, "Bb4", 0.5), (45.6, "G4", 0.55)]:
         m.note("piano", n, b0(t), 3, v)
-    for t, n in [(36.4, "D2"), (40, "Bb1")]:
+    for t, n in [(36.4, "D2"), (40.6, "Bb1"), (44, "C2")]:
         m.note("piano", n, b0(t), 5, 0.55)
-        m.note("bass", midi(n) if midi(n) > 30 else midi(n) + 12, b0(t), b0(4), 0.6)
-    # 43 to 49: she changes
-    for i, (t, ch) in enumerate([(43, "Bb2 F3 D4 F4"), (45, "C3 G3 E4 G4"), (47, "D3 A3 F4 A4")]):
+        m.note("bass", midi(n) if midi(n) > 30 else midi(n) + 12, b0(t), b0(3.4), 0.55)
+    # 47.5 to 53.5: she changes
+    c = 47.5
+    for i, ch in enumerate(("Bb2 F3 D4 F4", "C3 G3 E4 G4", "D3 A3 F4 A4")):
         for n, w in zip(ch.split(), ("cellos", "cellos", "violas", "violins")):
-            m.note(w, n, b0(t), b0(2.2), 0.6 + 0.2 * i)
+            m.note(w, n, b0(c + 2 * i), b0(2.2), 0.6 + 0.2 * i)
     for i in range(24):
-        m.note("harp", CHORDS[[6, 7, 4][min(2, i // 8)]][1 + i % 3] + 12 * (i // 6 % 2), b0(43 + i / 4), 1, 0.35 + i * 0.018)
-    m.hit("roll", 46.4, 0.5, 2.8, send=0.5)
-    m.hit("gong", 46.4, 0.45, 2.6, back=True, send=0.3)
-    # 49: light
-    m.hit("timp", 49, 0.8, 5)
-    m.hit("drum", 49, 0.6, 4)
+        m.note("harp", CHORDS[[6, 7, 4][min(2, i // 8)]][1 + i % 3] + 12 * (i // 6 % 2), b0(c + i / 4), 1, 0.35 + i * 0.018)
+    m.hit("roll", c + 3.4, 0.5, 2.8, send=0.5)
+    m.hit("gong", c + 3.4, 0.45, 2.6, back=True, send=0.3)
+    # 53.5: light
+    c = 53.5
+    m.hit("timp", c, 0.8, 5)
+    m.hit("drum", c, 0.6, 4)
     for n, w in (("F2", "bass"), ("F3", "cellos"), ("C4", "violas"), ("F4", "violins"), ("A4", "violins"), ("C4", "horn"), ("F3", "horn")):
-        m.note(w, n, b0(49), b0(6.4), 0.95)
-    for t, n, d in [(49, "F4", 1), (49.8, "C5", 2), (51.4, "D5", 1), (52.2, "C5", 1.2), (53.2, "A4", 3.4)]:
-        m.note("violins", midi(n) + 12, b0(t), d * 1.1, 0.8)
-        m.note("piano", n, b0(t), d + 2, 0.9)
-    return m.done(False, -19)[: int(58 * SR)]
+        m.note(w, n, b0(c), b0(7.4), 0.95)
+    for t, n, d in [(0, "F4", 1), (0.8, "C5", 2), (2.4, "D5", 1), (3.2, "C5", 1.2), (4.2, "A4", 4.4)]:
+        m.note("violins", midi(n) + 12, b0(c + t), d * 1.1, 0.8)
+        m.note("piano", n, b0(c + t), d + 2, 0.9)
+    return speak(m.done(False, -19)[: int(64 * SR)])
+
+
+def speak(x):
+    """Lays the spoken lines (scripts/voices.py) over the film; the music steps back while somebody talks."""
+    room = np.zeros_like(x)
+    duck = np.zeros(len(x))
+    for i, l in enumerate(json.loads(FILM.read_text())):
+        d, r = sf.read(SRC / f"voice-{i:02}.wav")
+        g = np.gcd(r, SR)
+        d = resample_poly(d, SR // g, r // g)
+        d = sosfilt(butter(2, 85, "high", fs=SR, output="sos"), d)
+        far = l["who"] == "Someone"  # heard from somewhere in the crowd
+        if far:
+            d = sosfilt(butter(1, 3400, "low", fs=SR, output="sos"), d)
+        d *= 10 ** ((-20 if far else -17) / 20) / np.sqrt((d[np.abs(d) > 0.02] ** 2).mean())
+        pan = {"Owl": 0.18, "Raven": -0.06}.get(l["who"], -0.35)
+        a = (pan + 1) * np.pi / 4
+        s = np.outer(d, [np.cos(a), np.sin(a)]) * 1.41
+        o = int(l["at"] * SR)
+        s = s[: len(x) - o]
+        room[o : o + len(s)] += s
+        duck[max(0, o - SR // 6) : o + len(s) + SR // 5] = 1
+    k = int(0.3 * SR)
+    duck = fftconvolve(duck, np.hanning(k) / np.hanning(k).sum(), "same")
+    t = np.arange(int(1.6 * SR)) / SR
+    r = np.random.default_rng(9)
+    hall = sosfilt(butter(2, [250, 4200], "band", fs=SR, output="sos"), r.normal(size=(len(t), 2)), axis=0) * np.exp(-t * 4.2)[:, None]
+    hall /= np.sqrt((hall**2).sum(0))
+    wet = np.stack([fftconvolve(room[:, c], hall[:, c])[: len(x)] for c in (0, 1)], 1)
+    y = x * (1 - 0.62 * duck)[:, None] + room + wet * 0.16
+    over = np.abs(y) > 0.75
+    y[over] = np.sign(y[over]) * (0.75 + 0.2 * np.tanh((np.abs(y[over]) - 0.75) / 0.2))
+    return y
 
 
 def effects():

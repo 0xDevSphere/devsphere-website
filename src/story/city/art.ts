@@ -683,3 +683,19 @@ export function ring(): Art {
   a.rect(2, 6, 3, 1, "#a9b7cf");
   return a;
 }
+/** Where the street is gone: a curtain of its own source, `f` 0 or 1. */
+export function rift(k: number, f: number): Art {
+  const a = new Art(30, 150),
+    rows = ["force", "HEAD", "<<<<", "null", "push", "====", ">>>>", "0000", "lost"];
+  for (let j = 0; j < 15; j++) {
+    const s = rows[Math.floor(hash(k * 9 + j * 3.1 + (j % 4 ? 0 : f)) * rows.length)];
+    a.text(
+      s,
+      1 + Math.floor(hash(k + j * 1.7) * 8),
+      j * 10 - 1,
+      13,
+      j % 5 === f * 2 ? "!fbe4ee" : j % 3 ? "!a8648a" : "!d58aa8",
+    );
+  }
+  return a;
+}

@@ -22,7 +22,7 @@ html:has(#city) :is(header, .act, .keys, .thumbs, .talk) {
 .place {
   position: fixed;
   z-index: 1;
-  top: 88px;
+  top: 132px;
   left: 0;
   right: 0;
   text-align: center;
@@ -121,6 +121,9 @@ kbd {
   align-items: center;
   margin-top: 22px;
 }
+.front [hidden] {
+  display: none;
+}
 .front .linkish,
 .front .news {
   min-height: 44px;
@@ -131,7 +134,7 @@ kbd {
   margin-top: 8px;
 }
 html:not([data-mode="title"]) .front,
-html[data-mode="title"]:has(#city) header :is(a, [data-open]) {
+html:is([data-mode="title"], [data-mode="film"]):has(#city) header :is(a, [data-open]) {
   display: none;
 }
 .act {
@@ -465,4 +468,161 @@ html[data-side="valley"]:has(#city) header [data-sound][aria-pressed="false"] {
   #map li button {
     font-size: 26px;
   }
+}
+/* the film: a strip of picture between two dark bands, with one line below */
+html[data-mode="film"]:has(#city)::before,
+html[data-mode="film"]:has(#city)::after {
+  content: "";
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  height: 12dvh;
+  background: #0d0b15;
+}
+html[data-mode="film"]:has(#city)::before {
+  top: 0;
+}
+html[data-mode="film"]:has(#city)::after {
+  bottom: 0;
+}
+html[data-mode="film"]:has(#city) header {
+  z-index: 2;
+}
+html[data-mode="film"]:has(#city) header div {
+  margin-left: auto;
+}
+html[data-mode="film"] #city {
+  animation: dawn 1.6s steps(8);
+}
+@keyframes dawn {
+  from {
+    opacity: 0;
+  }
+}
+.caption,
+.leave {
+  position: fixed;
+  z-index: 2;
+  bottom: 0;
+  height: 12dvh;
+  font: 400 clamp(26px, 3vw, 44px) / 1 var(--pixel);
+  color: #fbf4e6;
+}
+.caption {
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0 clamp(20px, 12vw, 200px);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.leave {
+  right: 0;
+  min-width: 72px;
+  padding: 0 var(--gut);
+  font-size: 28px;
+  color: #b9a9c4;
+}
+.leave:hover {
+  color: #ffe2a0;
+}
+html:not([data-mode="film"]) :is(.caption, .leave) {
+  display: none;
+}
+/* the one thing to do now */
+.goal {
+  position: fixed;
+  z-index: 1;
+  top: 20px;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(760px, calc(100vw - 480px));
+  text-align: center;
+  font: 400 30px/1 var(--pixel);
+  color: #fbf4e6;
+  text-shadow: 0 3px 0 #0d0b15;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.goal p {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.goal button {
+  display: none;
+  min-height: 44px;
+  margin: 2px auto 0;
+  align-items: center;
+  gap: 10px;
+  color: #9ff5ee;
+  text-shadow: inherit;
+  pointer-events: auto;
+}
+.goal button:hover {
+  color: #ffe2a0;
+}
+html[data-other] .goal button {
+  display: inline-flex;
+}
+html[data-side="valley"] .goal {
+  color: #28325a;
+  text-shadow:
+    0 0 3px #fdf8ec,
+    0 2px 0 #fdf8ec;
+}
+html[data-side="valley"] .goal button {
+  color: #8f2f52;
+}
+.goal[hidden] {
+  display: none;
+}
+@media (max-width: 900px) {
+  .goal {
+    top: 74px;
+    max-width: calc(100vw - 32px);
+    font-size: 26px;
+  }
+  .place {
+    top: 140px;
+  }
+  /* a phone: the lines get a deeper band of their own */
+  .caption,
+  html[data-mode="film"]:has(#city)::after {
+    height: 21dvh;
+  }
+  .caption {
+    padding-inline: 20px;
+  }
+  .leave {
+    top: 0;
+    bottom: auto;
+    right: auto;
+    left: 0;
+  }
+}
+@media (pointer: coarse) {
+  html[data-other] .goal button {
+    display: none; /* the big Turn button lights up instead */
+  }
+  html[data-other] .thumbs [data-turn] {
+    background: #ffd98a;
+    border-color: #b98a4a;
+  }
+}
+html[data-mode="film"]:has(#city) header :is(a, button) {
+  color: #fbf4e6;
+  text-shadow: none;
+}
+.caption b {
+  font-weight: 400;
+  font-size: 0.72em;
+  color: #ffd98a;
 }

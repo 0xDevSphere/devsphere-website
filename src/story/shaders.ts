@@ -94,16 +94,16 @@ void main(){ ivec2 q=ivec2(gl_FragCoord.xy); vec2 p=vec2(gl_FragCoord.x,uArt.y-g
 
 /** The last pass: copies the scene to the screen. Inside uRing (the raven's light) it prints the letters the scene is made of. */
 export const LETTERS = `#version 300 es
-precision highp float; out vec4 o; uniform sampler2D sScene,sFit,sFace; uniform vec2 uSize,uOut,uCell; uniform vec3 uRing; uniform float uNight; uniform ivec2 uCount; uniform vec4 uClear[4]; uniform vec3 uWave[4],uPaper; uniform int uN; // uCount: marks, letters
+precision highp float; out vec4 o; uniform sampler2D sScene,sFit,sFace; uniform vec2 uSize,uOut,uCell; uniform vec3 uRing; uniform float uNight; uniform ivec2 uCount; uniform vec4 uClear[4]; uniform vec3 uWave[4],uPaper; uniform int uN; uniform float uRot; // uCount: marks, letters
 float bayer(vec2 p){ ivec2 i=ivec2(p)&3; int v=i.x^i.y; return (float(((v&1)<<3)|((i.y&1)<<2)|(v&2)|((i.y&2)>>1))+.5)/16.; }
 vec3 px(vec2 p){ ivec2 i=clamp(ivec2(p),ivec2(0),ivec2(uSize)-1); return texelFetch(sScene,ivec2(i.x,int(uSize.y)-1-i.y),0).rgb; }
 void main(){ vec2 p=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut*uSize; vec4 c4=texelFetch(sScene,ivec2(int(p.x),int(uSize.y)-1-int(p.y)),0); vec3 c=c4.rgb; o=vec4(c,1);
-  // clearings: a calm ground for the words, its edge breaking up into letters, then into the picture
+  // clearings: a calm ground for the words; once the damage has begun (uRot) its edge breaks up into letters
   bool code=false; vec2 org=vec2(0);
   for(int i=0;i<uN;i++){ vec4 r=uClear[i]; vec2 k=floor((p-r.xy)/uCell), m=(k+.5)*uCell; float far=uWave[i].z-length(m+r.xy-uWave[i].xy); if(far<0.) continue;
     vec2 e=max(-m,m-r.zw)/uCell; float d=max(e.x,e.y), rag=fract(sin(dot(k,vec2(12.9898,78.233)))*43758.5453);
     if(d<-.5-rag*1.5&&far>uCell.x*(3.+rag*4.)){ o=vec4(mix(c,uPaper,.965),1); return; }
-    if(d<9.*rag*rag+.5){ code=true; org=r.xy; } }
+    if(uRot>0.&&d<9.*rag*rag+.5){ code=true; org=r.xy; } }
   if(c4.a<.75) return; // the raven stays in pixels
   p-=org; vec2 cell=floor(p/uCell); float d=1.-length((cell+.5)*uCell+org-uRing.xy)/uRing.z;
   if(!code&&d*5.<=bayer(cell)) return;

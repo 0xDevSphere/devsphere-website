@@ -2,20 +2,47 @@
 export type Line = [who: string, text: string];
 const R = "Raven";
 
-export const PROLOGUE: Line[] = [
-  [R, "Every light in this city is somebody’s commit. Hundreds of people, one small piece each."],
+export const AFTER: Line[] = [
+  [R, "This side is broken. The valley on the other side is not. When I am stuck here, I turn the world over."],
 ];
-export const FALL: Line[] = [
-  [R, "No. Someone forced a push. It wrote over everything."],
-  [R, "The city is forgetting itself. But my lantern still remembers."],
-];
-export const AFTER: Line[] = [[R, "Five commits held this place together. I will find them, and whoever did this."]];
+/** The one thing to do now. `turn` is said when it has to be done on the other side. */
+export const GOAL = {
+  workshops: {
+    go: "Bring back the pieces of the workshops",
+    roof: "One piece is up on a roof. Fly",
+    past: "Walk past the break",
+    turn: ["The street is broken here. The valley is not", "You are past the break. Go back"],
+  },
+  archive: {
+    go: "Each commit is in two halves, one in each world",
+    turn: ["The other halves are in the valley", "The other halves are in the city"],
+  },
+  oak: {
+    go: "Touch the signs: fork, commit, review, merge",
+    read: "Read the signs at the oak",
+    turn: ["These signs are broken. Read them in the valley", "Fork, commit, review, merge. Now do it in the city"],
+  },
+  arcade: {
+    go: "Win a game in the arcade",
+    light: "Light the old lamps",
+    turn: ["The arcade has no power. Its old lamps are in the valley", "The arcade has power again. Go back"],
+  },
+  crew: { go: "Meet the people who run the club", turn: ["The crew live in the valley", ""] },
+  pier: { go: "Somebody is still out on the pier", turn: ["", "The pier is back, in the city"] },
+};
+export const DARK: Line = [R, "No power. Its old lamps stand on the other side."];
 /** Said the first time she comes near a broken place. */
 export const INTRO: Record<string, Line> = {
-  workshops: [R, "The workshops. Three pieces of that commit are still here. One is up on a roof."],
-  archive: [R, "The archive keeps a window for each commit. Mind the bugs. My light scares them."],
-  oak: ["Owl", "A push with no review. That is how this began. Show me you know the right order."],
-  arcade: [R, "The arcade still has power. If I win a game, the street gets it back."],
+  workshops: [R, "The workshops. Three pieces of their commit are here, but the street between them is gone."],
+  archive: [
+    R,
+    "The archive. These commits were torn in two, half here and half in the valley. Mind the bugs. My light scares them.",
+  ],
+  oak: [
+    "Owl",
+    "A push with no review. That is how this began. Learn the right order in the valley, then show me here.",
+  ],
+  arcade: [R, "The arcade is dark. Both worlds hang on the same wire. Light one, and the other wakes up."],
   crew: [R, "The crew keep copies of everything. But they live on the other side. I have to turn the world over."],
 };
 /** What each saved commit tells about the push, in the order they are found. */
