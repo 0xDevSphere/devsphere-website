@@ -5,7 +5,7 @@
 | Product | DevSphere club website, version 2 |
 | Owner | Harshul Kala, Tech Lead, DevSphere |
 | Organisation | DevSphere, RV University |
-| Document version | 1.2, 26 December 2026 |
+| Document version | 1.3, 26 December 2026 |
 | Status | Built for desktop, tablet and phone, and running on Cloudflare at devsphere-web-web.kiseki-kiroku.workers.dev. Testing on real devices and the official launch are pending. |
 
 ## 1. Summary
@@ -136,6 +136,7 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 | N6 | Let the club add, remove, reorder and edit core team and founders, with photo, GitHub, LinkedIn, Instagram and X | Must | Done |
 | N8 | Turn an uploaded photo into a pixel portrait in the browser, without uploading the original | Must | Done |
 | N7 | Keep the admin panel closed to the public: password held on the server, limited tries, sign-in that expires | Must | Done. The club must set the live password |
+| N9 | Bring back any of the last ten saves from the admin panel | Should | Done |
 
 ### 5.8 Quality
 
@@ -184,7 +185,7 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 - **Scene:** WebGL 2. All scenery is drawn by code, so there are no large images to download.
 - **Portraits:** a script, or the admin panel in the browser, turns each photo into a 72-pixel portrait. Photos are not sent to any service.
 - **Content:** programs, questions, team, partners and quotes live in simple data files that can be edited without touching the design.
-- **Checks:** automated tests cover the puzzles, the time of day, the team cards, the questions, the story from start to finish, and the version without motion.
+- **Checks:** automated tests cover the puzzles, the time of day, the team cards, the questions, the story from start to finish, and the version without motion. The browser tests also run on GitHub after every push.
 
 ## 8. Privacy
 

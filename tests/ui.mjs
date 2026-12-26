@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const BASE = process.env.BASE_URL ?? "http://localhost:4321";
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome",
-  args: ["--enable-gpu", "--use-angle=gl-egl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"],
+  args: process.env.CI ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--enable-gpu", "--use-angle=gl-egl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"],
 });
 let failures = 0;
 const check = async (name, fn) => {
@@ -143,6 +143,14 @@ const valley = async () => {
   });
   await p.close();
   const q = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await ready(q);
+  await check("on phones the arcade opens at the top, with the machine in sight and Leave in reach", async () => {
+    for (const [width, height] of [[390, 844], [360, 640], [320, 568], [844, 390], [667, 375]]) {
+      const m = await open({ viewport: { width, height }, hasTouch: true, isMobile: true }); await ready(m); await m.evaluate(() => document.querySelector("#puzzles .card").scrollIntoView({ block: "center", behavior: "instant" })); await m.getByRole("button", { name: "Enter the arcade" }).tap(); await m.waitForFunction(() => window.__story.stats().inside === 1); await m.waitForTimeout(700);
+      const at = await m.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), c = r("#arcade .card"), l = r("#arcade .head button"); return { scrolled: document.querySelector("#arcade").scrollTop + document.querySelector("#arcade .card").scrollTop, room: innerWidth > innerHeight ? innerWidth - c.right : c.top, leave: l.top >= 0 && l.bottom <= innerHeight, below: c.bottom - innerHeight, wide: document.querySelector("#arcade .card").scrollWidth - document.querySelector("#arcade .card").clientWidth }; });
+      assert.equal(at.scrolled, 0); assert.ok(at.leave && at.room >= 50 && at.below < 1 && at.wide < 1, `${width}x${height} ${JSON.stringify(at)}`);
+      for (const t of ["git add .", "git commit", "git push"]) await m.locator("#arcade .moves button", { hasText: t }).tap(); assert.match(await m.locator("[data-says]").innerText(), /^Solved/); await m.getByRole("button", { name: "Leave" }).tap(); await m.waitForFunction(() => window.__story.stats().inside === 0); await m.close();
+    }
+  });
   await check("on a phone the board waits, burns as far as the finger scrolls, and an address bar that hides does not finish it", async () => {
     const m = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }); await ready(m);
     const to = async (f) => { await m.evaluate((f) => scrollTo({ top: 800 * f, behavior: "instant" }), f); await m.waitForTimeout(1500); return m.evaluate(() => ({ gone: document.querySelector(".board").hasAttribute("data-gone"), burning: !!document.querySelector(".sheet").style.maskImage })); };

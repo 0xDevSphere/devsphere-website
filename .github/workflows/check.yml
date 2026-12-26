@@ -1,0 +1,28 @@
+# Every push and pull request: the build, the puzzle rules, the page in Chrome and the admin panel.
+name: Checks
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+concurrency: { group: "checks-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { part: [desktop, phone, parts, clock, valley, world, sizes, fallbacks, admin] }
+    env: { BASE_URL: "http://localhost:8799", PART: "${{ matrix.part }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Start the built site with a password made up for this run
+        run: |
+          echo "ADMIN_PASSWORD=$(openssl rand -hex 16)" | tee .dev.vars dist/server/.dev.vars > /dev/null
+          nohup pnpm wrangler dev -c dist/server/wrangler.json --port 8799 > server.log 2>&1 &
+          curl -s --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null --fail "$BASE_URL/"
+      - run: if [ "$PART" = admin ]; then pnpm test:admin; else pnpm test:ui "$PART"; fi
+      - if: failure()
+        run: tail -50 server.log

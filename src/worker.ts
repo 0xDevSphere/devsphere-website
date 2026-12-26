@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { handle } from "@astrojs/cloudflare/handler";
 import type { Site } from "./lib/schema";
 
-const TRIES = 5, LOCK = 15 * 60e3, STAY = 12 * 3600e3;
+const TRIES = 5, LOCK = 15 * 60e3, STAY = 12 * 3600e3, KEEP = 10; // KEEP: earlier saves that can be brought back
 
 /** Everything the admin panel can change, plus its login sessions. One instance, so every read sees the last save. */
 export class Store extends DurableObject {
@@ -11,11 +11,14 @@ export class Store extends DurableObject {
   async write(site: Site) {
     const old = await this.read();
     if ((old?.version ?? 0) !== site.version) return null;
-    if (old) await this.ctx.storage.put("previous", old);
+    if (old) { await this.ctx.storage.put(`old:${String(old.version).padStart(8, "0")}`, { site: old, until: Date.now() }); const kept = [...(await this.ctx.storage.list({ prefix: "old:" })).keys()]; if (kept.length > KEEP) await this.ctx.storage.delete(kept.slice(0, kept.length - KEEP)); }
     const next = { ...site, version: site.version + 1 };
     await this.ctx.storage.put("site", next);
     return next;
   }
+
+  /** Earlier saves, newest first, each with the moment it was replaced. */
+  async history() { return [...(await this.ctx.storage.list<{ site: Site; until: number }>({ prefix: "old:" })).values()].reverse(); }
 
   // shortcut: replaced portraits are never deleted, tidy up if the store passes a few thousand photos
   putPhoto(id: string, png: Uint8Array) { return this.ctx.storage.put(`photo:${id}`, png); }

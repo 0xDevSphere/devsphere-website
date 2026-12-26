@@ -46,7 +46,7 @@ export function startPuzzles(box: HTMLElement, tell: (sel: number, won: boolean[
     level = l; past = [fresh(l)]; cut = new Set(); won = false; says.classList.remove("won");
     says.textContent = l.file ? "Press a line to take it out or put it back." : l.edited ? "On main. 1 file changed, not staged." : `On ${past[0].head}. Pick a command.`;
     moves.replaceChildren(...l.moves.map((m) => chip(m, () => { const res = run(past[past.length - 1], m, l.edited); if (res.repo !== past[past.length - 1]) past.push(res.repo); say("move"); show(); check(solved(l, res.repo), `${m}: ${res.says}`); })));
-    show(); say("pick");
+    show(); say("pick"); $(".card").scrollTop = 0;
   };
   tabs.forEach((t) => (t.onclick = () => start(LEVELS.find((l) => l.id === t.dataset.level)!)));
   $("[data-again]").onclick = () => start(level);

@@ -7,6 +7,8 @@
   "assets": { "binding": "ASSETS", "directory": "./dist", "not_found_handling": "404-page",
     // without this, browsers opening these get the 404 page: static files answer page visits first
     "run_worker_first": ["/", "/api/*", "/photo/*"] },
+  // the home page says how long it may be kept; everything under /api says no-store
+  "cache": { "enabled": true },
   // Events, team, notice and festival dates live here. Created by the first deploy.
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }]

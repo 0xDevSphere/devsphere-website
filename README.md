@@ -51,12 +51,14 @@ To see a certain moment, add it to the address: `?hour=21&season=autumn&festival
 
 | Command | What it does |
 |---|---|
-| `pnpm build` | Builds the site into `dist/` |
+| `pnpm build` | Checks the Git rules, then builds the site into `dist/` |
 | `pnpm test` | Checks the Git rules behind the puzzles |
 | `pnpm test:ui` | Drives the page in Chrome, including 136 screen sizes. Needs the site running |
 | `pnpm test:admin` | Signs in to the local admin panel, edits, and puts everything back. Needs the site running |
 
-Every push to `main` is built and published by Cloudflare.
+Every push to `main` is built and published by Cloudflare. If the Git rules or the build fail, nothing is published.
+The browser tests run on GitHub at the same time ([Checks](.github/workflows/check.yml)); they report a problem but do not hold back
+Cloudflare.
 
 ## Change what it says
 
@@ -75,3 +77,9 @@ Events, team, notices and festival dates are edited in the admin panel at `/admi
 | [DESIGN.md](DESIGN.md) | Colours, type and the rules of the world |
 
 Built with Astro on Cloudflare Workers. Sounds: [credits](public/sounds/CREDITS.md). Fonts: Jersey 10 and Familjen Grotesk (SIL OFL).
+
+## Licence
+
+Copyright 2026 DevSphere, RV University. The code is free software under the [GNU GPL](LICENSE), version 3 or later: you may use, change
+and share it, and if you share your version, its code must stay open under the same licence.
+Photos and portraits of members, the DevSphere name and logo, and partner logos are not included. The sounds and fonts keep their own licences.

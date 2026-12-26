@@ -10,9 +10,12 @@ import { spans } from "../lib/schema";
 export const prerender = false; // events, team and notice come from the admin panel
 
 const site = await settings();
-const [programs, voices, faq, partners, pages, live] = await Promise.all([
+const [programs, voices, faq, partners, pages, { live, sure }] = await Promise.all([
   ordered("programs"), ordered("testimonials"), ordered("faq"), ordered("partners"), getCollection("pages"), publicSite(),
 ]);
+// browsers ask every time; Cloudflare may answer from its copy (see forget() in lib/store.ts). Never keep a page made while the store was down.
+Astro.response.headers.set("Cache-Control", "no-cache");
+if (sure) Astro.response.headers.set("Cloudflare-CDN-Cache-Control", "public, max-age=60, stale-while-revalidate=3600");
 const { team } = live, feasts = spans(live.festivals);
 const data = JSON.stringify({ events: live.events, notice: live.notice, feasts }).replaceAll("<", "\\u003c");
 const docs = await Promise.all(pages.map(async (p) => ({ id: p.id === "apprenticeship" ? "apprentice-guide" : p.id.split("/").pop()!, title: p.data.title, deck: p.data.deck, Content: (await render(p)).Content })));
@@ -352,11 +355,11 @@ const menu = [["Programs", "#programs"], ["Events", "#calendar"], ["Apprenticesh
   const sound = startSound(() => window.__story?.place(), [...document.querySelectorAll<HTMLElement>("[data-sound]")]); window.__sound = sound;
   let last: Parameters<Story["arcade"]> | undefined;
   const puzzles = startPuzzles($<HTMLElement>("#arcade"), (...a) => { last = a; window.__story?.arcade(...a); if (a[2] === "win") window.__story?.cheer(); sound.blip(a[2]); });
-  const arcade = $<HTMLDialogElement>("#arcade"); new MutationObserver(() => window.__story?.enter(arcade.open)).observe(arcade, { attributeFilter: ["open"] });
+  const arcade = $<HTMLDialogElement>("#arcade"); new MutationObserver(() => { if (arcade.open) arcade.querySelector(".card")!.scrollTop = 0; window.__story?.enter(arcade.open); }).observe(arcade, { attributeFilter: ["open"] });
   // what can be pressed in the picture: a machine, the arcade's door, the raven
   const spot = (e: MouseEvent) => {
     const s = window.__story, { clientX: x, clientY: y } = e; if (!s || root.classList.contains("welcome") || e.composedPath().some((n) => n instanceof Element && n.matches(".card, .board, .house, .cloth, header, footer, dialog:not(#arcade)"))) return null;
-    const i = s.machineAt(x, y); return i >= 0 ? () => puzzles.pick(i) : s.ravenAt(x, y) ? s.poke : s.doorAt(x, y) ? () => open("arcade") : null;
+    const i = s.machineAt(x, y - document.querySelector("#valley")!.getBoundingClientRect().top); /* on phones the picture sits higher while the arcade is open */ return i >= 0 ? () => puzzles.pick(i) : s.ravenAt(x, y) ? s.poke : s.doorAt(x, y) ? () => open("arcade") : null;
   };
   document.addEventListener("click", (e) => spot(e)?.());
   document.addEventListener("pointermove", (e) => { root.style.cursor = spot(e) ? "pointer" : ""; }, { passive: true });

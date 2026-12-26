@@ -122,7 +122,16 @@ import Base from "../layouts/Base.astro";
     return el("div", { className: "item" }, el("div", { className: "row" }, el("span", { className: "name" }, f.name), tick(f, "on", "Dress the site for it")), el("div", { className: "fields" }, el("label", { className: "f s2" }, el("span", {}, "Next date"), c), days("before", "Start this many days before"), days("after", "Keep for this many days after")));
   })];
 
-  const TABS: [string, () => HTMLElement[]][] = [["Events", events], ["Team", team], ["Notice", notice], ["Festivals", festivals]];
+  /** Earlier saves. Pressing one only loads it here; nothing changes on the site until Save. */
+  let earlier: { site: Site; until: number }[] | null = null;
+  const history = () => {
+    if (!earlier) { call("/api/history").then((r) => { if (r.status === 401) return start(); if (!r.ok) return tell(r.data.error, true); earlier = r.data; if (tab === 4) draw(); }); return [hint("Loading…")]; }
+    const when = (t: number) => new Date(t).toLocaleString("en", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }), many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
+    return [hint(earlier.length ? "Saved something by mistake? The last ten versions are kept here. Load one, look at it in the other tabs, then press Save." : "Nothing here yet. Each time you save, the version before it is kept here."),
+      ...earlier.map((h) => el("div", { className: "item shut" }, el("div", { className: "row" }, el("span", { className: "name" }, `Before ${when(h.until)}`), el("span", {}, `${many(h.site.team.length, "person", "people")}, ${many(h.site.events.length, "event", "events")}`),
+        btn("Load this version", () => { if (dirty()) return tell("Save or undo your changes first.", true); site = { ...structuredClone(h.site), version: site.version }; draw(); tell(dirty() ? "Earlier version loaded. Press Save to put it on the site." : "That is the same as what is on the site now."); }, "", `Load the version before ${when(h.until)}`))))];
+  };
+  const TABS: [string, () => HTMLElement[]][] = [["Events", events], ["Team", team], ["Notice", notice], ["Festivals", festivals], ["Earlier saves", history]];
   function draw() {
     tabs.replaceChildren(...TABS.map(([t], i) => el("button", { type: "button", role: "tab", "aria-selected": i === tab, "aria-controls": "panel", onclick: () => { tab = i; draw(); } }, t)));
     panel.replaceChildren(...TABS[tab][1]()); tell();
@@ -139,7 +148,7 @@ import Base from "../layouts/Base.astro";
   });
   save.addEventListener("click", async () => {
     save.disabled = true; tell("Saving…"); const sent = JSON.stringify(site), r = await call("/api/site", "PUT", sent);
-    if (r.ok) { site.version = r.data.version; clean = JSON.stringify({ ...JSON.parse(sent), version: r.data.version }); if (dirty()) return tell(); return tell("Saved. The site shows it now."); }
+    if (r.ok) { site.version = r.data.version; earlier = null; clean = JSON.stringify({ ...JSON.parse(sent), version: r.data.version }); if (dirty()) return tell(); return tell("Saved. The site shows it now."); }
     if (r.status === 401) return start();
     if (r.data.path) { const path: (string | number)[] = r.data.path, t = { events: 0, team: 1, notice: 2, festivals: 3 }[String(path[0])] ?? tab; tab = t; const row = path[0] === "events" || path[0] === "team" ? site[path[0]][Number(path[1])] : null; if (row) shown.add(row.id); draw(); const bad = panel.querySelector<HTMLElement>(`[data-path="${path.slice(0, 3).join(".")}"]`); bad?.classList.add("bad"); bad?.focus(); const name = bad?.parentElement?.querySelector("span")?.textContent; tell(`Not saved. Check "${name ?? path.join(" ")}": ${name === "Name" || name === "Position" ? "it cannot be empty" : /link|address|GitHub|LinkedIn|Instagram|Twitter|Goes/.test(name ?? "") ? "use a full address that starts with https://" : r.data.error}.`, true); return; }
     tell(r.data.error, true);

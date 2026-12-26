@@ -124,7 +124,7 @@ section { min-height: 200svh; display: flex; align-items: center; padding-block:
 #arcade[open] { display: flex; outline: none; } #arcade .card { width: min(720px, 60vw); margin: auto auto auto 0; animation: pop .3s steps(5) .55s both; } @keyframes pop { from { transform: scale(0); } } #arcade .head { position: static; padding: 0; background: none; color: inherit; }
 html:has(#arcade[open]) { overflow: hidden; } html:has(#arcade[open]) :is(header.top, main, footer) { visibility: hidden; }
 .levels, .moves { display: flex; flex-wrap: wrap; gap: 8px; }
-.levels button { min-height: 44px; padding: 2px 14px 5px; font: 400 23px/1 var(--pixel); background: var(--alt); border-bottom: 5px solid var(--alt-edge); } .levels button:hover { background: var(--hover); }
+.levels button { min-height: 44px; padding: 2px 14px 5px; font: 400 23px/1 var(--pixel); background: var(--alt); border-bottom: 5px solid var(--alt-edge); } .levels button:not([aria-pressed="true"]):hover { background: var(--hover); }
 .levels .won { border-color: var(--straw); } .levels [aria-pressed="true"] { background: #28325a; color: #fbf4e6; } [data-sky="night"] .levels [aria-pressed="true"] { background: var(--ink); color: #28325a; }
 .goal { font-size: 1.16rem; font-weight: 700; }
 .graphs { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 10px; } .graphs figure { min-height: 160px; padding: 10px 14px; background: #1d2750; color: #f7eedd; } .graphs [data-aim] { background: #2f3d6e; } .graphs figure[hidden] { display: none; }
@@ -132,7 +132,7 @@ html:has(#arcade[open]) { overflow: hidden; } html:has(#arcade[open]) :is(header
 .graphs path { fill: none; stroke: #f0c04f; stroke-width: 4; } .graphs path.l1 { stroke: #8fd6dd; } .graphs rect { fill: #f0c04f; stroke: #fffaf0; stroke-width: 3; } .graphs rect.l1 { fill: #8fd6dd; } .graphs rect.k-bad { fill: #a83a63; } .graphs rect.k-undo { fill: #b9c1e0; } .graphs path.x { stroke: #1d2750; stroke-width: 2.5; } .graphs text { fill: #f7eedd; font: 400 17px var(--pixel); }
 .line { display: block; width: 100%; min-height: 32px; padding: 2px 10px; text-align: left; white-space: pre; font: 400 22px/1.1 var(--pixel); color: #f7eedd; } .line:hover { background: #35417a; } .line[aria-pressed="true"] { color: #8c95bd; text-decoration: line-through; }
 output { display: block; min-height: 2.9em; padding: 10px 14px; font-weight: 600; background: var(--alt); border-left: 8px solid var(--alt-edge); } output.won { border-color: var(--straw); }
-.moves { min-height: 50px; } .moves button { min-height: 48px; padding: 2px 16px 5px; font: 400 25px/1 var(--pixel); color: #28325a; background: #e2b23c; border-bottom: 5px solid #a9802a; } .moves button:hover { background: #f3cd6b; } .moves button:active { transform: translateY(3px); }
+.moves { min-height: 50px; } #arcade .moves:empty { display: none; } .moves button { min-height: 48px; padding: 2px 16px 5px; font: 400 25px/1 var(--pixel); color: #28325a; background: #e2b23c; border-bottom: 5px solid #a9802a; } .moves button:hover { background: #f3cd6b; } .moves button:active { transform: translateY(3px); }
 .tools { display: flex; gap: 22px; } .tools button { min-height: 44px; }
 .award { padding-top: 16px; border-top: 2px solid var(--line); } .award label { font-weight: 700; } .award form > div, .award > div:not(.done) { display: flex; gap: 10px; margin-top: 8px; } .award input { flex: 1; min-width: 0; padding: 0 14px; font: inherit; color: var(--ink); background: var(--alt); border: 0; border-bottom: 5px solid var(--alt-edge); } .award canvas { display: block; width: 100%; margin: 16px 0; image-rendering: pixelated; }
 .faq .card { width: min(600px, 100%); }
@@ -174,7 +174,12 @@ header.top::before { content: ""; position: absolute; inset: calc(-14px - env(sa
 #loader canvas { width: min(84vw, 608px); image-rendering: pixelated; } #loader p { margin-top: 18px; font: 400 44px/1 var(--pixel); }
 /* tall screens: the scene on top, the words below it. The same rule is STACK in src/story/index.ts */
 @media (max-aspect-ratio: 1/1) and (max-width: 1100px), (max-width: 480px) {
-  #arcade { padding: 50svh 16px 24px; } #arcade .card { width: min(680px, 100%); margin: 0 auto auto; }
+  /* the game is a panel at the bottom; the picture moves up, so the machine and the raven stay in sight above it */
+  html.story:has(#arcade[open]) #valley { transform: translateY(-36svh); transition: transform .4s steps(6) .3s; }
+  #arcade { padding: 0; overflow: hidden; } #arcade .card { width: min(680px, 100%); max-height: max(66svh, min(100svh - 56px, 660px)); margin: auto auto 0; padding: 0 16px calc(12px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; transform-origin: bottom; } #arcade .card > * + * { margin-top: 10px; }
+  #arcade .head { position: sticky; top: 0; z-index: 1; margin-bottom: -4px; padding: 10px 0 6px; background: var(--paper); } #arcade .head h2 { font-size: 32px; white-space: nowrap; } #arcade .goal { font-size: 1.05rem; line-height: 1.35; } #arcade output { padding-block: 8px; min-height: 0; line-height: 1.4; }
+  #arcade .levels { gap: 6px; } #arcade .levels button { padding-inline: 8px; font-size: 21px; } #arcade .moves { position: sticky; bottom: 0; gap: 6px; padding-block: 4px; background: var(--paper); } #arcade .moves button { padding-inline: 8px; font-size: 23px; }
+  .graphs { grid-auto-flow: row; gap: 6px; } .graphs figure { display: grid; grid-template-columns: 52px 1fr; align-items: center; min-height: 0; padding: 4px 12px; } .graphs svg { height: 86px; } .graphs:has([data-aim][hidden]) figure:not([hidden]) { display: block; min-width: 0; }
   section { align-items: flex-end; padding-block: 74svh 50svh; } .card, .track .card, .voices .card, .mid .card, .faq .card { width: min(680px, 100%); margin-inline: auto; }
   .hero { align-items: flex-start; padding-block: calc(78px + env(safe-area-inset-top)) 0; min-height: 120svh; }
   .board, .board[data-stand] { position: relative; top: auto; width: 100%; transform: none !important; } .cap { display: none; } .page { margin: 0; padding: 0; background: none; border: 0; outline: 0; box-shadow: none; }
@@ -184,7 +189,7 @@ header.top::before { content: ""; position: absolute; inset: calc(-14px - env(sa
   .story .cloth { width: min(200px, 44vw); padding: 8px 10px 11px; font-size: 21px; } .say { font-size: 22px; }
   .team { padding-block: 66svh 30svh; } .last { min-height: 130svh; } footer { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 }
-@media (max-width: 600px) { .graphs { grid-auto-flow: row; } .graphs figure { min-height: 0; } .graphs svg { height: 96px; } .moves button, .levels button { flex: 1 1 auto; } .award > div:not(.done) { flex-wrap: wrap; } .award input { min-height: 50px; flex-basis: 100%; } .line { font-size: 19px; padding-inline: 4px; } .house ul { gap: 12px; } .person h4 { font-size: 25px; } .dial .btn, .acts .btn { font-size: 25px; } }
+@media (max-width: 600px) { .moves button, .levels button { flex: 1 1 auto; } .award > div:not(.done) { flex-wrap: wrap; } .award input { min-height: 50px; flex-basis: 100%; } .line { font-size: 19px; padding-inline: 4px; } .house ul { gap: 12px; } .person h4 { font-size: 25px; } .dial .btn, .acts .btn { font-size: 25px; } }
 @media (max-width: 1100px) { .line { min-height: 40px; } }
 /* phones on their side: less air around everything */
 @media (min-aspect-ratio: 1/1) and (max-height: 560px) and (min-width: 481px) { section { min-height: 230svh; padding-block: 76px; } .hero { min-height: 100svh; } .board { width: 54vw; } .cap { height: 9px; background-size: 100% 18px; } .page { padding: 8px 14px 10px; border-width: 8px; } .lead { margin-top: 6px; font-size: .95rem; line-height: 1.35; } .board .acts { margin-top: 8px; } .board h1 { font-size: clamp(26px, 4.4vw, 42px); } .card, .track .card, .voices .card, .faq .card { width: min(56vw, 560px); } .mid .card { width: min(72vw, 560px); } .story .cloth { width: 200px; font-size: 20px; padding: 7px 10px 9px; } .say { font-size: 20px; max-width: 220px; } h2 { font-size: 42px; } }
@@ -210,3 +215,13 @@ header.top::before { content: ""; position: absolute; inset: calc(-14px - env(sa
 @media (max-height: 760px) and (min-aspect-ratio: 1/1) { .tune select { flex-basis: 128px; padding-inline: 10px 2px; } .tune select:last-child { flex-basis: 160px; max-width: 170px; } }
 [data-sky="night"]:not([data-fest="halloween"]) .board { --wood: #55425f; --wood-lit: #75607c; --wood-dark: #2a2140; }
 @media (min-aspect-ratio: 1/1) and (max-height: 340px) and (min-width: 481px) { .page { padding-block: 4px 6px; border-width: 6px; } .board .acts { margin-top: 4px; } .lead { margin-top: 2px; } }
+/* a short phone: lower graphs, so more fits above the commands */
+@media (max-width: 480px) and (max-height: 700px) { #arcade .graphs svg { height: 52px; } #arcade .levels { flex-wrap: nowrap; gap: 4px; } #arcade .levels button { flex: 1 1 auto; padding-inline: 2px; font-size: 18px; line-height: .9; } #arcade .line { font-size: 18px; } #arcade .tools button { min-height: 40px; } }
+/* the arcade on a phone held sideways: puzzles and Leave on top, commands always at the bottom, the machine beside it */
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) and (min-width: 481px) {
+  #arcade { padding: 6px var(--gut); overflow: hidden; } #arcade .card { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px 10px; width: min(620px, 76vw); max-height: calc(100svh - 12px); padding: 0 14px; overflow-y: auto; overscroll-behavior: contain; }
+  #arcade .card > * { grid-column: 1 / -1; min-width: 0; margin: 0; } #arcade .card > :is(.levels, .head) { position: sticky; top: 0; z-index: 1; align-self: stretch; padding: 6px 0 2px; background: var(--paper); } #arcade .card > .levels { grid-area: 1 / 1 / 2 / 3; flex-wrap: nowrap; gap: 4px; } #arcade .card > .head { grid-area: 1 / 3; }
+  #arcade .head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #arcade .levels button { flex: 1 1 auto; padding-inline: 4px; font-size: 18px; line-height: .9; } #arcade .head .btn { min-height: 44px; padding-inline: 10px; font-size: 21px; }
+  #arcade .goal { font-size: 1rem; line-height: 1.3; } #arcade .graphs figure { min-height: 0; padding: 4px 12px; } #arcade .graphs svg { height: 72px; } #arcade output { min-height: 0; padding-block: 4px; line-height: 1.35; }
+  #arcade .card > :is(.moves, .tools) { position: sticky; bottom: 0; align-self: stretch; align-items: center; padding: 2px 0 6px; background: var(--paper); } #arcade .card > .moves { grid-column: 1; gap: 5px; } #arcade .card > .tools { grid-column: 2 / -1; gap: 12px; } #arcade .moves:empty + .tools { grid-column: 1 / -1; } #arcade .moves button { min-height: 44px; padding-inline: 9px; font-size: 20px; }
+}

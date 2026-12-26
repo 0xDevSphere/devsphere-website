@@ -1,4 +1,4 @@
-import { env } from "cloudflare:workers";
+import { cache, env } from "cloudflare:workers";
 import { ordered } from "./site";
 import festivals from "../content/data/festivals.json";
 import { siteSchema, type Site } from "./schema";
@@ -15,7 +15,9 @@ async function builtIn(): Promise<Site> {
 }
 export const adminSite = async () => (await store().read()) ?? builtIn();
 /** For the public page: a store problem must never take the page down. */
-export const publicSite = () => adminSite().catch((e) => { console.error("store", e); return builtIn(); });
+export const publicSite = async () => { try { return { live: await adminSite(), sure: true }; } catch (e) { console.error("store", e); return { live: await builtIn(), sure: false }; } };
+/** Cloudflare keeps the home page near visitors; a save throws that copy away, so changes still show at once. */
+export const forget = async () => { try { await cache.purge({ purgeEverything: true }); } catch (e) { console.error("purge", e); } }; // the save already worked: at worst the old copy stays for about a minute. The local server has no purge and no copy.
 
 const COOKIE = "devsphere_admin";
 type Ctx = { cookies: import("astro").AstroCookies; request: Request; url: URL };
