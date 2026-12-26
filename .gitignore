@@ -28,3 +28,6 @@ pnpm-debug.log*
 # left from the Cloudflare version; holds a password
 .dev.vars*
 .wrangler/
+
+# Python
+__pycache__/

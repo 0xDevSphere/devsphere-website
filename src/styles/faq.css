@@ -1,5 +1,5 @@
 .faq .card {
-  width: min(600px, 100%);
+  width: min(42rem, 100%);
 }
 .faq details {
   margin: 0;
@@ -14,7 +14,7 @@ summary {
   align-items: center;
   gap: 16px;
   min-height: 58px;
-  font: 400 27px/1 var(--pixel);
+  font: 400 30px/1 var(--pixel);
   cursor: pointer;
   list-style: none;
 }

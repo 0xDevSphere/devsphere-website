@@ -1,4 +1,5 @@
-// A tiny pixel painter: whole px only. A colour starting with "!" is a lamp: it lights up as night falls.
+// A tiny pixel painter: whole px only. A colour starting with "!" is a lamp: it lights up as night falls. SHADOW darkens what is under it.
+export const SHADOW = "~000000";
 export type Pt = [number, number];
 type Shade = string | ((x: number, y: number) => string | undefined);
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -8,7 +9,7 @@ export const hash = (n: number) => {
   return s - Math.floor(s);
 };
 export const ramp = (r: string[], v: number, x = 0, y = 0) =>
-  r[Math.max(0, Math.min(r.length - 1, Math.floor(v * r.length + (bayer(x, y) - 0.5) * 0.9)))];
+  r[Math.max(0, Math.min(r.length - 1, Math.floor(v * r.length + (bayer(x, y) - 0.5) * 0.45)))];
 const cache = new Map<string, number[]>();
 /** Halloween: every lamp burns red. Set before painting. */
 export const mood = { cursed: false };
@@ -20,10 +21,10 @@ const rgba = (c: string) => {
   const id = mood.cursed ? `x${c}` : c;
   let v = cache.get(id);
   if (!v) {
-    const h = c.replace("!", "#").replace("##", "#");
+    const h = c.replace(/[!~]/, "#").replace("##", "#");
     v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     if (mood.cursed && c[0] === "!") v = blood(v);
-    v.push(c[0] === "!" ? 180 : 255);
+    v.push(c[0] === "!" ? 180 : c === SHADOW ? 90 : 255);
     cache.set(id, v);
   }
   return v;
@@ -93,7 +94,7 @@ export class Art {
   }
   /** Words in Jersey 10, crisp at 10 px and its multiples. The font must be loaded. Returns the width. */
   text(s: string, x: number, y: number, size: number, c: string, centre = false) {
-    const g = new OffscreenCanvas(s.length * size + 4, size * 2).getContext("2d")!;
+    const g = new OffscreenCanvas(s.length * size + 4, size * 2).getContext("2d", { willReadFrequently: true })!;
     g.font = `${size}px "Jersey 10"`;
     g.textBaseline = "top";
     g.fillText(s, 0, 0);

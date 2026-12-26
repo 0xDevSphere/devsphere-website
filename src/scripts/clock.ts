@@ -19,13 +19,6 @@ const tell = () => {
   hands[1].style.transform = `rotate(${(m % 60) * 6}deg)`;
   if (!window.__story) root.dataset.sky = h < 5.6 || h >= 18.3 ? "night" : "day";
   dress.now = window.__today(new Date());
-  const s = window.__story,
-    lit = $<HTMLElement>(".lit"),
-    n = s ? s.lamps() : 0;
-  if (s) {
-    lit.hidden = false;
-    lit.lastElementChild!.textContent = `${n} of 13 lamps lit`;
-  }
 };
 const GREET: Record<string, string> = {
     christmas: "Merry Christmas!",
@@ -42,7 +35,7 @@ const wear = () => {
   dress.fest = fest.value === "auto" ? null : fest.value;
   const f = dress.fest ?? dress.now.fest;
   hello.textContent =
-    f === "halloween" ? "The lamps went out. Stay close to me." : GREET[f] ? `${GREET[f]} ${plain}` : plain;
+    f === "halloween" ? "The lights went out. Stay close to me." : GREET[f] ? `${GREET[f]} ${plain}` : plain;
   if (!window.__story) {
     root.dataset.season = dress.season ?? dress.now.season;
     root.dataset.fest = f;

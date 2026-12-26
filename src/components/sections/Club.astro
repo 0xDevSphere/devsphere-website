@@ -1,0 +1,158 @@
+---
+import type { Site } from "../../lib/schema";
+import { documents, ordered, settings } from "../../lib/site";
+import Icon from "../Icon.astro";
+import Links from "../Links.astro";
+// Everything about the club on one plain sheet, for anyone who would rather read than play.
+type Props = { live: Site };
+const { live } = Astro.props;
+const site = await settings();
+const [programs, faq, voices, partners, docs] = await Promise.all([
+  ordered("programs"),
+  ordered("faq"),
+  ordered("testimonials"),
+  ordered("partners"),
+  documents(),
+]);
+const steps = [
+  ["Fork", "Any member can apply with one form."],
+  ["Commit", "Real tasks with a mentor, matched to what you want to learn."],
+  ["Review", "Every task earns points. The best work is featured each month."],
+  ["Merge", "After three months, apply for the core team."],
+];
+const groups = [
+  ["core", "Core team"],
+  ["advisor", "Founders and advisors"],
+] as const;
+---
+
+<dialog id="club" aria-labelledby="club-t">
+  <form method="dialog">
+    <button aria-label="Close">
+      <Icon name="close" />
+    </button>
+  </form>
+  <h2 id="club-t">About DevSphere</h2>
+  <p class="lead">{site.description}</p>
+  <p class="acts">
+    <a class="btn" href={site.joinForm} target="_blank" rel="noopener">
+      Join DevSphere
+    </a>
+    <button type="button" class="btn alt" data-open="events">
+      What’s on
+    </button>
+  </p>
+  <p class="small">
+    One form, two minutes. No fee and no entrance test. We never ask for money:{" "}
+    <a class="linkish" href="/safety/scam-warning" data-open="scam-warning">
+      Scam warning
+    </a>
+  </p>
+
+  <h3>What we do</h3>
+  <dl>
+    {programs.map((p) => (
+      <div>
+        <dt>{p.data.title}</dt>
+        <dd>
+          {p.data.body}
+          <ul>
+            {p.data.points.map((x) => (
+              <li>{x}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    ))}
+  </dl>
+
+  <h3>Apprenticeship</h3>
+  <p>Three months of real tasks with a mentor.</p>
+  <dl>
+    {steps.map(([t, d]) => (
+      <div>
+        <dt>{t}</dt>
+        <dd>{d}</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="acts">
+    <a class="btn alt" href={site.apprenticeForm} target="_blank" rel="noopener">
+      Apply as an apprentice
+    </a>
+    <a class="linkish" href="/apprenticeship" data-open="apprentice-guide">
+      How it works
+    </a>
+  </p>
+
+  {groups.map(([g, label]) => (
+    <>
+      <h3>{label}</h3>
+      <ul class="crew">
+        {live.team
+          .filter((m) => m.group === g)
+          .map((m) => (
+            <li>
+              {m.photo && <img src={m.photo} alt="" width="72" height="72" loading="lazy" />}
+              <div>
+                <button type="button" data-open={`who-${m.id}`}>
+                  {m.name}
+                </button>
+                <p>{m.role}</p>
+                <Links person={m} />
+              </div>
+            </li>
+          ))}
+      </ul>
+    </>
+  ))}
+
+  <h3>What members say</h3>
+  {voices.map((v) => (
+    <figure>
+      <blockquote>“{v.data.quote}”</blockquote>
+      <figcaption>
+        {v.data.name}, {v.data.cohort}
+      </figcaption>
+    </figure>
+  ))}
+
+  <h3>Questions</h3>
+  {faq.map((f) => (
+    <details name="club-faq">
+      <summary>
+        {f.data.question}
+        <Icon name="plus" />
+      </summary>
+      <p>{f.data.answer}</p>
+    </details>
+  ))}
+
+  <h3>Supported by</h3>
+  <ul class="logos">
+    {partners.map((p) => (
+      <li>
+        <img src={p.data.logo} alt={p.data.name} loading="lazy" />
+      </li>
+    ))}
+  </ul>
+
+  <h3>Write to us</h3>
+  <p class="acts">
+    <a class="linkish" href={`mailto:${site.email}`}>
+      {site.email}
+    </a>
+    {site.socials.map((s) => (
+      <a class="linkish" href={s.href} target="_blank" rel="noopener">
+        {s.label}
+      </a>
+    ))}
+    {docs
+      .filter((d) => !["apprentice-guide", "scam-warning"].includes(d.id))
+      .map((d) => (
+        <a class="linkish" href={d.path} data-open={d.id}>
+          {d.title}
+        </a>
+      ))}
+  </p>
+</dialog>

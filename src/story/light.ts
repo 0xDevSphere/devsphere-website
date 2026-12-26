@@ -12,7 +12,7 @@ const key = (top: string, mid: string, low: string, haze: string, light: number[
   night: [night],
   sc: rgb(sc),
 });
-export const NIGHT = key("#1d2c5c", "#36508c", "#7480b4", "#4d5f98", [0.56, 0.62, 0.88], 1, "#f3f0e2");
+export const NIGHT = key("#10183a", "#1d2a58", "#3d4c82", "#2c3a6c", [0.44, 0.48, 0.7], 1, "#efe8d0");
 const DAWN = key("#7f9fc4", "#dcc3cb", "#ffe0bd", "#e3c8cc", [0.96, 0.89, 0.92], 0.3, "#fff0cc");
 const DAY = key("#78afcf", "#b0d5e0", "#eef0e4", "#cbdfe6", [1.03, 1.03, 1.0], 0, "#fffbe8");
 const LATE = key("#7fa9cb", "#c8d5da", "#f8e8c2", "#dfdccf", [1.04, 0.99, 0.92], 0, "#fff0bd");

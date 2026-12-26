@@ -3,6 +3,7 @@ import { $, live, root } from "./page";
 import "./owl";
 import "./balloon";
 import "./menus";
+import "./portraits";
 import { open } from "./dialogs";
 import { celebrate } from "./clock";
 import { catchUp } from "./arcade";

@@ -12,8 +12,6 @@
   place-items: center;
   width: 46px;
   height: 46px;
-  background: var(--alt);
-  border-bottom: 5px solid var(--alt-edge);
 }
 .month button:hover {
   background: var(--hover);
@@ -28,7 +26,7 @@
   grid-template-columns: repeat(7, 1fr);
   gap: 5px;
   text-align: center;
-  font: 400 23px/1 var(--pixel);
+  font: 400 27px/1 var(--pixel);
 }
 .week {
   color: var(--soft);
@@ -39,9 +37,8 @@
 .days time {
   display: grid;
   place-items: center;
-  min-height: 42px;
+  min-height: 46px;
   padding-bottom: 3px;
-  background: var(--alt);
 }
 .days .feast {
   background: var(--straw);
@@ -61,9 +58,6 @@
 }
 .calendar [data-list] .none {
   display: block;
-}
-.calendar [data-list] .event::before {
-  background: #a83a63;
 }
 .calendar [data-list] a,
 .calendar [data-list] strong {

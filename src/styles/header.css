@@ -1,8 +1,8 @@
 header.top {
   position: fixed;
   top: calc(14px + env(safe-area-inset-top));
-  left: calc(var(--gut) + env(safe-area-inset-left));
-  right: calc(var(--gut) + env(safe-area-inset-right));
+  left: calc(max(var(--gut), 50% - 740px) + env(safe-area-inset-left)); /* in line with .wrap */
+  right: calc(max(var(--gut), 50% - 740px) + env(safe-area-inset-right));
   z-index: 20;
   display: flex;
   justify-content: space-between;
@@ -17,15 +17,16 @@ header.top > * {
   align-items: center;
   gap: 12px;
   height: 50px;
-  padding: 0 16px 3px 12px;
+  padding: 0 16px 0 6px;
   background: var(--night);
   color: #fbf4e6;
   font: 400 31px/1 var(--pixel);
   text-decoration: none;
 }
-.logo svg {
-  width: 30px;
-  height: 32px;
+.logo img {
+  display: block;
+  width: 40px;
+  height: 40px;
 }
 .tools-top {
   display: flex;
@@ -159,33 +160,92 @@ header.top > * {
 .small-only {
   display: none;
 }
-.lit {
+.quests {
+  position: relative;
+  display: none;
+  margin-right: auto;
+}
+.story .quests {
+  display: block;
+}
+.quests > summary {
   display: flex;
   align-items: center;
   gap: 9px;
-  height: 50px;
-  margin-right: auto;
+  min-height: 50px;
   padding: 0 14px 3px;
   font: 400 24px/1 var(--pixel);
   color: #fbf4e6;
-  background: #1d2750;
+  background: var(--night);
 }
-.lit svg {
-  width: 20px;
-  height: 28px;
+.quests > summary svg {
+  width: 21px;
+  height: 25px;
+  color: #f0c04f;
+  transform: none !important;
 }
-.lit[hidden] {
+.quests > summary:hover,
+.quests[open] > summary {
+  color: #fbf4e6;
+  background: var(--wood);
+}
+.quests.fresh > summary {
+  color: #28325a;
+  background: #f0c04f;
+}
+.quests.fresh > summary svg {
+  color: #28325a;
+}
+.log {
+  position: absolute;
+  left: 0;
+  top: 58px;
+  width: min(340px, calc(100vw - 24px));
+  padding: 8px 12px 12px;
+  background: var(--paper);
+}
+.log a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 8px 2px;
+  font: 400 25px/1 var(--pixel);
+  text-decoration: none;
+}
+.log a:hover {
+  background: var(--alt);
+}
+.log i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 4px solid var(--ink);
+}
+.log i svg {
+  width: 14px;
+  height: 14px;
+  visibility: hidden;
+}
+.log .won i {
+  color: #28325a;
+  background: #e2b23c;
+}
+.log .won i svg {
+  visibility: visible;
+}
+.log .won [data-name] {
+  color: var(--soft);
+}
+.prize {
   display: none;
+  padding: 8px 8px 0;
+  font-weight: 600;
 }
-@media (max-width: 1420px) {
-  .lit {
-    display: none;
-  }
-}
-@media (max-width: 1180px) and (min-width: 700px) {
-  .lit:not([hidden]) {
-    display: flex;
-  }
+.all .prize {
+  display: block;
 }
 .menu {
   display: none;
@@ -214,9 +274,16 @@ header.top > * {
     padding-inline: 8px 11px;
     gap: 7px;
   }
-  .logo svg {
-    width: 30px;
-    height: 25px;
+  .logo img {
+    width: 34px;
+    height: 34px;
+  }
+  .quests .word {
+    display: none;
+  }
+  .quests > summary {
+    padding-inline: 8px;
+    gap: 6px;
   }
   .clock time {
     display: none;
@@ -239,9 +306,12 @@ header.top > * {
   .logo {
     font-size: 22px;
   }
-  .logo svg {
-    width: 24px;
-    height: 20px;
+  .logo img {
+    width: 28px;
+    height: 28px;
+  }
+  .quests [data-count] {
+    display: none;
   }
   .tools-top summary,
   .tools-top .join {
@@ -251,5 +321,24 @@ header.top > * {
   .clock svg {
     width: 28px;
     height: 28px;
+  }
+}
+@media (max-width: 430px) {
+  .quests [data-count] {
+    display: none;
+  }
+  .quests > summary {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 345px) {
+  .story .quests {
+    display: none;
+  }
+}
+/* between a phone and a tablet the flag and the count are enough */
+@media (max-width: 680px) {
+  .quests .word {
+    display: none;
   }
 }

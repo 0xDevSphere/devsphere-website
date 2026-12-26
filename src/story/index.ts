@@ -1,5 +1,5 @@
 import { startNotice } from "./notice";
-import { Art, hash, mood } from "./paint";
+import { Art, hash, mood, SHADOW } from "./paint";
 import * as W0 from "./world";
 import { beak, headroom, idle, lantern, owl, ravenFlying, ravenPerched, type Pose } from "./birds";
 
@@ -17,7 +17,9 @@ import {
   rgb,
   type Hour,
 } from "./light";
-import { GLOW, GROUND, SKY, SPRITE, VS } from "./shaders";
+import { GROUND, SKY, SPRITE, VS } from "./shaders";
+import { startLetters, type Clearing } from "./letters";
+import { facing, startLamplight } from "./lamplight";
 
 export { clock24, dress, hourNow };
 
@@ -106,13 +108,12 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
   };
   const pSky = program(SKY),
     pGround = program(GROUND),
-    pSprite = program(SPRITE),
-    pGlow = program(GLOW);
+    pSprite = program(SPRITE);
   gl.bindVertexArray(gl.createVertexArray());
   const upload = (a: Art, tile = false): Tex => {
     const t = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, a.w, a.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, a.d);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, a.w, a.h * 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, facing(a, tile));
     for (const [k, v] of [
       [gl.TEXTURE_MIN_FILTER, gl.NEAREST],
       [gl.TEXTURE_MAG_FILTER, gl.NEAREST],
@@ -124,6 +125,12 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
   };
   progress(0.15);
   await breathe();
+
+  await document.fonts.load('20px "Jersey 10"', "A");
+  const letters = startLetters(gl, program),
+    lamplight = startLamplight(gl, program),
+    ring = { x: 0, y: 0, r: 0 }, // the raven's light, where the scene shows its letters
+    allLetters = new URLSearchParams(location.search).get("letters") === "all"; // an experiment: ?letters=all prints the whole scene
 
   // sizes: one art px is `px` CSS px, always whole
   let px = 3,
@@ -147,15 +154,15 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     H = Math.ceil(high0 / px);
     ground = narrow ? Math.round(H * 0.6) : H - Math.round(Math.min(H * 0.17, 60)); // tall screens: the scene sits above the text
     rise = Math.round(narrow ? Math.min(H * 0.2, 92) : H * 0.3);
-    POLE = Math.round(Math.max(64, Math.min(132, ground * (narrow ? 0.32 : 0.5))));
-    canvas.width = W;
-    canvas.height = H;
+    POLE = Math.round(Math.max(64, Math.min(132, narrow ? ground * 0.32 : Math.min(ground * 0.5, ground - 152)))); // room above the raven for its words
+    canvas.width = W * 2; // two px for each art px: enough for the letters, and no more to fill
+    canvas.height = H * 2;
+    lamplight.size(W, H);
     canvas.style.width = `${W * px}px`;
     canvas.style.height = `${H * px}px`;
   };
   size();
 
-  await document.fonts.load('20px "Jersey 10"', "A");
   const paintAs = () => {
     W0.look.fest = dress.fest ?? dress.now.fest;
     mood.cursed = W0.look.fest === "halloween";
@@ -556,6 +563,8 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     el.dataset.on = "1";
   };
   const ROWS = [13, 9.5, 7, 5.2, 3.9, 2.9, 2.2, 1.65, 1.3]; // how far away each line of trees and houses stands
+  let key = [0.6, -0.8]; // towards the sun or the moon
+  const homes: number[][] = []; // the lamps and windows of the countryside, gathered while it is drawn
   const use = (p: Prog) => {
     P = p;
     gl.useProgram(p.p);
@@ -563,7 +572,11 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     gl.uniform1f(p.u("uNight"), hour.night[0]);
     gl.uniform1f(p.u("uT"), clock);
     gl.uniform1f(p.u("uG"), ground);
-    if (p === pSprite) gl.uniform1f(p.u("uOn"), 1);
+    if (p === pSprite) {
+      gl.uniform1f(p.u("uOn"), 1);
+      gl.uniform1f(p.u("uRim"), -1);
+      gl.uniform2f(p.u("uKey"), key[0], key[1]);
+    }
   };
   const power = (v: number) => gl.uniform1f(P.u("uOn"), v);
   const quad = (x: number, y: number, w: number, h: number, u = 0, v = 0, uw = 1, vh = 1) => {
@@ -708,9 +721,8 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     lit += ((stop === LAST && (home || lit > 0.5) ? 1 : 0) - lit) * Math.min(1, dt * 1.6);
     if (lit < 0.002) lit = 0;
 
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, W, H);
-    gl.disable(gl.BLEND);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); // only shadows are see-through
     use(pSky);
     gl.uniform3fv(P.u("uTop"), hour.top);
     gl.uniform3fv(P.u("uMid"), hour.mid);
@@ -724,11 +736,13 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
           : ((now - SUNSET + 24) % 24) / (24 - SUNSET + SUNRISE);
     gl.uniform3f(
       P.u("uSun"),
-      Math.round(W * (sun ? 0.1 + 0.8 * u0 : 0.55 + 0.38 * u0)),
+      Math.round(W * (sun ? 0.1 + 0.8 * u0 : 0.86 + 0.1 * u0)), // the moon keeps to the edge, clear of the raven and its words
       Math.round(hor + 14 - Math.sin(Math.PI * u0) * (hor * 0.84)),
       Math.round(Math.min(H, 300) * (sun ? 0.055 : mood.cursed ? 0.12 : 0.062)),
     );
     gl.uniform1f(P.u("uPhase"), sun ? -1 : mood.cursed ? 0.5 : W0.look.fest === "eid" ? 0.12 : moonPhase());
+    key = [W * 0.5 < W * (sun ? 0.1 + 0.8 * u0 : 0.86) ? 0.75 : -0.75, -0.66];
+    homes.length = 0;
     gl.uniform1f(P.u("uStar"), Math.max(0, hour.night[0] * 1.6 - 0.75));
     quad(0, 0, W, H);
 
@@ -792,12 +806,12 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       }
     }
     // clouds: big and quick overhead, small and slow near the horizon
-    for (let k = 0; k < 15; k++) {
-      const far = 1 - k / 14,
-        n = k < 5 ? "cloudD" : k < 9 ? "cloudC" : k < 13 ? "cloudB" : "cloudA",
+    for (let k = 0; k < 8; k++) {
+      const far = 1 - k / 7,
+        n = k < 3 ? "cloudD" : k < 6 ? "cloudC" : k < 7 ? "cloudB" : "cloudA",
         c = art[n],
         span = W + 420;
-      air(0.08 + far * 0.5, 0);
+      air(Math.min(0.9, 0.08 + far * 0.5 + hour.night[0] * 0.42), 0);
       sprite(
         c,
         ((((hash(k) * span + clock * (0.5 + 2.4 * (1 - far)) - cam * (0.015 + 0.07 * (1 - far))) % span) + span) %
@@ -853,7 +867,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
         );
     }
     strip(13, 60);
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; k < (hour.night[0] > 0.5 ? 0 : 1); k++) {
       const all = W + 160,
         u = ((((clock * (17 + k * 9) + k * 300 - cam * 0.2) % all) + all) % all) - 60;
       power((clock + k) % 1 < 0.5 ? 1 : 0.3);
@@ -878,7 +892,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     // trees, houses, mills, animals and street lamps, line by line towards us. More windows are lit the further the raven has come.
     const shed = FALLS[W0.look.fest]?.[1] ?? FALLS[W0.look.season]?.[1] ?? null,
       fogs = mood.cursed ? 0.3 : 0,
-      got = Math.max(0.04, at / LAST),
+      got = 0.45 + 0.55 * (at / LAST), // homes are awake; more light up the further the raven has come
       wind = (X: number) => (Math.sin(clock * 1.3 + X * 0.011) > 0.55 ? 1 : 0);
     for (const [r, z] of ROWS.entries()) {
       if (r) strip(z, ROWS[r - 1]);
@@ -893,16 +907,18 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
         const n = hash(k * 3.1 + r * 71),
           X = (k + 0.8 * hash(k + r * 37)) * gap,
           Z = z * (1 + 0.1 * hash(k * 1.7 + r));
-        if (!free(X, Z, 26) || hash(Math.floor(X / 330) + r * 13) > (z < 2 ? 0.42 : 0.68)) continue;
+        if (!free(X, Z, 26) || hash(Math.floor(X / 330) + r * 13) > (z < 2 ? 0.36 : 0.52)) continue; // groves with open ground between them
         const x = W / 2 + (X - mid) / Z,
           y = feet(X, Z);
         if (n > 0.87 && z > 1.5) {
           const w = Math.round(104 / z),
             kd = Math.floor(n * 1000) % 3,
             c = cached(`h${w}${kd}`, () => W0.snowy(W0.cottage(w, kd), z < 4 ? 2 : 1));
-          power(hash(k * 5 + r) < got ? 1 : 0);
+          const awake = hash(k * 5 + r) < got;
+          power(awake ? 1 : 0);
           sprite(c, x - c.w / 2, y - c.h + 2);
           power(1);
+          if (z < 6 && awake && x > -60 && x < W + 60) homes.push([x, y - w * 0.18, w * 1.1, 1 - fog(z)]);
           if (z < 5.5)
             for (let q = 0; q < 3; q++) {
               const u = (clock * 0.17 + q / 3 + n * 9) % 1,
@@ -1004,11 +1020,13 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       const lz = z * 1.02,
         lh = Math.round(56 / lz),
         c = cached(`l${lh}`, () => W0.streetlamp(lh));
-      for (let k = Math.floor((mid - W * lz) / step) - 1; k <= Math.ceil((mid + W * lz) / step); k++)
-        for (const d of [-24, 24]) {
+      for (let k = Math.floor((mid - W * lz) / step) - 1; r % 2 && k <= Math.ceil((mid + W * lz) / step); k++)
+        for (const d of [r % 4 === 1 ? -24 : 24]) {
+          // one lamp at a time, on alternate sides of the road
           const X = (k + 0.5) * step + 70 * Math.sin(lz * 0.62) + d;
-          power(k < at - 0.3 ? 1 : 0);
-          sprite(c, W / 2 + (X - mid) / lz - 4, feet(X, lz) - lh);
+          const x = W / 2 + (X - mid) / lz;
+          sprite(c, x - 4, feet(X, lz) - lh);
+          if (z < 6 && x > -60 && x < W + 60) homes.push([x, feet(X, lz) - lh + 2, lh * 1.3, 1 - fog(lz)]);
         }
       power(1);
     }
@@ -1033,7 +1051,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
         sprite(art.branch, sx(x) + SP / 2 - 5, base - POLE + 32);
       }
       power(1);
-      for (let q = 1; q < 6; q++) {
+      for (let q = 1; q < 6; q += 2) {
         const h =
           W0.look.fest &&
           cachedOr(`hang${W0.look.fest}${(k * 5 + q) % 12}`, () =>
@@ -1056,7 +1074,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       sprite(
         cached(`s${q.art.w}`, () => {
           const a = new Art(q.art.w + 20, 9);
-          a.oval(a.w / 2, 4.5, a.w / 2, 4.5, (i, j) => ((i + j) % 2 ? "#54496e" : undefined));
+          a.oval(a.w / 2, 4.5, a.w / 2, 4.5, SHADOW);
           return a;
         }),
         sx(q.x) - q.art.w / 2 - 4,
@@ -1069,10 +1087,16 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       for (let k = Math.floor(cam / 86) - 1; k <= (cam + W) / 86 + 1; k++) {
         const g = (((k * 7) % 12) + 12) % 12,
           t = cachedOr(`stand${W0.look.fest}${g}`, () => W0.standing(W0.look.fest, g));
-        if (t && (W0.look.fest === "diwali" || hash(k + 3) > 0.45))
-          sprite(t, sx(k * 86 + hash(k) * 40), base + 3 - t.h + 2);
+        if (t && (W0.look.fest === "diwali" || hash(k + 3) > 0.55)) {
+          const x = sx(k * 86 + hash(k) * 40);
+          if (!things.some((q) => Math.abs(sx(q.x) - x) < q.art.w / 2 + t.w / 2)) sprite(t, x, base + 3 - t.h + 2); // never in front of a building
+        }
       }
-    if (lit > 0.3) sprite(art.lamp, sx(tower) - 7, base - tall + 15);
+    if (lit > 0.3) {
+      gl.uniform1f(P.u("uRim"), 0); // stays in pixels, like the raven
+      sprite(art.lamp, sx(tower) - 7, base - tall + 15);
+      gl.uniform1f(P.u("uRim"), -1);
+    }
     for (const [x, up] of [[step + W * (narrow ? 0.5 : 0.27) + 36, 128]])
       for (let k = 0; k < 6; k++) {
         const u = (clock * 0.13 + k / 6) % 1;
@@ -1273,6 +1297,11 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
           sprite(art[`emote${hi ? 0 : Math.floor(hash(c * 5 + k) * 5)}`], x - 7, yy - h - 15);
       }
     }
+    gl.uniform3fv(
+      P.u("uLight"),
+      hour.light.map((v) => 0.7 + v * 0.3),
+    );
+    gl.uniform1f(P.u("uRim"), 0.75 * hour.night[0]);
     const o = wears(),
       up = o.hat ? headroom(lead) : 0,
       q = idle(clock - hero.since),
@@ -1326,6 +1355,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
         by,
       );
     }
+    gl.uniform1f(P.u("uRim"), -1);
     // landing: fire leaps from the lantern to every lamp of the place, and they catch
     {
       const u = (clock - hero.since) / 0.8;
@@ -1363,37 +1393,57 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     }
     gl.uniform3fv(
       P.u("uLight"),
-      hour.light.map((v) => v * 0.8),
-    );
+      hour.light.map((v) => v * (0.8 - 0.35 * hour.night[0])),
+    ); // the nearest plants are a dark edge to the picture
     air(0.04, 0);
     tile(art.reeds, H - 34 + Math.round(my * 0.6), 1.25);
 
     glow(
-      lamps
-        .filter(([x, , r, i]) => on[i] > 0.02 && sx(x) > -r && sx(x) < W + r)
-        .map(([x, up, r, i]) => [sx(x), base - up, r * on[i]]),
+      [
+        ...lamps
+          .filter(([x, , r, i]) => on[i] > 0.02 && sx(x) > -r && sx(x) < W + r)
+          .map(([x, up, r, i]) => [sx(x), base - up, r * 1.25 * on[i], 1]),
+        ...Array.from({ length: Math.ceil(W / SP) + 2 }, (_, k) => perch[0].x + (first + k) * SP)
+          .filter((x) => hero.x >= x - 2 && sx(x) > -60 && sx(x) < W + 60)
+          .map((x) => [sx(x), base - POLE + 4, 44, 1]),
+        ...homes,
+      ],
       hour.night[0],
+      hour.light,
       bx + sw,
       soulY,
       lit < 0.3 ? 0.9 + 0.1 * Math.sin(clock * 9) : 0,
       lit,
+      false,
     );
   }
-  function glow(at: number[][], night: number, x: number, y: number, soul: number, beacon: number) {
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE);
-    use(pGlow);
-    gl.uniform1f(P.u("uNight"), night); // screen: never burns out
-    const seen = at.slice(0, 24);
-    gl.uniform1i(P.u("uN"), seen.length);
-    if (seen.length) gl.uniform3fv(P.u("uLamp"), seen.flat());
-    gl.uniform3fv(P.u("uWarm"), mood.cursed ? [1, 0.16, 0.18] : [1, 0.74, 0.36]);
-    gl.uniform3fv(P.u("uCold"), mood.cursed ? [1, 0.12, 0.14] : [0.16, 0.86, 0.9]);
-    gl.uniform3f(P.u("uBeacon"), tower - cam, ground + 6 - tall + 23, 0);
-    gl.uniform1f(P.u("uLit"), beacon);
-    gl.uniform3f(P.u("uSoul"), x, y, soul);
-    quad(0, 0, W, H);
-    gl.disable(gl.BLEND);
+  function glow(
+    at: number[][],
+    night: number,
+    amb: number[],
+    x: number,
+    y: number,
+    soul: number,
+    beacon: number,
+    cut: boolean,
+  ) {
+    const top = [tower - cam, ground + 6 - tall + 23, 0];
+    lamplight.light(
+      {
+        at,
+        night,
+        amb,
+        warm: mood.cursed ? [1, 0.2, 0.2] : [1, 0.68, 0.34],
+        cold: mood.cursed ? [1, 0.12, 0.14] : [0.22, 0.86, 0.9],
+        soul: [x, y, soul],
+        beacon: top,
+        lit: beacon,
+        time: clock,
+      },
+      cut,
+    );
+    if (beacon > 0.3) Object.assign(ring, { x: top[0], y: top[1], r: 64 * beacon });
+    else Object.assign(ring, { x, y, r: soul ? (narrow ? 32 : 40) : 0 });
   }
 
   // inside the arcade: five machines in a row. The raven flies to the one being played and works the keys.
@@ -1428,7 +1478,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     for (let k = Math.floor(-fx / GAP) - 1; k * GAP + fx < W + 40; k++) {
       const x = X(k * GAP + GAP / 2);
       sprite(art.ceiling, x - 13, narrow ? 34 : 0);
-      lampsIn.push([x, narrow ? 72 : 38, 62]);
+      lampsIn.push([x, narrow ? 72 : 38, 84, 1]);
     }
     for (let i = 0; i < 5; i++) {
       const now2 = i === room.sel && !busy2,
@@ -1438,7 +1488,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       power(room.won[i] || now2 ? 1 : 0.12);
       sprite(c, X(machine(i)) - 35, floor + 10 - c.h);
       power(1);
-      if (room.won[i] || now2) lampsIn.push([X(machine(i)), floor - 72, 46]);
+      if (room.won[i] || now2) lampsIn.push([X(machine(i)), floor - 72, 60, 1]);
       if (i !== room.sel) {
         const q = (clock + i * 1.7) % 4;
         sprite(
@@ -1489,12 +1539,64 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
         d < 0,
       );
     }
-    glow(lampsIn, 0.9, X(room.x) - 48 + lw / 2, floor + 8 - lw * 0.5, 0.9, 0);
+    glow(lampsIn, 0.9, [0.8, 0.78, 0.94], X(room.x) - 48 + lw / 2, floor + 8 - lw * 0.5, 0.9, 0, true);
   }
   /** One frame: the valley, the arcade, or the arcade opening out of its own door. */
   function draw(dt: number) {
     const want = entered ? 1 : 0;
     inside += Math.sign(want - inside) * Math.min(Math.abs(want - inside), dt * 1.5);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, lamplight.target);
+    gl.viewport(0, 0, W, H);
+    drawScene(dt);
+    letters.print(
+      lamplight,
+      W,
+      H,
+      ring.x,
+      ring.y,
+      allLetters ? 9999 : ring.r,
+      px < 3 ? 4 : 3,
+      inside > 0.5 ? 1 : hour.night[0],
+      clearings(dt),
+      paper,
+    );
+  }
+  // the words of the page: where they stand, the raven's light clears the picture for them
+  const places = [...document.querySelectorAll<HTMLElement>("main .card, .house, #arcade .card")].map((el) => ({
+    el,
+    open: 0,
+    from: [0, 0],
+  }));
+  let paper = [1, 1, 1],
+    paperOf = "";
+  function clearings(dt: number) {
+    const key = `${root.dataset.sky}${root.dataset.fest}`,
+      out: Clearing[] = [];
+    if (key !== paperOf) {
+      paperOf = key;
+      paper = rgb(getComputedStyle(root).getPropertyValue("--paper").trim());
+    }
+    for (const q of places) {
+      const b = q.el.getBoundingClientRect(),
+        seen = b.width > 1 && b.bottom > 0 && b.top < innerHeight * 0.97 && !root.classList.contains("welcome");
+      if (!seen) {
+        if (q.open) delete q.el.dataset.lit;
+        q.open = 0;
+        continue;
+      }
+      const r = narrow
+          ? { x: -40, y: b.top / px, w: W + 80, h: b.height / px + (q.el.matches(".house") ? 0 : 60) }
+          : { x: b.left / px, y: b.top / px, w: b.width / px, h: b.height / px },
+        near = (v: number, a: number, l: number) => Math.max(a, Math.min(a + l, v));
+      if (!q.open) q.from = [near(ring.x, r.x, r.w) - r.x, near(ring.y, r.y, r.h) - r.y]; // the light comes from the raven's side
+      q.open = Math.min(1, q.open + dt / 0.6);
+      if (q.open > 0.3) q.el.dataset.lit = "";
+      const far = Math.hypot(Math.max(q.from[0], r.w - q.from[0]), Math.max(q.from[1], r.h - q.from[1])) + 90;
+      out.push({ ...r, wave: [r.x + q.from[0], r.y + q.from[1], q.open >= 1 ? 1e5 : far * q.open] });
+    }
+    return out;
+  }
+  function drawScene(dt: number) {
     if (inside < 1) frame(dt);
     else {
       clock += dt;
@@ -1610,7 +1712,11 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     },
     /** For the sound: where the visitor is. */
     place: () => ({ hour: now, inside, stop: Math.round(at), season: W0.look.season, fest: W0.look.fest }),
-    lamps: () => on.filter((v) => v > 0.5).length,
+    /** Flies to the next stop. */
+    next: () => {
+      const p = path.find((q) => q.i === Math.round(at) + 1);
+      if (p) scrollTo({ top: p.y - innerHeight / 2, behavior: "smooth" });
+    },
     cheer: () => {
       party = nod = clock;
       for (const b of birds) if (Math.abs(b.x - cam - W / 2) < W) b.away ||= 0.001;
@@ -1629,6 +1735,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       on: on.filter((v) => v > 0.9).length,
       hour: +now.toFixed(2),
       inside: +inside.toFixed(2),
+      letters: Math.round(ring.r),
       season: W0.look.season,
       fest: W0.look.fest,
     }),

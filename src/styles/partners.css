@@ -1,5 +1,5 @@
 .mid .card {
-  width: min(680px, 100%);
+  width: min(56rem, 100%);
 }
 .logos {
   display: grid;
@@ -11,7 +11,10 @@
   place-items: center;
   height: 104px;
   padding: 14px 20px;
-  background: var(--night);
+}
+/* the logos are white files; by day they are printed dark */
+html:not([data-sky="night"]) .logos img {
+  filter: brightness(0) opacity(0.8);
 }
 .logos img {
   width: 100%;

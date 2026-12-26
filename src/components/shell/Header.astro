@@ -11,6 +11,13 @@ const menu = [
   ["Arcade", "#puzzles"],
   ["Team", "#team"],
   ["FAQ", "#faq"],
+]; // each quest is ticked off in src/scripts/quests.ts
+const quests = [
+  ["wake", "Press the raven", "#main"],
+  ["win", "Beat a Git puzzle", "#puzzles"],
+  ["meet", "Meet someone on the team", "#team"],
+  ["ask", "Ask the owl a question", "#faq"],
+  ["fly", "Fly to the last tower", "#join"],
 ];
 ---
 
@@ -19,14 +26,30 @@ const menu = [
     <Logo />
     DevSphere
   </a>
-  <p class="lit" aria-hidden="true" hidden>
-    <svg viewBox="0 0 10 14" shape-rendering="crispEdges">
-      <path fill="#7381a8" d="M4 0h2v1h1v2h1v1h1v1H1V4h1V3h1V1h1zM1 5h8v9H1z" />
-      <path fill="#3fbfc6" d="M2 6h6v6H2z" />
-      <path fill="#e8fffc" d="M4 8h2v4H4z" />
-    </svg>
-    <span></span>
-  </p>
+  <details class="quests">
+    <summary aria-label="Quests">
+      <Icon name="flag" />
+      <span class="word">Quests</span>
+      <span data-count></span>
+    </summary>
+    <div class="log">
+      <ul>
+        {quests.map(([id, name, href]) => (
+          <li data-quest={id}>
+            <a href={href}>
+              <i>
+                <Icon name="tick" />
+              </i>
+              <span data-name>{name}</span>
+              <span class="sr" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="prize">All done. You already know your way around, so come and build with us.</p>
+    </div>
+    <p class="sr" role="status"></p>
+  </details>
   <div class="tools-top">
     <nav class="nav" aria-label="Main">
       {menu.map(([t, h]) => (

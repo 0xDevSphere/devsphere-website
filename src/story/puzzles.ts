@@ -59,6 +59,54 @@ function draw(r: Repo): string {
   return `<svg viewBox="0 0 ${Math.max(238, x(r.commits.length) + 30)} 104" role="img" aria-label="${r.commits.filter((c) => live.has(c.id)).length} commits; ${Object.keys(r.branches).join(", ")}">${s}</svg>`;
 }
 
+/** Paints a contribution card on a 320 x 180 canvas and returns it as a large picture to save. */
+export async function paintCard(c: HTMLCanvasElement, who: string, line: string, day: string) {
+  const g = c.getContext("2d")!;
+  await document.fonts.load("20px 'Jersey 10'");
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = "#28325a";
+  g.fillRect(0, 0, 320, 180);
+  g.fillStyle = "#fbf4e6";
+  g.fillRect(6, 6, 308, 168);
+  g.fillStyle = "#b7d0dc";
+  g.fillRect(6, 6, 104, 168);
+  const pic = (a: Art, x: number, y: number) => {
+    const t = document.createElement("canvas");
+    t.width = a.w;
+    t.height = a.h;
+    t.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(a.d), a.w, a.h), 0, 0);
+    g.drawImage(t, x, y);
+  };
+  pic(ravenPerched(72, { hero: true }), 10, 72);
+  pic(lantern(17, 1), 70, 91);
+  g.fillStyle = "#28325a";
+  g.fillRect(6, 135, 104, 2);
+  const words = (s: string, y: number, size: number, col: string) => {
+    g.fillStyle = col;
+    do g.font = `${size}px "Jersey 10"`;
+    while (g.measureText(s).width > 186 && --size > 8);
+    g.fillText(s, 122, y);
+  };
+  words("DevSphere, RV University", 32, 20, "#2f6f86");
+  words(`@${who}`, 66, 36, "#28325a");
+  words(line, 90, 20, "#28325a");
+  words(day, 160, 20, "#55608a");
+  for (let i = 0; i < 5; i++) {
+    g.fillStyle = "#28325a";
+    g.fillRect(122 + i * 30, 108, 18, 18);
+    if (i) g.fillRect(110 + i * 30, 116, 12, 2);
+    g.fillStyle = "#e2b23c";
+    g.fillRect(125 + i * 30, 111, 12, 12);
+  }
+  const big = document.createElement("canvas");
+  big.width = 1280;
+  big.height = 720;
+  const b = big.getContext("2d")!;
+  b.imageSmoothingEnabled = false;
+  b.drawImage(c, 0, 0, 1280, 720);
+  return big.toDataURL("image/png");
+}
+
 export function startPuzzles(
   box: HTMLElement,
   tell: (sel: number, won: boolean[], did: "pick" | "move" | "win") => void,
@@ -171,53 +219,14 @@ export function startPuzzles(
   award.onsubmit = async (e) => {
     e.preventDefault(); // nothing is sent: the card is drawn here, and the visitor mails it themselves
     const who = $<HTMLInputElement>("#gh").value.trim(),
-      c = $<HTMLCanvasElement>(".award canvas"),
-      g = c.getContext("2d")!,
       day = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-    await document.fonts.load("20px 'Jersey 10'");
-    g.imageSmoothingEnabled = false;
-    g.fillStyle = "#28325a";
-    g.fillRect(0, 0, 320, 180);
-    g.fillStyle = "#fbf4e6";
-    g.fillRect(6, 6, 308, 168);
-    g.fillStyle = "#b7d0dc";
-    g.fillRect(6, 6, 104, 168);
-    const pic = (a: Art, x: number, y: number) => {
-      const t = document.createElement("canvas");
-      t.width = a.w;
-      t.height = a.h;
-      t.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(a.d), a.w, a.h), 0, 0);
-      g.drawImage(t, x, y);
-    };
-    pic(ravenPerched(72, { hero: true }), 10, 72);
-    pic(lantern(17, 1), 70, 91);
-    g.fillStyle = "#28325a";
-    g.fillRect(6, 135, 104, 2);
-    const words = (s: string, y: number, size: number, col: string) => {
-      g.fillStyle = col;
-      do g.font = `${size}px "Jersey 10"`;
-      while (g.measureText(s).width > 186 && --size > 8);
-      g.fillText(s, 122, y);
-    };
-    words("DevSphere, RV University", 32, 20, "#2f6f86");
-    words(`@${who}`, 66, 36, "#28325a");
-    words("solved all five Git puzzles", 90, 20, "#28325a");
-    words(day, 160, 20, "#55608a");
-    LEVELS.forEach((_, i) => {
-      g.fillStyle = "#28325a";
-      g.fillRect(122 + i * 30, 108, 18, 18);
-      if (i) g.fillRect(110 + i * 30, 116, 12, 2);
-      g.fillStyle = "#e2b23c";
-      g.fillRect(125 + i * 30, 111, 12, 12);
-    });
+    $<HTMLAnchorElement>("[data-save]").href = await paintCard(
+      $<HTMLCanvasElement>(".award canvas"),
+      who,
+      "solved all five Git puzzles",
+      day,
+    );
     $(".done").hidden = false;
-    const big = document.createElement("canvas");
-    big.width = 1280;
-    big.height = 720;
-    const b = big.getContext("2d")!;
-    b.imageSmoothingEnabled = false;
-    b.drawImage(c, 0, 0, 1280, 720);
-    $<HTMLAnchorElement>("[data-save]").href = big.toDataURL("image/png");
     // Gmail in the browser first: mailto does nothing for visitors who have no mail app set up
     const claim = $<HTMLAnchorElement>("[data-claim]"),
       to = claim.dataset.mail!,

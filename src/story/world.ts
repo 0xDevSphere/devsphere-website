@@ -1,4 +1,4 @@
-import { Art, bayer, hash, mood, ramp } from "./paint";
+import { Art, SHADOW, bayer, hash, mood, ramp } from "./paint";
 
 const WOOD = ["#4b3d55", "#6b566a", "#8b7280", "#ae9596", "#cfbbb0"],
   STONE = ["#5c6485", "#7a84a3", "#9da8bf", "#c3cbd6", "#e2e4e4"];
@@ -371,10 +371,10 @@ export function oak(): Art {
 export function books(): Art {
   const a = new Art(104, 66);
   [
-    [6, 90, SLATE],
-    [12, 84, STONE],
-    [2, 92, STRAW],
-    [14, 76, CREAM],
+    [6, 90, ["#1d2447", "", "#28325a", "", "#465a85"]],
+    [12, 84, ["#3a1b33", "", "#6d2f4c", "", "#a8587a"]],
+    [2, 92, ["#1b3a48", "", "#2a566a", "", "#5f9bb2"]],
+    [14, 76, ["#2b1d2c", "", "#4b3642", "", "#8d6658"]],
   ].forEach(([x, w, r], i) => {
     const X = x as number,
       Wd = w as number,
@@ -393,7 +393,7 @@ export function books(): Art {
               ? c[4]
               : c[2],
     );
-    a.text(["GIT", "FAQ", "README", "DOCS"][i], X + 18, y - 3, 20, i ? INK : c[4]);
+    a.text(["GIT", "FAQ", "README", "DOCS"][i], X + 18, y - 3, 20, CREAM[4]); // light on dark: they are meant to be read
   });
   return a;
 }
@@ -531,8 +531,7 @@ export function lattice(w: number, h: number, beacon: boolean): Art {
 }
 
 // ---- depth: the same few things painted at the exact size of each distance, never scaled
-const shade = (a: Art, cx: number, y: number, r: number) =>
-  a.oval(cx, y, r, Math.max(1, r * 0.22), (i, j) => ((i + j) % 2 ? "#5a4f74" : undefined));
+const shade = (a: Art, cx: number, y: number, r: number) => a.oval(cx, y, r, Math.max(1, r * 0.22), SHADOW);
 export function tree(h: number, kind: number): Art {
   const round = kind === 2,
     w = Math.max(3, Math.round(h * (round ? 0.72 : 0.5))),
@@ -598,7 +597,7 @@ export function tree(h: number, kind: number): Art {
         }
       };
       b(c, h * 0.74, h * 0.26, 1.57, 4);
-      glow(18, 0.12, 0.55, w * 0.8);
+      glow(8, 0.12, 0.55, w * 0.8);
       return a;
     }
     for (const [x, y, r] of [
@@ -608,10 +607,10 @@ export function tree(h: number, kind: number): Art {
       [0.02, 0.54, 0.24],
     ])
       a.oval(c + x * h, y * h, r * h, r * h * 0.92, (i, j) => {
-        const n = hash(Math.floor(i / 3) * 13 + Math.floor(j / 2) * 57 + seed);
+        const n = hash(Math.floor(i / 4) * 13 + Math.floor(j / 3) * 57 + seed);
         return ramp(L, 0.72 - ((i - c + (j - h * 0.3) * 1.3) / h) * 0.7 + (n - 0.5) * 0.35, i, j);
       });
-    glow(22, 0.12, 0.66, w * 0.8);
+    glow(9, 0.12, 0.66, w * 0.8);
     return a;
   }
   const L = mood.cursed
@@ -635,7 +634,7 @@ export function tree(h: number, kind: number): Art {
           : ramp(L, 0.68 - (x / (half + 1)) * 0.42 - k * 0.34 + (hash(x * 3 + y * 17 + seed) - 0.5) * 0.16, x, y),
       );
   }
-  glow(20, 0.12, 0.86, w * 0.75);
+  glow(9, 0.12, 0.86, w * 0.75);
   return a;
 }
 export function cottage(w: number, kind: number): Art {
@@ -1252,7 +1251,7 @@ export function person(h: number, f: number, look0: number, act: Act = "walk"): 
       const [x, y] = p[p.length - 1];
       a.rect(c + (x - 0.6) * u, Y(y - 0.6), 2.6 * u, 2.6 * u, sk);
     };
-  a.oval(c, up + h, 7 * u, 1.6 * u, (i, j) => ((i + j) % 2 ? "#54496e" : undefined));
+  a.oval(c, up + h, 7 * u, 1.6 * u, SHADOW);
   if (mood.cursed) {
     // the hooded ones
     const s = Math.sin(f * 1.57) * 1.2;

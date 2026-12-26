@@ -1,5 +1,6 @@
 /* Halloween: the page goes dark with the valley. Bone for words and the button, blood for what matters. */
 [data-fest="halloween"][data-sky="night"] {
+  color-scheme: only dark;
   --ink: #e8dcc8;
   --soft: #a8968c;
   --paper: #140e18;
@@ -14,15 +15,8 @@
   --hover: #3d2840;
   --sky: #07050d;
 }
-[data-fest="halloween"] :is(.logo, .lit, .term, .term summary, .graphs figure) {
+[data-fest="halloween"] :is(.logo, .quests:not(.fresh) > summary, .graphs figure) {
   background: #1c1220;
-}
-[data-fest="halloween"] .term[open] summary,
-[data-fest="halloween"] .term summary:hover {
-  background: #3a1420;
-}
-[data-fest="halloween"] :is(.term summary::before, .term[open] summary::before) {
-  color: #ff7a72;
 }
 [data-fest="halloween"] .btn:not(.alt),
 [data-fest="halloween"] .tools-top .join {
@@ -35,39 +29,31 @@
   background: #fff6e4;
 }
 [data-fest="halloween"] .say {
+  --box: #140e18;
+  --rim: #7d1a2a;
   color: #e8dcc8;
-  background: #140e18;
-  border-color: #7d1a2a;
 }
-[data-fest="halloween"] .say::after {
-  filter: brightness(0.12);
+[data-fest="halloween"] .say::before {
+  color: #e8dcc8;
 }
 [data-fest="halloween"] .cloth {
   background: #5a0f1e;
   border-color: #2a0810;
 }
-[data-fest="halloween"] {
+[data-fest="halloween"][data-sky] {
   --wood: #35253a;
   --wood-lit: #4d3850;
   --wood-dark: #0b0810;
 }
-[data-fest="halloween"][data-sky="night"] .house {
-  --wall: #2a1f30;
-  --seam: #1f1625;
-  --roof: #251b2b;
-  --roof-dark: #0b0810;
-}
-[data-fest="halloween"] .person img {
+[data-fest="halloween"] .person :is(img, canvas) {
   filter: grayscale(0.85) contrast(1.15) brightness(0.8);
 }
-[data-fest="halloween"][data-sky="night"] .person img {
-  background: #4a1a26;
+[data-fest="halloween"] :is(.page, .board h1, .board .rest) {
+  color: #e8dcc8;
+  background: #140e18;
 }
 .story[data-at="0"] .tools-top .join {
   display: none;
-}
-[data-fest="halloween"] .lit svg {
-  filter: hue-rotate(180deg) saturate(2.4);
 }
 /* the welcome screen: only the valley shows through its window, and three choices for what is out there */
 .welcome:not([data-burning="1"]) body > :is(header.top, main, footer, div[aria-hidden]) {
@@ -147,11 +133,6 @@
     flex-basis: 160px;
     max-width: 170px;
   }
-}
-[data-sky="night"]:not([data-fest="halloween"]) {
-  --wood: #55425f;
-  --wood-lit: #75607c;
-  --wood-dark: #2a2140;
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 340px) and (min-width: 481px) {
   .page {
@@ -283,4 +264,7 @@
     padding-inline: 9px;
     font-size: 20px;
   }
+}
+[data-fest="halloween"] .quests.fresh > summary {
+  background: #e8dcc8;
 }

@@ -48,7 +48,8 @@ section {
 .page {
   margin-inline: 12px;
   padding: clamp(18px, 1.9vw, 30px);
-  background: var(--paper);
+  color: #28325a;
+  background: #f3e6cd;
   border: 15px solid var(--wood);
   border-top-width: 12px;
   outline: 3px solid var(--wood-dark);
@@ -61,7 +62,7 @@ section {
 .board h1 {
   font-size: clamp(42px, 5.3vw, 88px);
   max-width: none;
-  color: var(--ink);
+  color: inherit;
 }
 .lead {
   margin-top: 18px;
@@ -78,40 +79,29 @@ section {
 .mid .card {
   margin-inline: auto;
 }
+.stop :is(.card > p, .card > ul) {
+  font-size: 1.2rem;
+}
 .stop ul:not(.logos) li {
-  position: relative;
-  padding: 9px 0 9px 24px;
+  padding: 9px 0;
   border-top: 2px solid var(--line);
   font-weight: 600;
 }
-.stop ul:not(.logos) li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 18px;
-  width: 9px;
-  height: 9px;
-  background: var(--straw);
-}
 
-/* more, on request: a small terminal that prints its lines */
+/* more, on request: a line of the source that unfolds */
 :root {
   interpolate-size: allow-keywords;
 }
 .term {
-  color: #f7eedd;
-  background: #1d2750;
+  border-top: 2px solid var(--line);
 }
 .term summary {
-  min-height: 52px;
-  padding: 2px 16px 5px;
-  font-size: 25px;
-  color: #28325a;
-  background: #dfe9ea;
-}
-[data-sky="night"] .term summary {
-  color: #f7eedd;
-  background: #35417a;
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: 58px;
+  padding: 2px 0 5px;
+  font-size: 31px;
+  color: var(--ink);
 }
 .term summary::before {
   content: ">";
@@ -120,32 +110,19 @@ section {
 .term summary > svg {
   margin-left: auto;
 }
-.term summary {
-  justify-content: flex-start;
-  gap: 12px;
-}
 .term summary:hover,
 .term[open] summary {
-  color: #f7eedd;
-  background: #2f3d6e;
-}
-.term[open] summary::before,
-.term summary:hover::before {
-  color: #8fd6dd;
+  color: var(--teal);
 }
 .stop .term ul:not(.logos) {
-  padding: 12px 16px 16px;
+  padding: 0 0 16px 28px;
 }
 .stop .term ul:not(.logos) li {
-  padding: 4px 0 4px 22px;
+  padding: 4px 0;
   border: 0;
 }
-.stop .term ul:not(.logos) li::before {
-  top: 13px;
-  background: #8fd6dd;
-}
 .term > p {
-  padding: 12px 16px 16px;
+  padding: 0 0 18px;
 }
 .term[open] :is(li, p) {
   animation: print 0.42s steps(18) calc(var(--i, 0) * 0.13s + 0.08s) both;
@@ -159,24 +136,20 @@ section {
   }
 }
 .track .card {
-  width: min(600px, 100%);
+  width: min(42rem, 100%);
 }
 .steps {
   display: grid;
-  gap: 6px;
+  gap: 0;
 }
 .steps code {
   flex: none;
-  width: 118px;
+  width: 150px;
   font: inherit;
   color: var(--teal);
 }
 .steps summary::before {
   display: none;
-}
-.steps [open] code,
-.steps summary:hover code {
-  color: #8fd6dd;
 }
 @media (max-width: 480px) {
   .steps code {

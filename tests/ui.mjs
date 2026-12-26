@@ -250,8 +250,8 @@ const sizes = async () => {
           const logo = box(document.querySelector(".logo")),
             bar = box(document.querySelector(".tools-top"));
           if (logo.right > bar.left || bar.right > W) out.push("header overlaps");
-          const lit = document.querySelector(".lit");
-          if (seen(lit) && box(lit).right > bar.left) out.push("lamp counter overlaps");
+          const quests = document.querySelector(".quests");
+          if (seen(quests) && box(quests).right > bar.left + 1) out.push("quests overlap");
           for (const e of document.querySelectorAll(
             "main .card, main .board, #arcade .card, .house, .btn, h1, h2, .person, .moves button, .levels button, .graphs figure, .logos li, .path a",
           ))

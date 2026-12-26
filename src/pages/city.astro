@@ -1,0 +1,257 @@
+---
+// The Lost Commit: the new site as a game. Only the dev server shows it until the team agrees.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import Arcade from "../components/sections/Arcade.astro";
+import Club from "../components/sections/Club.astro";
+import Dialogs from "../components/shell/Dialogs.astro";
+import FirstPaint from "../components/shell/FirstPaint.astro";
+import { ordered, settings } from "../lib/site";
+import { spans } from "../lib/schema";
+import { publicSite } from "../lib/store";
+
+export const prerender = false;
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+const site = await settings();
+const { live } = await publicSite();
+const [programs, faq, voices, partners] = await Promise.all([
+  ordered("programs"),
+  ordered("faq"),
+  ordered("testimonials"),
+  ordered("partners"),
+]);
+const feasts = spans(live.festivals);
+const facts = JSON.stringify({
+  team: live.team.map(({ id, name, photo, group }) => ({ id, name, photo, group })),
+  programs: programs.map((p) => ({ id: p.id, ...p.data })),
+  faq: faq.map((f) => f.data),
+  voices: voices.map((v) => v.data),
+  apply: site.apprenticeForm,
+  events: live.events,
+  feasts,
+  notice: live.notice,
+}).replaceAll("<", "\\u003c");
+const places = [
+  ["workshops", "Workshops and hackathons"],
+  ["archive", "Open source and events"],
+  ["oak", "Apprenticeship and questions"],
+  ["arcade", "Git arcade"],
+  ["crew", "The team"],
+  ["pier", "The pier"],
+];
+---
+
+<Base noindex>
+  <FirstPaint slot="head" feasts={feasts} />
+  <script is:inline>
+    document.documentElement.dataset.sky = "night";
+  </script>
+  <script is:inline type="application/json" id="facts" set:html={facts}></script>
+
+  <canvas id="city" role="img" aria-label="A pixel city at night, by a canal"></canvas>
+
+  <header>
+    <a href="/" aria-label="DevSphere home">
+      <img src="/icon-192.png" width="44" height="44" alt="" />
+    </a>
+    <div>
+      <button type="button" data-sound aria-pressed="false" aria-label="Sound">
+        <Icon name="sound" />
+      </button>
+      <button type="button" data-open="club">
+        About
+      </button>
+      <button type="button" data-open="map">
+        Map
+      </button>
+      <a href={site.joinForm} target="_blank" rel="noopener">
+        Join
+      </a>
+    </div>
+  </header>
+
+  <main class="front">
+    <h1>RV University’s open source and Web3 club</h1>
+    <p>Learn Git, build at hackathons, get real work merged. Free for every RVU student.</p>
+    <p class="acts">
+      <button type="button" class="btn" data-start>
+        Play the story
+      </button>
+      <a class="btn alt" href={site.joinForm} target="_blank" rel="noopener">
+        Join DevSphere
+      </a>
+      <button type="button" class="linkish" data-open="club">
+        About the club
+      </button>
+    </p>
+    <button type="button" class="news" data-open="events" hidden></button>
+  </main>
+  <p class="place" aria-live="polite"></p>
+  <button type="button" class="act" hidden>
+    <kbd>E</kbd>
+    <span></span>
+  </button>
+  <ul class="keys" aria-label="Keys">
+    <li>
+      <kbd>W</kbd>
+      <kbd>A</kbd>
+      <kbd>S</kbd>
+      <kbd>D</kbd> Walk
+    </li>
+    <li>
+      <kbd>Space</kbd> Fly
+    </li>
+    <li>
+      <kbd>E</kbd> Light
+    </li>
+    <li>
+      <kbd>Q</kbd> Turn the world
+    </li>
+  </ul>
+  <div class="thumbs">
+    <button type="button" data-turn>
+      Turn
+    </button>
+    <button type="button" data-wing>
+      Fly
+    </button>
+    <button type="button" data-light>
+      Light
+    </button>
+  </div>
+  <div class="talk" hidden aria-live="polite">
+    <p data-who></p>
+    <p data-text></p>
+    <div data-picks></div>
+  </div>
+
+  <dialog id="map" aria-labelledby="map-t">
+    <h2 id="map-t">Fly to</h2>
+    <ul>
+      {places.map(([id, name]) => (
+        <li>
+          <button type="button" data-go={id}>
+            {name}
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p>
+      <button type="button" data-skip>
+        Skip the story
+      </button>
+      <button type="button" data-again>
+        Start again
+      </button>
+    </p>
+    <p>
+      <label>
+        Valley time
+        <select data-dress="hour">
+          <option value="">Now</option>
+          <option value="9">Morning</option>
+          <option value="12">Midday</option>
+          <option value="18">Evening</option>
+        </select>
+      </label>
+      <label>
+        Season
+        <select data-dress="season">
+          <option value="">Today’s</option>
+          {["winter", "spring", "summer", "autumn"].map((x) => (
+            <option value={x}>{x[0].toUpperCase() + x.slice(1)}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Festival
+        <select data-dress="festival">
+          <option value="">Today’s, if any</option>
+          {live.festivals.map((f) => (
+            <option value={f.id}>{f.name}</option>
+          ))}
+        </select>
+      </label>
+    </p>
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+  </dialog>
+
+  <dialog id="events" class="calendar" aria-label="What’s on">
+    <div class="month">
+      <button type="button" data-prev aria-label="Month before">
+        <Icon name="back" />
+      </button>
+      <h2 data-month aria-live="polite"></h2>
+      <button type="button" data-next aria-label="Month after">
+        <Icon name="next" />
+      </button>
+    </div>
+    <div class="week" aria-hidden="true">
+      {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+        <span>{d}</span>
+      ))}
+    </div>
+    <div class="days" data-days></div>
+    <ul data-list></ul>
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+  </dialog>
+
+  <dialog id="card" aria-labelledby="card-t">
+    <h2 id="card-t">Your contribution</h2>
+    <form>
+      <label for="handle">Your GitHub username</label>
+      <div>
+        <input
+          id="handle"
+          required
+          maxlength="39"
+          pattern="[A-Za-z0-9](-?[A-Za-z0-9])*"
+          autocomplete="username"
+          spellcheck="false"
+          title="Letters, numbers and single hyphens"
+        />
+        <button class="btn">Make my card</button>
+      </div>
+    </form>
+    <div class="made" hidden>
+      <canvas width="320" height="180" role="img" aria-label="Your contribution card"></canvas>
+      <a class="btn alt" download="devsphere-contribution.png" data-save>
+        Save the card
+      </a>
+    </div>
+    <p>That was a story. This part is real.</p>
+    <a class="btn" href={site.joinForm} target="_blank" rel="noopener">
+      Join DevSphere
+    </a>
+    <ul class="logos" aria-label="Supported by">
+      {partners.map((p) => (
+        <li>
+          <img src={p.data.logo} alt={p.data.name} loading="lazy" />
+        </li>
+      ))}
+    </ul>
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+  </dialog>
+  <Club live={live} />
+  <Arcade />
+  <Dialogs live={live} />
+</Base>
+
+<script>
+  import "../scripts/city";
+</script>
+<style is:global>
+  @import "../styles/city.css";
+</style>

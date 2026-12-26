@@ -1,5 +1,5 @@
 .voices .card {
-  width: min(660px, 100%);
+  width: min(52rem, 100%);
 }
 .voices fieldset {
   border: 0;
@@ -16,9 +16,9 @@
   align-content: start;
 }
 .notes blockquote {
-  font-size: clamp(1.25rem, 1.75vw, 1.6rem);
+  font-size: clamp(1.4rem, 2.3vw, 2.3rem);
   font-weight: 600;
-  line-height: 1.32;
+  line-height: 1.22;
   text-wrap: pretty;
 }
 .notes figcaption {
@@ -35,8 +35,7 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 4px 13px;
-  background: var(--alt);
+  padding: 4px 10px;
   cursor: pointer;
   font-weight: 600;
   font-size: 0.95rem;

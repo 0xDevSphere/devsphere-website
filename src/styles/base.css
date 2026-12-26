@@ -20,21 +20,24 @@
   --gut: clamp(16px, 4vw, 64px);
   --pixel: "Jersey 10", ui-monospace, monospace;
 }
-/* night: the same page under lamps */
+/* night: light words on a warm dark, never on blue */
 [data-sky="night"] {
-  --ink: #f7eedd;
-  --soft: #b9c1e0;
-  --paper: #232d58;
-  --edge: #151c3c;
-  --rose: #f59db8;
+  --ink: #f6ecd9;
+  --soft: #bfb0b8;
+  --paper: #17121f;
+  --edge: #0c0911;
+  --rose: #f08fae;
   --straw: #f0c04f;
   --teal: #8fd6dd;
-  --night: #151c3c;
-  --line: #3a4677;
-  --alt: #35417a;
-  --alt-edge: #1b2450;
-  --hover: #43508c;
+  --night: #17121f;
+  --line: #3b3145;
+  --alt: #2b2334;
+  --alt-edge: #0c0911;
+  --hover: #413650;
   --sky: #fbf4e6;
+  --wood: #6f4d49;
+  --wood-lit: #94695b;
+  --wood-dark: #2b1d2c;
   color-scheme: only dark;
 }
 *,
@@ -46,6 +49,7 @@
   border-radius: 0;
 }
 html {
+  font-size: clamp(100%, 0.55rem + 0.5vw, 125%);
   scroll-behavior: smooth;
   scroll-padding-top: 90px;
   background: #cfdbe2;
@@ -53,7 +57,7 @@ html {
 }
 body {
   font:
-    500 1.0625rem/1.55 "Familjen Grotesk Variable",
+    500 1.125rem/1.55 "Familjen Grotesk Variable",
     system-ui,
     sans-serif;
   color: var(--ink);
@@ -130,7 +134,7 @@ button {
 
 h1,
 h2 {
-  font: 400 clamp(46px, 4.4vw, 68px)/0.82 var(--pixel);
+  font: 400 clamp(52px, 5.6vw, 104px)/0.8 var(--pixel);
   text-wrap: balance;
 }
 h1 {
@@ -145,12 +149,12 @@ h1 {
   margin-inline: auto;
 }
 .card {
-  width: min(540px, 100%);
-  padding: clamp(20px, 2.3vw, 34px);
+  width: min(38rem, 100%);
+  padding: clamp(22px, 2.6vw, 44px);
   background: var(--paper);
 }
 .card > * + * {
-  margin-top: 14px;
+  margin-top: 18px;
 }
 .acts {
   display: flex;
@@ -189,17 +193,25 @@ h1 {
   background: var(--hover);
 }
 
-/* every box is a wooden board, like the one with the headline */
-.card,
+/* panels that open over the page */
 dialog:not(#arcade),
 .dial,
+.log,
 .menu nav {
-  border: var(--frame) solid var(--wood);
-  border-top-color: var(--wood-lit);
-  outline: 3px solid var(--wood-dark);
-  outline-offset: -3px;
-  box-shadow: inset 0 0 0 3px var(--wood-dark);
+  border: 4px solid var(--ink);
 }
 .card {
   position: relative;
+}
+/* in the valley nothing has a box: the engine clears the picture where these stand (clearings() in story/index.ts) */
+.story :is(.card, .house) {
+  background: none;
+  border: 0;
+}
+.story :is(main .card, .house, #arcade .card) > * {
+  opacity: 0;
+}
+.story :is(main .card, .house, #arcade .card)[data-lit] > * {
+  opacity: 1;
+  transition: opacity 0.3s steps(4);
 }

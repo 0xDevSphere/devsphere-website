@@ -1,0 +1,49 @@
+// The quest list in the header: five things to do in the valley. Progress stays in this browser.
+import { $, root } from "./page";
+
+const KEY = "devsphere-quests",
+  box = $<HTMLDetailsElement>(".quests"),
+  items = [...box.querySelectorAll<HTMLElement>("[data-quest]")],
+  label = box.querySelector<HTMLElement>("[data-count]")!,
+  news = box.querySelector<HTMLElement>("[role=status]")!;
+let done = new Set<string>();
+try {
+  const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+  if (Array.isArray(v)) done = new Set(items.map((e) => e.dataset.quest!).filter((id) => v.includes(id)));
+} catch {} // storage blocked or broken: start again
+
+const show = () => {
+  for (const e of items) {
+    const won = done.has(e.dataset.quest!);
+    e.classList.toggle("won", won);
+    e.querySelector(".sr")!.textContent = won ? " (done)" : "";
+  }
+  label.textContent = `${done.size}/${items.length}`;
+  box.classList.toggle("all", done.size === items.length);
+};
+let calm = 0;
+/** Marks a quest as done, once, and lets the birds cheer. */
+export const quest = (id: string) => {
+  const e = items.find((x) => x.dataset.quest === id);
+  if (!e || done.has(id)) return;
+  done.add(id);
+  try {
+    localStorage.setItem(KEY, JSON.stringify([...done]));
+  } catch {}
+  show();
+  news.textContent = `Quest done: ${e.querySelector("[data-name]")!.textContent}`;
+  box.classList.add("fresh");
+  window.__story?.cheer();
+  clearTimeout(calm);
+  calm = window.setTimeout(() => box.classList.remove("fresh"), 3500);
+};
+show();
+
+new MutationObserver(() => {
+  if (root.dataset.at === "12") quest("fly");
+}).observe(root, { attributeFilter: ["data-at"] });
+document.addEventListener("click", (e) => {
+  if ((e.target as Element).closest('[data-open^="who-"]')) quest("meet");
+});
+for (const d of document.querySelectorAll<HTMLDetailsElement>(".faq details"))
+  d.addEventListener("toggle", () => d.open && quest("ask"));

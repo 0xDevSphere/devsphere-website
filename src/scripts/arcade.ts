@@ -3,6 +3,7 @@ import type { Story } from "./page";
 import { startPuzzles } from "../story/puzzles";
 import { startSound } from "../story/sound";
 import { open } from "./dialogs";
+import { quest } from "./quests";
 
 const sound = startSound(() => window.__story?.place(), [...document.querySelectorAll<HTMLElement>("[data-sound]")]);
 window.__sound = sound;
@@ -10,7 +11,10 @@ let last: Parameters<Story["arcade"]> | undefined;
 const puzzles = startPuzzles($<HTMLElement>("#arcade"), (...a) => {
   last = a;
   window.__story?.arcade(...a);
-  if (a[2] === "win") window.__story?.cheer();
+  if (a[2] === "win") {
+    window.__story?.cheer();
+    quest("win");
+  }
   sound.blip(a[2]);
 });
 const arcade = $<HTMLDialogElement>("#arcade");
@@ -28,7 +32,8 @@ const spot = (e: MouseEvent) => {
     e
       .composedPath()
       .some(
-        (n) => n instanceof Element && n.matches(".card, .board, .house, .cloth, header, footer, dialog:not(#arcade)"),
+        (n) =>
+          n instanceof Element && n.matches(".card, .board, .house, .cloth, .say, header, footer, dialog:not(#arcade)"),
       )
   )
     return null;
@@ -36,12 +41,18 @@ const spot = (e: MouseEvent) => {
   /* on phones the picture sits higher while the arcade is open */ return i >= 0
     ? () => puzzles.pick(i)
     : s.ravenAt(x, y)
-      ? s.poke
+      ? () => {
+          s.poke();
+          quest("wake");
+        }
       : s.doorAt(x, y)
         ? () => open("arcade")
         : null;
 };
-document.addEventListener("click", (e) => spot(e)?.());
+document.addEventListener("click", (e) => {
+  if ((e.target as Element).closest('.say[data-say="raven"]')) window.__story?.next();
+  else spot(e)?.();
+});
 document.addEventListener(
   "pointermove",
   (e) => {
