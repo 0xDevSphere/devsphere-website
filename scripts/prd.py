@@ -51,7 +51,7 @@ def table(rows):
             top = i == 0 and not facts
             if top: el(c._tc.get_or_add_tcPr(), "shd", val="clear", fill="EEF0F6")
             pending = j == len(row) - 1 and text.startswith(("Partial:", "Open:"))
-            write(p, text, bold=top or j == 0 and (facts or re.fullmatch(r"[A-Z]?[\d.]+", text)), color=INK if top or facts and j == 0 else ACCENT if pending else None)
+            write(p, text, bold=top or j == 0 and (facts or bool(re.fullmatch(r"[A-Z]?[\d.]+", text))), color=INK if top or facts and j == 0 else ACCENT if pending else None)
             # short tables stay whole; long ones never strand the first or last two rows
             if i < len(rows) - 1 and (len(rows) <= 10 or i < 2 or i == len(rows) - 2): p.paragraph_format.keep_with_next = True
     doc.add_paragraph(style="Gap")
