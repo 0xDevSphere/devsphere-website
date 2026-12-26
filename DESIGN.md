@@ -20,7 +20,7 @@ hour until it is told to use the visitor's time again. `?hour=21` in the address
 
 ## Welcome
 A workshop wall with an LED sign, the raven sitting on it, and a window onto the real valley behind. Three choices (time, season,
-festival) change what is outside. Scrolling (or Enter) burns the wall away in the raven's cold fire, starting at the pointer. It is gone
+festival) change what is outside. Scrolling (or Enter) burns the wall away in the raven's cold fire, starting at the pointer. The notice board on the first screen burns the same way; on touch screens it follows the finger (`TOUCH` in `src/story/notice.ts`). It is gone
 for that visit and back on the next one (`src/story/welcome.ts`). Hidden on it: eyes in the knotholes, letters that switch off, a raven
 that reacts, and a prompt that answers when you type (`help` lists some words).
 

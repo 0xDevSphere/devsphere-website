@@ -143,6 +143,12 @@ const valley = async () => {
   });
   await p.close();
   const q = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await ready(q);
+  await check("on a phone the board waits, burns as far as the finger scrolls, and an address bar that hides does not finish it", async () => {
+    const m = await open({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }); await ready(m);
+    const to = async (f) => { await m.evaluate((f) => scrollTo({ top: 800 * f, behavior: "instant" }), f); await m.waitForTimeout(1500); return m.evaluate(() => ({ gone: document.querySelector(".board").hasAttribute("data-gone"), burning: !!document.querySelector(".sheet").style.maskImage })); };
+    assert.deepEqual(await to(0.2), { gone: false, burning: false }); assert.deepEqual(await to(0.45), { gone: false, burning: true });
+    await m.setViewportSize({ width: 390, height: 856 }); await m.waitForTimeout(400); assert.deepEqual(await to(0.45), { gone: false, burning: true }); assert.equal((await to(0.85)).gone, true); assert.deepEqual(await to(0), { gone: false, burning: false }); await m.close();
+  });
   await check("phone menu opens, jumps and closes", async () => { await q.locator(".menu summary").tap(); await q.locator(".menu a", { hasText: "Team" }).tap(); await q.waitForFunction(() => location.hash === "#team"); assert.equal(await q.locator(".menu[open]").count(), 0); });
   await q.close();
 };
