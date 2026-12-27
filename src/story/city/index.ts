@@ -274,7 +274,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
         x: (core ? 460 : 1000) + n * 104,
         y: Q + 34 + ((n * 23) % 44),
         k: i,
-        look: lookOf(m.id),
+        look: lookOf(m.name),
         called: callName(m.name),
       };
     });

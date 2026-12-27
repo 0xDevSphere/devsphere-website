@@ -65,7 +65,7 @@ export function citizen(k: number, f: number, act: Do, wear: "rain" | "snow" | "
     a.line(x + 11, hip, x + 12, foot - 2, leg, 4);
     a.rect(x + 10, foot - 3, 7, 3, INK);
   } else {
-    step(s + Math.PI, INK, 2);
+    step(s + Math.PI, me?.far ?? INK, 2);
     step(s, leg, -1);
   }
   // far arm

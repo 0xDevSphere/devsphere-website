@@ -9,6 +9,13 @@ export const callName = (name: string) => {
   return [title, first].filter(Boolean).join(" ");
 };
 
+/** Which of the known first names is in a full name. */
+export const whose = (name: string, known: string[]) =>
+  name
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .find((w) => known.includes(w));
+
 export const HELLO = {
   before: (n: string) => `Hi, I am ${n}. Thank you for comparing our copies.`,
   after: (n: string) => `Hi, I am ${n}. The city looks good again, thanks to you.`,

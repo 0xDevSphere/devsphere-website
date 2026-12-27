@@ -1,6 +1,7 @@
 // The people who run the club, small: hair, face and clothes as in their own photos (src/assets/team).
-// Somebody added in the admin panel gets a look made from their id, until one is drawn here.
+// Somebody added in the admin panel gets a look made from their name, until one is drawn here.
 import { type Art, hash, type Pt } from "../paint";
+import { whose } from "./chats";
 
 type Three = [string, string, string]; // dark, middle, light
 type Cut = "short" | "curls" | "mop" | "waves" | "long";
@@ -9,6 +10,7 @@ export type Look = {
   skin: [string, string];
   top: Three;
   legs: string;
+  far?: string; // the other leg, when it is not in dark trousers
   coat?: boolean; // reaches over the hips
   sleeve?: "short" | "none";
   small: number; // px shorter than the tallest
@@ -156,27 +158,53 @@ const LOOKS: Record<string, Look> = {
     },
     head: head("waves", BLACK),
   },
-  // black top, a gold chain for a belt, a skirt in black and white
+  // long wavy hair over the shoulder, black top, round pendant, gold chain belt, a skirt with rows of V
   aishwarya: {
-    skin: DEEP,
+    skin: ["#74452f", "#a3684a"],
     top: ["#0f0e17", "#1d1b29", "#322f42"],
-    legs: DEEP[0],
+    legs: "#74452f",
+    far: "#55301f",
     sleeve: "none",
     small: 4,
     wears(a, x, neck, hip, foot) {
+      const V = ["#.#.", "#.#.", ".#..", "...."];
       a.poly(
         [
-          [x - 5, hip - 3],
+          [x - 6, hip - 3],
           [x + 5, hip - 3],
-          [x + 8, foot - 9],
-          [x - 9, foot - 9],
+          [x + 8, foot - 8],
+          [x - 9, foot - 8],
         ],
-        (i, j) => ((j + Math.abs(((i + 60) % 6) - 3)) % 4 < 2 ? WHITE : INK),
+        (i, j) => {
+          const row = Math.floor(j - hip);
+          return row > 0 && V[row % 4][(i + 60 + (Math.floor(row / 4) % 2) * 2) % 4] === "#" ? WHITE : INK;
+        },
       );
-      for (let i = -6; i < 6; i++) a.rect(x + i, hip - 5 + (i & 1), 1, 2, "#d9b14a");
-      a.rect(x + 3, neck + 5, 2, 2, WHITE);
+      for (let i = -7; i < 6; i += 3) {
+        a.rect(x + i, hip - 5, 3, 3, "#e0b64c"); // one link of the chain
+        a.rect(x + i + 1, hip - 4, 1, 1, "#7a5a1e");
+      }
+      a.rect(x + 1, neck, 4, 2, "#a3684a");
+      a.line(x + 2, neck + 2, x + 3, neck + 5, "#5d5870");
+      a.rect(x + 1, neck + 5, 5, 4, "#737893");
+      a.rect(x + 2, neck + 5, 3, 3, WHITE);
     },
-    head: head("long", BLACK),
+    head(a, x, y) {
+      head("long", BLACK)(a, x, y);
+      for (const [i, j, r] of [
+        [-7, 2, 3],
+        [-8, 8, 3.5],
+        [-7, 14, 4],
+        [-9, 19, 3],
+        [-2, 8, 2],
+        [-1, 13, 2.2],
+        [-2, 18, 2],
+      ])
+        a.oval(x + i, y + j, r, r, (u, v) =>
+          (u + 90 + Math.round(Math.sin(v / 2.5) * 1.5)) % 5 < 1 ? BLACK[1] : BLACK[0],
+        );
+      a.rect(x + 4, y + 3, 2, 1, "#c2607a");
+    },
   },
   // black blazer over a white top
   merin: {
@@ -241,11 +269,12 @@ const LOOKS: Record<string, Look> = {
 };
 
 const pick = <T>(from: readonly T[], v: number) => from[Math.floor(v * from.length)];
-/** Always the same for the same id. */
-export const lookOf = (id: string): Look => {
-  if (Object.hasOwn(LOOKS, id)) return LOOKS[id];
+/** By name, not by id: whoever is added again in the admin panel gets a new id. Always the same for the same name. */
+export const lookOf = (name: string): Look => {
+  const known = whose(name, Object.keys(LOOKS));
+  if (known) return LOOKS[known];
   let n = 7;
-  for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 100003;
+  for (const c of name) n = (n * 31 + c.charCodeAt(0)) % 100003;
   const r = (q: number) => hash(n * 0.37 + q),
     TOPS: Three[] = [
       ["#4a2740", "#743b59", "#a05a76"],

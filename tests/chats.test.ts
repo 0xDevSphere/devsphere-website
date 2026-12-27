@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ASKS, callName, chatsOf } from "../src/story/city/chats.ts";
+import { ASKS, callName, chatsOf, whose } from "../src/story/city/chats.ts";
 
 test("people are called by their name, not by a title or an initial", () => {
   for (const [name, called] of [
@@ -14,6 +14,13 @@ test("people are called by their name, not by a title or an initial", () => {
     ["J", "J"],
   ])
     assert.equal(callName(name), called);
+});
+test("a drawn look is found by name, whatever the id", () => {
+  const known = ["aishwarya", "merin", "priyanka"];
+  assert.equal(whose("Aishwarya Kandukuri", known), "aishwarya");
+  assert.equal(whose("Dr. Merin Thomas", known), "merin");
+  assert.equal(whose("N Priyanka", known), "priyanka");
+  assert.equal(whose("Somebody New", known), undefined);
 });
 test("everybody answers every question, by their role", () => {
   const [vice, head, founder, a, b, other] = chatsOf([
