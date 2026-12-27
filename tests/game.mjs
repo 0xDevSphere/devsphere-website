@@ -84,6 +84,9 @@ const runs = {
       [65, "title"],
       "the game waits behind the film",
     );
+    assert.deepEqual(await g.p.evaluate(() => window.__music.state().loaded), [], "the film has the line to itself");
+    await g.p.evaluate(() => (document.querySelector("#film").currentTime = 21));
+    await g.until(() => window.__music.state().loaded.length >= 2); // and the game's sounds come during it
     await g.p.evaluate(() => (document.querySelector("#film").currentTime = 64));
     await g.until(() => window.__city.state().mode === "play" && !document.querySelector("#film").checkVisibility());
     await g.read();

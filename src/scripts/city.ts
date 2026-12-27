@@ -42,7 +42,14 @@ $("[data-locked]").hidden = unlocked;
 // pressed on the home page: the club was introduced there, so this is the title of the story
 document.documentElement.toggleAttribute("data-door", window !== parent && unlocked);
 
-const sound = startMusic([...document.querySelectorAll<HTMLElement>("[data-sound]")]);
+// The film goes first on the line: the game's sounds (4 MB) wait until it has a lead, and are there before it ends.
+const filmFirst = async () => {
+  const busy = () =>
+    !film.error &&
+    (root.hasAttribute("data-watch") ? film.currentTime < 20 : film.preload === "auto" && film.readyState < 4);
+  while (busy()) await new Promise((r) => setTimeout(r, 250));
+};
+const sound = startMusic([...document.querySelectorAll<HTMLElement>("[data-sound]")], false, filmFirst);
 const talk = startTalk($(".talk"), () => {});
 $(".talk").addEventListener("click", (e) => {
   if (!(e.target as Element).closest("[data-picks]")) talk.press();
@@ -123,9 +130,9 @@ upright.onchange = () => {
 const watch = () => {
   map.close();
   talk.close();
+  root.setAttribute("data-watch", "");
   sound.set(true);
   sound.mood({});
-  root.setAttribute("data-watch", "");
   film.muted = false;
   hear.textContent = "Mute";
   film.currentTime = 0;
@@ -176,9 +183,9 @@ const arrive = (hash: string) => {
   history.replaceState(null, "", location.pathname + location.search);
   watch();
 };
+if (window !== parent && unlocked) film.preload = "auto"; // it loads while the raven waits in the street
 addEventListener("hashchange", () => arrive(location.hash));
 arrive(came);
-if (window !== parent) film.preload = "auto"; // it loads while the raven waits in the street
 if (window !== parent) for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="/"]')) a.target = "_top"; // opened over the home page
 const hint = $(".act");
 startCity($<HTMLCanvasElement>("#city"), facts, {

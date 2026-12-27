@@ -7,7 +7,8 @@ export type Cue = keyof typeof EFFECTS | keyof typeof STEPS;
 export type Mood = Partial<Record<"valley" | "city" | "broken" | "rain", number>>;
 const LONG: Record<keyof Mood, number> = { valley: 80, city: 80, broken: 80, rain: 15.5 }; // each file has a second of its loop before and after
 
-export function startMusic(buttons: HTMLElement[], on = false) {
+/** `turn` says when the line is free: the film goes first. */
+export function startMusic(buttons: HTMLElement[], on = false, turn = async () => {}) {
   let ctx: AudioContext | null = null,
     out: GainNode,
     zero = 0,
@@ -19,7 +20,8 @@ export function startMusic(buttons: HTMLElement[], on = false) {
     if (!files.has(name))
       files.set(
         name,
-        fetch(`/sounds/story/${name}.m4a`)
+        turn()
+          .then(() => fetch(`/sounds/story/${name}.m4a`))
           .then((r) => r.arrayBuffer())
           .then((d) => ctx!.decodeAudioData(d))
           .then((b) => (ready.set(name, b), b))
