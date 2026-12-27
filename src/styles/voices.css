@@ -13,12 +13,13 @@
   visibility: hidden;
   display: grid;
   gap: 14px;
-  align-content: start;
+  align-content: end; /* the name stays in its place whatever the length */
 }
 .notes blockquote {
-  font-size: clamp(1.4rem, 2.3vw, 2.3rem);
+  font-size: var(--size);
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.34;
+  max-width: 54ch;
   text-wrap: pretty;
 }
 .notes figcaption {

@@ -25,8 +25,8 @@ const DEAD = ["#0b0810", "#17111d", "#251b2b", "#352638", "#4a3546"],
   ];
 const LIGHTS = ["!f7cf6b", "!e0607c", "!8fd6dd"];
 /** Snow settles on whatever faces the sky. */
-export function snowy(a: Art, deep = 2): Art {
-  if (look.season === "winter")
+export function snowy(a: Art, deep = 2, always = look.season === "winter"): Art {
+  if (always)
     for (let x = 0; x < a.w; x++)
       for (let y = 0; y < a.h - 4; y++)
         if (a.d[(y * a.w + x) * 4 + 3] === 255) {
@@ -795,38 +795,60 @@ export const hall = (up = 0) =>
     },
     30,
   );
-const SCREENS: [number, number][][] = [
-  [
-    [0, 0],
-    [1, 0],
-    [2, 0],
-  ],
-  [
-    [0, 0],
-    [1, 0],
-    [1, 1],
-    [2, 1],
-  ],
-  [
-    [0, 0],
-    [1, 1],
-    [2, 1],
-    [3, 0],
-  ],
-  [
-    [0, 0],
-    [1, 0],
-    [2, 0],
-    [3, 0],
-  ],
-  [
-    [0, 0],
-    [1, 1],
-    [1, 0],
-    [2, 0],
-  ],
-];
-/** One puzzle machine, 64 x 124. `state` 0 waiting, 1 being played, 2 solved; `f` 0..3 moves the picture. */
+/** What runs on the screen of a machine, 40 x 40 at `x`, `y`; `f` 0..3 moves it. */
+const running = (a: Art, n: number, f: number, x: number, y: number, c: string) => {
+  const at = (i: number, j: number, w: number, h: number, k: string) => a.rect(x + i, y + j, w, h, k);
+  if (n === 0) {
+    // a flame in its box, and letters falling
+    for (const [i, j, w, h] of [
+      [5, 16, 30, 1],
+      [5, 36, 30, 1],
+      [5, 16, 1, 21],
+      [34, 16, 1, 21],
+    ])
+      at(i, j, w, h, "!fbf4e6");
+    at(15, 4, 10, 8, "#a04a4b");
+    at(13 + (f % 2) * 8, 28, 4, 5, "!ffe2a0");
+    for (let k = 0; k < 4; k++) at(9 + k * 7, 18 + ((k * 5 + f * 4) % 16), 2, 3, "!f08bb0");
+  } else if (n === 1) {
+    // towers, and the raven between them
+    for (let k = 0; k < 2; k++) {
+      const i = 34 - ((f * 6 + k * 24) % 48);
+      if (i < 0 || i > 32) continue;
+      at(i, 0, 8, 10 + k * 5, "#8d86ab");
+      at(i, 26 + k * 5, 8, 14 - k * 5, "#8d86ab");
+    }
+    at(10, 17 + (f % 2), 8, 4, "#0c0d20");
+    at(17, 17 + (f % 2), 3, 2, "!ffe2a0");
+    at(8, f % 2 ? 14 : 20, 6, 3, "#0c0d20");
+  } else if (n === 2) {
+    // roofs, and the fox above the gap
+    at(0, 28, 14 - f * 2, 12, "#8d86ab");
+    at(26 - f * 2, 25, 14 + f * 2, 15, "#8d86ab");
+    at(12, 14 + Math.abs(f - 1) * 3, 10, 4, "#c97468");
+    at(21, 12 + Math.abs(f - 1) * 3, 4, 4, "#c97468");
+  } else if (n === 3) {
+    // floors, one on the other
+    for (let k = 0; k < 4; k++) at(12 + (k % 2), 34 - k * 6, 18 - k, 5, k % 2 ? "#8d86ab" : c);
+    at(4 + f * 5, 6, 15, 5, "!fbf4e6");
+  } else {
+    // the tram goes round
+    const way = [
+      [8, 8],
+      [16, 8],
+      [24, 8],
+      [24, 16],
+      [24, 24],
+      [16, 24],
+      [8, 24],
+      [8, 16],
+    ];
+    for (let k = 0; k < 4; k++)
+      at(...(way[(f * 2 + k) % 8] as [number, number]), 6, 6, k === 3 ? "!fbf4e6" : "!f08bb0");
+    at(33, 31, 4, 5, "!ffe2a0");
+  }
+};
+/** One machine, 64 x 124. `state` 0 waiting, 1 being played, 2 with a score on it; `f` 0..3 moves the picture. */
 export function cabinet(n: number, state: number, f: number): Art {
   const a = new Art(70, 128),
     c = state === 2 ? LAMP : "!8fd6dd";
@@ -846,19 +868,10 @@ export function cabinet(n: number, state: number, f: number): Art {
   );
   a.rect(6, 0, 58, 20, INK);
   a.rect(8, 2, 54, 16, state ? c : "#4a5a86");
-  a.text(["SHIP", "FORK", "MERGE", "UNDO", "CLASH"][n], 35, 0, 20, INK, true);
+  a.text(["CALM", "GLIDE", "ROOFS", "TOWER", "TRAM"][n], 35, 0, 20, INK, true);
   a.rect(13, 21, 44, 43, INK);
   a.rect(15, 22, 40, 40, (_, y) => (y % 3 === f % 3 && state === 1 ? "!2f4377" : "#1d2750"));
-  const p = SCREENS[n].map(([x, y]) => [19 + x * 10, 47 - y * 15]),
-    upto = state === 1 ? 1 + f : p.length;
-  p.slice(0, upto).forEach(([x, y], i) => {
-    if (i) a.line(p[i - 1][0] + 2, p[i - 1][1] + 2, x + 2, y + 2, c);
-    a.rect(x, y, 6, 6, i % 2 ? "!fbe6a4" : c);
-  });
-  if (state === 2) {
-    a.line(26, 40, 33, 48, "!fffaf0", 3);
-    a.line(33, 48, 45, 30, "!fffaf0", 3);
-  }
+  running(a, n, f, 15, 22, c);
   a.poly(
     [
       [8, 72],

@@ -16,9 +16,6 @@
   --hover: #3d2840;
   --sky: #07050d;
 }
-[data-fest="halloween"] .graphs figure {
-  background: #1c1220;
-}
 [data-fest="halloween"] .btn:not(.alt),
 [data-fest="halloween"] .tools-top .join {
   color: #140e18;
@@ -126,123 +123,69 @@
     margin-top: 2px;
   }
 }
-/* a short phone: lower graphs, so more fits above the commands */
-@media (max-width: 480px) and (max-height: 700px) {
-  #arcade .graphs svg {
-    height: 52px;
-  }
-  #arcade .levels {
-    flex-wrap: nowrap;
-    gap: 4px;
-  }
-  #arcade .levels button {
-    flex: 1 1 auto;
-    padding-inline: 2px;
-    font-size: 18px;
-    line-height: 0.9;
-  }
-  #arcade .line {
-    font-size: 18px;
-  }
-  #arcade .tools button {
-    min-height: 40px;
-  }
-}
-/* the arcade on a phone held sideways: puzzles and Leave on top, commands always at the bottom, the machine beside it */
+/* the arcade on a phone held sideways: the picture on the left, everything else beside it, the machine at the edge */
 @media (min-aspect-ratio: 1/1) and (max-height: 560px) and (min-width: 481px) {
   #arcade {
-    padding: 6px var(--gut);
+    padding: 6px calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));
     overflow: hidden;
   }
   #arcade .card {
     display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 6px 10px;
-    width: min(620px, 76vw);
-    max-height: calc(100svh - 12px);
-    padding: 0 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 6px 14px;
+    width: min(86vw, 780px);
+    height: calc(100svh - 12px);
+    padding: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
   #arcade .card > * {
-    grid-column: 1 / -1;
-    min-width: 0;
     margin: 0;
   }
-  #arcade .card > :is(.levels, .head) {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    align-self: stretch;
-    padding: 6px 0 2px;
-    background: var(--paper);
+  #arcade canvas {
+    grid-area: 2 / 1 / 4 / 2;
+    width: auto;
+    min-width: 0;
+    height: calc(100svh - 68px);
+    max-width: 54vw;
+    object-fit: contain;
+    object-position: top;
   }
   #arcade .card > .levels {
-    grid-area: 1 / 1 / 2 / 3;
+    grid-area: 1 / 1;
     flex-wrap: nowrap;
-    gap: 4px;
-  }
-  #arcade .card > .head {
-    grid-area: 1 / 3;
-  }
-  #arcade .head h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    gap: 0;
   }
   #arcade .levels button {
     flex: 1 1 auto;
-    padding-inline: 4px;
-    font-size: 18px;
-    line-height: 0.9;
+    padding-inline: 5px;
+    font-size: 21px;
+    white-space: nowrap;
+  }
+  #arcade .card > .head {
+    grid-area: 1 / 2;
+    justify-content: flex-end;
+  }
+  #arcade .head h2 {
+    display: none;
   }
   #arcade .head .btn {
     min-height: 44px;
-    padding-inline: 10px;
-    font-size: 21px;
+    padding-inline: 14px;
+    font-size: 23px;
   }
-  #arcade .goal {
-    font-size: 1rem;
+  #arcade .info {
+    grid-area: 2 / 2;
+    font-size: 0.95rem;
     line-height: 1.3;
   }
-  #arcade .graphs figure {
-    min-height: 0;
-    padding: 4px 12px;
+  #arcade .info .btn {
+    min-height: 46px;
   }
-  #arcade .graphs svg {
-    height: 72px;
-  }
-  #arcade output {
-    min-height: 0;
-    padding-block: 4px;
-    line-height: 1.35;
-  }
-  #arcade .card > :is(.moves, .tools) {
-    position: sticky;
-    bottom: 0;
-    align-self: stretch;
-    align-items: center;
-    padding: 2px 0 6px;
-    background: var(--paper);
-  }
-  #arcade .card > .moves {
-    grid-column: 1;
-    gap: 5px;
-  }
-  #arcade .card > .tools {
-    grid-column: 2 / -1;
-    gap: 12px;
-  }
-  #arcade .moves:empty + .tools {
-    grid-column: 1 / -1;
-  }
-  #arcade .moves button {
-    min-height: 44px;
-    padding-inline: 9px;
-    font-size: 20px;
+  #arcade .best {
+    grid-area: 3 / 2;
+    gap: 4px;
   }
 }
 [data-fest="halloween"] .quests.fresh > summary {

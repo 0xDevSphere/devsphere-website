@@ -117,50 +117,66 @@ const parts = async () => {
     assert.equal(await p.locator(".faq details[open]").count(), 1);
   });
   await check(
-    "the puzzles: wrong moves are refused, all five give an award card, progress survives a reload",
+    "the arcade: a game shows itself, is played with the keys, and the score stays after a reload",
     async () => {
-      await p.evaluate(() => document.querySelector("#arcade").showModal());
       const box = p.locator("#arcade"),
-        press = (t) => box.locator("[data-moves]").getByRole("button", { name: t, exact: true }).click(),
-        won = () => box.locator("output.won").waitFor({ timeout: 2000 });
-      const level = (t) => box.locator(".levels").getByRole("button", { name: t }).click();
-      await press("git commit");
-      assert.match(await box.locator("output").innerText(), /Add them first/);
-      for (const c of ["git add .", "git commit", "git push"]) await press(c);
-      await won();
-      await level("Branch off");
-      for (const c of ["git switch -c fix", "git commit", "git commit"]) await press(c);
-      await won();
-      await level("Bring it home");
-      for (const c of ["git switch main", "git merge fix"]) await press(c);
-      await won();
-      await level("Undo in public");
-      for (const c of ["git reset --hard HEAD~1", "git push"]) await press(c);
-      assert.match(await box.locator("output").innerText(), /Rejected/);
-      await box.locator("[data-again]").click();
-      for (const c of ["git revert HEAD", "git push"]) await press(c);
-      await won();
-      assert.equal(await box.locator(".award").isVisible(), false);
-      await level("Settle a conflict");
-      for (const i of [1, 2, 3, 5]) await box.locator(".line").nth(i).click();
-      await won();
+        st = () => p.evaluate(() => window.__arcade.state());
+      await p.evaluate(() => {
+        localStorage.removeItem("devsphere-scores");
+        document.querySelector("#arcade").showModal();
+      });
+      for (const name of ["Glide", "Roofs", "Tower", "Tram", "Calm"]) {
+        await box
+          .locator("[data-game]")
+          .getByText(name)
+          .or(box.locator(`[data-game="${name.toLowerCase()}"]`))
+          .first()
+          .click();
+        const a = await st();
+        assert.equal(a.id, name.toLowerCase());
+        await p.waitForFunction((t) => window.__arcade.state().t !== t, a.t); // it plays by itself
+        assert.ok(
+          (await box.locator("[data-about]").innerText()).length > 20 && (await box.locator("[data-keys] kbd").count()),
+        );
+      }
+      await box.locator('[data-game="tower"]').click();
+      await box.locator("[data-play]").click();
+      assert.equal((await st()).mode, "play");
+      await p.keyboard.press("Escape"); // the first press stops the game, not the arcade
+      assert.ok((await st()).mode !== "play" && (await box.evaluate((e) => e.open)));
+      await box.locator("[data-play]").click();
+      await p.waitForFunction(
+        () => {
+          const s = window.__arcade.state();
+          if (s.mode === "play")
+            dispatchEvent.call(
+              document.querySelector("#arcade canvas"),
+              new KeyboardEvent("keydown", { key: " ", bubbles: true }),
+            );
+          return s.mode !== "play" && s.score > 0;
+        },
+        null,
+        { polling: 420, timeout: 60000 },
+      );
+      await box.locator("#who").fill("octocat");
+      await box.locator("[data-entry] .btn").click();
+      assert.match(await box.locator("[data-board]").innerText(), /octocat/);
       await p.reload();
       await ready(p);
       await p.evaluate(() => document.querySelector("#arcade").showModal());
-      await box.locator("#gh").fill("bad name!");
-      await box.getByRole("button", { name: "Make my card" }).click();
-      assert.equal(await box.locator(".done").isVisible(), false);
-      await box.locator("#gh").fill("octocat");
-      await box.getByRole("button", { name: "Make my card" }).click();
-      await box.locator(".done").waitFor();
-      assert.match(await box.locator("[data-save]").getAttribute("href"), /^data:image\/png/);
-      assert.match(
-        decodeURIComponent(await box.locator("[data-claim]").getAttribute("href")),
-        /^https:\/\/mail\.google\.com\/[\s\S]*to=club_devsphere@rvu\.edu\.in[\s\S]*github\.com\/octocat/,
-      );
+      await box.locator('[data-game="tower"]').click();
+      assert.match(await box.locator("[data-board]").innerText(), /octocat/);
       await box.getByRole("button", { name: "Leave" }).click();
     },
   );
+  await check("a day of the calendar can be pressed, and pressed again to let go", async () => {
+    const day = p.locator("[data-days] button").nth(9);
+    await day.click();
+    assert.equal(await day.getAttribute("aria-pressed"), "true");
+    assert.ok((await p.locator("[data-list]").innerText()).trim().length > 3);
+    await day.click();
+    assert.equal(await day.getAttribute("aria-pressed"), "false");
+  });
   await check("picking a member shows only their note", async () => {
     await p.locator(".names label").nth(2).click();
     assert.deepEqual(
@@ -252,7 +268,7 @@ const sizes = async () => {
           const quests = document.querySelector(".quests");
           if (seen(quests) && box(quests).right > bar.left + 1) out.push("quests overlap");
           for (const e of document.querySelectorAll(
-            "main .card, #arcade .card, .house, .btn, h1, h2, .person, .moves button, .levels button, .graphs figure, .logos li, .path a",
+            "main .card, #arcade .card, .house, .btn, h1, h2, .person, .levels button, #arcade canvas, .logos li, .path a",
           ))
             if (seen(e)) {
               const b = box(e);
@@ -263,12 +279,7 @@ const sizes = async () => {
           for (const e of document.querySelectorAll(
             "main button, main a.btn, #arcade button, header a, header summary, header button, summary, .path a",
           ))
-            if (
-              seen(e) &&
-              box(e).height < 39.5 &&
-              !e.matches(".linkish, .person h4 button") &&
-              (innerWidth <= 1100 || !e.matches(".line"))
-            )
+            if (seen(e) && box(e).height < 39.5 && !e.matches(".linkish, .person h4 button"))
               out.push(`"${e.textContent.trim().slice(0, 18)}" is only ${Math.round(box(e).height)} px tall`);
           return [...new Set(out)].slice(0, 4);
         });
@@ -382,16 +393,21 @@ const valley = async () => {
           scrolled: document.querySelector("#arcade").scrollTop + document.querySelector("#arcade .card").scrollTop,
           room: innerWidth > innerHeight ? innerWidth - c.right : c.top,
           leave: l.top >= 0 && l.bottom <= innerHeight,
+          dark:
+            innerWidth > innerHeight ||
+            !/, 0\)$/.test(getComputedStyle(document.querySelector("#arcade .card")).backgroundColor),
           below: c.bottom - innerHeight,
           wide:
             document.querySelector("#arcade .card").scrollWidth - document.querySelector("#arcade .card").clientWidth,
         };
       });
       assert.equal(at.scrolled, 0);
-      assert.ok(at.leave && at.room >= 50 && at.below < 1 && at.wide < 1, `${width}x${height} ${JSON.stringify(at)}`);
-      for (const t of ["git add .", "git commit", "git push"])
-        await m.locator("#arcade .moves button", { hasText: t }).tap();
-      assert.match(await m.locator("[data-says]").innerText(), /^Solved/);
+      assert.ok(
+        at.leave && at.dark && at.room >= 50 && at.below < 1 && at.wide < 1,
+        `${width}x${height} ${JSON.stringify(at)}`,
+      );
+      await m.locator("[data-play]").tap();
+      assert.equal(await m.evaluate(() => window.__arcade.state().mode), "play");
       await m.getByRole("button", { name: "Leave" }).tap();
       await m.waitForFunction(() => window.__story.stats().inside === 0);
       await m.close();
@@ -546,7 +562,7 @@ const world = async () => {
     });
     assert.ok(at, "second machine not on screen");
     await p.mouse.click(at, 480);
-    assert.equal(await p.locator('[data-level][aria-pressed="true"]').innerText(), "Branch off");
+    assert.equal(await p.locator('[data-game][aria-pressed="true"]').innerText(), "Glide");
     await p.getByRole("button", { name: "Leave" }).click();
     await p.waitForFunction(() => window.__story.stats().inside === 0);
   });
@@ -588,6 +604,10 @@ const world = async () => {
     await p.mouse.click(...spot);
     assert.equal(await shown(), true);
     assert.equal(await p.evaluate(() => document.activeElement.id), "pw");
+    assert.equal(await p.locator("#pass-note").isVisible(), false);
+    await p.click("#keyhole .info"); // the note comes by a press, too
+    assert.match(await p.locator("#pass-note").innerText(), /core team/);
+    assert.doesNotMatch(await p.locator("#keyhole").innerText(), /admin/i);
     await p.keyboard.press("Escape");
   });
   await check("the raven flies on, never back, from lamp to lamp", async () => {

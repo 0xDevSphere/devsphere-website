@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Month from "../components/Month.astro";
 import "../styles/admin.css";
 // Only the login form is public. Every read and write goes through /api, which checks the session.
 ---
@@ -26,6 +27,9 @@ import "../styles/admin.css";
         </p>
       </header>
       <div class="tabs" role="tablist" aria-label="What to change"></div>
+      <div id="when" class="calendar" hidden>
+        <Month as="h2" />
+      </div>
       <section role="tabpanel" id="panel" tabindex="-1"></section>
       <div class="save">
         <p class="msg" role="status"></p>

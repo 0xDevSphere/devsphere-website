@@ -29,7 +29,7 @@ html:not(.story) #arcade {
   outline: none;
 }
 #arcade .card {
-  width: min(720px, 60vw);
+  width: min(740px, 60vw);
   margin: auto auto auto 0;
   animation: pop 0.3s steps(5) 0.55s both;
 }
@@ -50,174 +50,117 @@ html:has(#arcade[open]) {
 html:has(#arcade[open]) :is(header.top, main, footer) {
   visibility: hidden;
 }
-.levels,
-.moves {
+/* the machine: its picture, what it is about, and the best scores */
+.levels {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 6px;
 }
 .levels button {
   min-height: 44px;
-  padding: 2px 14px 5px;
-  font: 400 23px/1 var(--pixel);
-  background: var(--alt);
-  border-bottom: 5px solid var(--alt-edge);
+  padding: 2px 14px 4px;
+  font: 400 26px/1 var(--pixel);
 }
-.levels button:not([aria-pressed="true"]):hover {
-  background: var(--hover);
-}
-.levels .won {
-  border-color: var(--straw);
+.levels button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
 }
 .levels [aria-pressed="true"] {
-  background: var(--night);
-  color: #fbf4e6;
+  color: var(--paper);
+  background: var(--ink);
 }
-.goal {
-  font-size: 1.16rem;
-  font-weight: 700;
+#arcade canvas {
+  display: block;
+  width: min(100%, (100svh - 372px) * 1.6);
+  min-width: min(100%, 440px);
+  aspect-ratio: 240 / 150;
+  image-rendering: pixelated;
+  background: #12132a;
+  cursor: pointer;
 }
-.graphs {
+#arcade[data-on] canvas {
+  touch-action: none;
+  cursor: default;
+}
+#arcade canvas:focus-visible {
+  outline: 0; /* the picture itself shows that it is being played */
+}
+#arcade .info,
+#arcade .best {
   display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
+  align-content: start;
   gap: 10px;
 }
-.graphs figure {
-  min-height: 160px;
-  padding: 10px 14px;
-  background: var(--night);
-  color: #f7eedd;
+#arcade .info .btn {
+  justify-self: start;
 }
-.graphs [data-aim] {
-  background: var(--wood);
+#arcade kbd {
+  display: inline-block;
+  padding: 1px 8px 3px;
+  font: 400 22px/1 var(--pixel);
+  color: var(--paper);
+  background: var(--ink);
 }
-.graphs figure[hidden] {
-  display: none;
+#arcade .best h3 {
+  font: 400 26px/1 var(--pixel);
 }
-.graphs figcaption {
-  font: 400 23px/1 var(--pixel);
-  color: #e6d8c6;
-}
-.graphs svg {
-  display: block;
-  width: 100%;
-  height: 118px;
-}
-.graphs path {
-  fill: none;
-  stroke: #f0c04f;
-  stroke-width: 4;
-}
-.graphs path.l1 {
-  stroke: #8fd6dd;
-}
-.graphs rect {
-  fill: #f0c04f;
-  stroke: #fffaf0;
-  stroke-width: 3;
-}
-.graphs rect.l1 {
-  fill: #8fd6dd;
-}
-.graphs rect.k-bad {
-  fill: #a83a63;
-}
-.graphs rect.k-undo {
-  fill: #cdb9b0;
-}
-.graphs path.x {
-  stroke: var(--night);
-  stroke-width: 2.5;
-}
-.graphs text {
-  fill: #f7eedd;
-  font: 400 17px var(--pixel);
-}
-.line {
-  display: block;
-  width: 100%;
-  min-height: 32px;
-  padding: 2px 10px;
-  text-align: left;
-  white-space: pre;
-  font: 400 22px/1.1 var(--pixel);
-  color: #f7eedd;
-}
-.line:hover {
-  background: var(--wood);
-}
-.line[aria-pressed="true"] {
-  color: #a08f9c;
-  text-decoration: line-through;
-}
-output {
-  display: block;
-  min-height: 2.9em;
-  padding: 10px 14px;
-  font-weight: 600;
-  background: var(--alt);
-  border: 4px solid var(--alt-edge);
-}
-output.won {
-  border-color: var(--straw);
-}
-.moves {
-  min-height: 50px;
-}
-#arcade .moves:empty {
-  display: none;
-}
-.moves button {
-  min-height: 48px;
-  padding: 2px 16px 5px;
-  font: 400 25px/1 var(--pixel);
-  color: #28325a;
-  background: #e2b23c;
-  border-bottom: 5px solid #a9802a;
-}
-.moves button:hover {
-  background: #f3cd6b;
-}
-.moves button:active {
-  transform: translateY(3px);
-}
-.tools {
+#arcade ol li {
   display: flex;
-  gap: 22px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 27px;
+  font: 400 24px/26px var(--pixel);
+  border-bottom: 1px solid var(--line);
 }
-.tools button {
-  min-height: 44px;
+#arcade li b {
+  font-weight: 400;
 }
-.award {
-  padding-top: 16px;
-  border-top: 2px solid var(--line);
+#arcade .fresh {
+  color: var(--teal);
 }
-.award label {
+#arcade [data-entry]:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+}
+#arcade [data-entry] label {
+  grid-column: 1 / -1;
   font-weight: 700;
 }
-.award form > div,
-.award > div:not(.done) {
-  display: flex;
-  gap: 10px;
-  margin-top: 8px;
-}
-.award input {
-  flex: 1;
+#arcade [data-entry] input {
   min-width: 0;
-  padding: 0 14px;
-  font: inherit;
+  min-height: 48px;
+  padding: 0 12px;
+  font: 400 26px/1 var(--pixel);
   color: var(--ink);
   background: var(--alt);
   border: 0;
-  border-bottom: 5px solid var(--alt-edge);
 }
-.award .small {
-  margin-top: 14px;
+#arcade [data-entry] .btn {
+  min-height: 48px;
 }
-.award canvas {
-  display: block;
-  width: 100%;
-  margin: 16px 0;
-  image-rendering: pixelated;
+.by-touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  #arcade .by-key {
+    display: none;
+  }
+  .by-touch {
+    display: block;
+  }
+}
+@media (min-width: 1101px) and (min-height: 561px) {
+  #arcade .card {
+    display: grid;
+    grid-template-columns: 1fr minmax(190px, 240px);
+    gap: 16px 32px;
+  }
+  #arcade .card > * {
+    margin: 0;
+  }
+  #arcade .card > :is(.head, .levels, canvas) {
+    grid-column: 1 / -1;
+  }
 }

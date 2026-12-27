@@ -105,13 +105,13 @@ kbd {
 .front :is(button, a) {
   pointer-events: auto;
 }
-.front h1 {
+.front :is(h1, h2) {
   max-width: none;
   font: 400 clamp(38px, 4.7vw, 76px) / 0.9 var(--pixel);
   color: #fbf4e6;
   text-wrap: balance;
 }
-.front h1 + p {
+.front :is(h1, h2) + p {
   margin: 14px auto 0;
   font-size: clamp(1.1rem, 1.5vw, 1.4rem);
   font-weight: 500;
@@ -132,6 +132,13 @@ kbd {
 }
 .front .news {
   margin-top: 8px;
+}
+html[data-door] .front .club,
+html:not([data-door]) .front .door {
+  display: none;
+}
+.front .door h2 {
+  font-size: clamp(56px, 8vw, 124px);
 }
 html:not([data-mode="title"]) .front,
 html:is([data-mode="title"], [data-watch]):has(#city) header :is(a, [data-open]) {
@@ -253,27 +260,27 @@ html:has(#city) dialog {
 html:has(#city) dialog::backdrop {
   background: rgb(8 6 14 / 0.72);
 }
-:is(#map, #events, #card, #club)[open] {
+:is(#map, #events, #card, #club, #circuit)[open] {
   width: min(620px, calc(100vw - 24px));
   max-height: 94dvh;
   padding: 30px clamp(18px, 4vw, 40px) 34px;
 }
-:is(#map, #events, #card, #club) > form[method="dialog"] {
+:is(#map, #events, #card, #club, #circuit) > form[method="dialog"] {
   position: absolute;
   top: 14px;
   right: 14px;
 }
-:is(#map, #events, #card, #club) > form[method="dialog"] button {
+:is(#map, #events, #card, #club, #circuit) > form[method="dialog"] button {
   display: grid;
   place-items: center;
   width: 46px;
   height: 46px;
 }
-:is(#map, #events, #card, #club) > form[method="dialog"] svg {
+:is(#map, #events, #card, #club, #circuit) > form[method="dialog"] svg {
   width: 22px;
   height: 22px;
 }
-:is(#map, #events, #card, #club) h2 {
+:is(#map, #events, #card, #club, #circuit) h2 {
   font: 400 46px/0.9 var(--pixel);
 }
 #map ul {
@@ -318,27 +325,106 @@ html:has(#city) dialog::backdrop {
 #card > * + * {
   margin-top: 16px;
 }
-#card form > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 8px;
+#card[open] {
+  width: min(1080px, calc(100vw - 24px));
 }
-#card input {
-  flex: 1 1 180px;
+[data-maker] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#card canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+#card h2 {
+  padding-right: 48px;
+}
+#card .acts {
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+#card .acts .btn {
+  min-height: 48px;
+  padding: 0 clamp(12px, 3vw, 24px) 3px;
+  white-space: nowrap;
+}
+.preview {
+  padding-bottom: 10px;
+  background: var(--paper);
+}
+.choices {
+  display: grid;
+  gap: 8px;
+}
+.choices > input {
   min-width: 0;
-  min-height: 52px;
+  min-height: 48px;
+  margin-bottom: 8px;
   padding: 0 14px;
   font: inherit;
   color: var(--ink);
   background: var(--alt);
   border: 0;
 }
-#card canvas {
-  display: block;
-  width: 100%;
-  margin-bottom: 14px;
-  image-rendering: pixelated;
+.choices fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.choices legend {
+  padding: 0 0 4px;
+  font-weight: 600;
+}
+.choices fieldset label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px 2px;
+  font: 400 23px/1 var(--pixel);
+  background: var(--alt);
+  cursor: pointer;
+}
+.choices fieldset input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choices label[style]::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: var(--col);
+}
+.choices label:hover {
+  color: #ffd98a;
+}
+.choices label:has(:checked) {
+  color: #1f1a30;
+  background: #fbf4e6;
+}
+.choices label:has(:focus-visible) {
+  outline: 3px solid #ffd98a;
+  outline-offset: 2px;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  [data-maker] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 html:has(#city) .logos {
   display: grid;
@@ -358,59 +444,132 @@ html:has(#city) .logos img {
   object-fit: contain;
   filter: none;
 }
-/* the circuit in the arcade */
+/* the lamp in the arcade: switches on the left, current runs through the parts to the lamp on the right */
 #circuit[open] {
-  width: min(720px, calc(100vw - 24px));
+  width: min(760px, calc(100vw - 24px));
+  transition: background 0.4s steps(4);
 }
-#circuit svg {
+#circuit[data-lit] {
+  background: #33253a;
+}
+#circuit .board {
+  position: relative;
+  margin: 18px 0 6px;
+}
+#circuit .board svg {
   display: block;
   width: 100%;
-  margin: 12px 0;
 }
-#circuit svg :is(path, rect) {
+#circuit :is(.edge, .wire) {
   fill: none;
+  stroke-width: 12;
+  stroke: #17121f;
+}
+#circuit[data-lit] .edge {
+  stroke: #33253a;
+}
+#circuit .wire {
+  stroke-width: 6;
+  stroke: #4a4366;
+}
+#circuit .wire.on {
+  stroke: #8fe6e0;
+  stroke-dasharray: 14 5;
+  animation: current 0.5s linear infinite;
+}
+@keyframes current {
+  to {
+    stroke-dashoffset: -19;
+  }
+}
+#circuit .gate rect {
+  fill: #2b2545;
   stroke: #6f668f;
-  stroke-width: 4;
+  stroke-width: 3;
 }
-#circuit svg rect {
-  fill: #1c1830;
-}
-#circuit svg .on {
+#circuit .gate.on rect {
+  fill: #1f4a55;
   stroke: #8fe6e0;
 }
-#circuit svg .lamp.on {
-  fill: #ffe2a0;
-  stroke: #fff4d0;
+#circuit .plug {
+  fill: #17121f;
+  stroke: #6f668f;
+  stroke-width: 3;
+}
+#circuit .plug.on {
+  fill: #8fe6e0;
+  stroke: #d8fffb;
 }
 #circuit svg text {
-  font: 400 22px/1 var(--pixel);
+  font: 400 24px/1 var(--pixel);
   fill: #fbf4e6;
   text-anchor: middle;
 }
+#circuit .iron {
+  fill: #8d86ab;
+}
+#circuit .glass {
+  fill: #221d38;
+}
+#circuit :is(.glow, .fire) {
+  fill: none;
+}
+#circuit .lamp.on .glow {
+  fill: rgb(255 217 138 / 0.22);
+}
+#circuit .lamp.on .glass {
+  fill: #ffe2a0;
+}
+#circuit .lamp.on .fire {
+  fill: #fff;
+}
+/* how many lamps are done */
 #circuit [data-count] {
-  font: 400 24px/1 var(--pixel);
-  color: #ffd98a;
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+#circuit [data-count] i {
+  width: 26px;
+  height: 10px;
+  background: #4a4366;
+}
+#circuit [data-count] .on {
+  background: #ffe2a0;
 }
 #circuit output {
   display: block;
-  min-height: 3em;
+  min-height: 1.7em;
+  font-weight: 600;
+  color: #ffe2a0;
 }
-#circuit [data-switches] {
-  display: flex;
-  gap: 10px;
-}
+/* a lever: up and bright is on */
 #circuit [data-switches] button {
-  min-width: 84px;
-  min-height: 60px;
-  font: 400 34px/1 var(--pixel);
-  color: #fbf4e6;
+  position: absolute;
+  left: 0;
+  width: 10.4%;
+  min-width: 44px;
+  height: clamp(46px, 25%, 74px);
+  translate: 0 -50%;
   background: #2b2545;
-  border-bottom: 5px solid #17132a;
+  border: 3px solid #6f668f;
+}
+#circuit [data-switches] button::after {
+  content: "";
+  position: absolute;
+  inset: 52% 5px 5px;
+  background: #8d86ab;
+}
+#circuit [data-switches] button:hover {
+  border-color: #fbf4e6;
 }
 #circuit [data-switches] [aria-pressed="true"] {
-  color: #12303a;
+  background: #1f4a55;
+  border-color: #8fe6e0;
+}
+#circuit [data-switches] [aria-pressed="true"]::after {
+  inset: 5px 5px 52%;
   background: #8fe6e0;
-  border-color: #4d9d9c;
 }
 /* everything about the club, to read */
 #club[open] {
@@ -749,10 +908,10 @@ html:not([data-free], [data-other]) .thumbs [data-turn] {
   .front {
     padding-block: 40px 14px;
   }
-  .front h1 {
+  .front :is(h1, h2) {
     font-size: 34px;
   }
-  .front h1 + p {
+  .front :is(h1, h2) + p {
     margin-top: 6px;
     font-size: 1rem;
   }

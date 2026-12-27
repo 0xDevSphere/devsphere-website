@@ -34,11 +34,14 @@
 .card > .days {
   margin-top: 6px;
 }
-.days time {
+.days button {
   display: grid;
   place-items: center;
   min-height: 46px;
   padding-bottom: 3px;
+}
+.days button:not(.event, .feast):hover {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 .days .feast {
   background: var(--straw);
@@ -50,6 +53,17 @@
 }
 .days .today {
   box-shadow: inset 0 0 0 4px var(--ink);
+}
+.days [aria-pressed="true"],
+.days [aria-pressed="true"]:not(.event, .feast):hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+.days .event[aria-pressed="true"],
+.days .feast[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
 }
 .calendar [data-list] li {
   display: grid;
@@ -66,4 +80,9 @@
 }
 .calendar [data-list] p {
   font-weight: 500;
+}
+/* a pressed day changes the list, not the height of the card */
+section.calendar [data-list] {
+  min-height: 7.5em;
+  align-content: start;
 }

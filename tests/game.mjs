@@ -73,13 +73,13 @@ const runs = {
     await g.until(() => window.__city);
     if (await g.p.locator("[data-roll]").isVisible()) await g.p.click("[data-roll]"); // the address was typed: a browser wants a press
     await g.until(() => document.querySelector("#film").currentTime > 2);
-    assert.match(await g.p.locator(".caption").innerText(), /Raven[\s\S]*runs on one machine/);
+    assert.match(await g.p.locator(".caption").innerText(), /Raven[\s\S]*Every light in this city/);
     assert.deepEqual(
       await g.p.evaluate(() => [Math.round(document.querySelector("#film").duration), window.__city.state().mode]),
-      [39, "title"],
+      [65, "title"],
       "the game waits behind the film",
     );
-    await g.p.evaluate(() => (document.querySelector("#film").currentTime = 38));
+    await g.p.evaluate(() => (document.querySelector("#film").currentTime = 64));
     await g.until(() => window.__city.state().mode === "play" && !document.querySelector("#film").checkVisibility());
     await g.read();
     const s = await g.state();
@@ -196,6 +196,7 @@ const runs = {
     assert.equal((await g.state()).done.includes("archive"), false, "one half is not enough");
     await g.until(() => window.__city.state().goal.turn);
     // the next street is not open yet
+    await g.until(() => !window.__city.state().peek); // the camera has shown the new street
     await g.put(1370, 90);
     await g.hold("s", 900);
     assert.ok((await g.state()).y < 110, "one street at a time");
@@ -204,6 +205,7 @@ const runs = {
     await g.until(() => window.__city.state().done.includes("archive"));
     await g.read();
     await g.flip();
+    await g.until(() => !window.__city.state().peek); // the camera has shown the new street
     await g.put(1370, 90);
     await g.hold("s", 1500);
     assert.ok((await g.state()).y > 200, "now the way down is open");
@@ -241,13 +243,13 @@ const runs = {
     assert.equal((await g.state()).near, undefined, "nothing else asks for her during the story");
     await g.p.evaluate(() => window.__city.skip());
     await g.put(1154, 366);
-    await g.until(() => window.__city.state().near === "Ask the owl");
+    await g.until(() => window.__city.state().near === "FAQ");
     await g.p.keyboard.press("e");
     await g.p.waitForSelector("[data-picks] button");
     assert.equal(await g.p.locator("[data-picks] button").count(), 6);
     await g.p.keyboard.press("Enter");
     await g.p.waitForTimeout(200);
-    assert.notEqual(await g.p.locator("[data-text]").innerText(), "Ask me anything.");
+    assert.notEqual(await g.p.locator("[data-text]").innerText(), "Which one?");
   },
   async crew(open) {
     const g = await open({
@@ -255,13 +257,25 @@ const runs = {
     });
     assert.deepEqual(await g.p.evaluate(() => [window.__city.state().goal?.id]), ["crew"]);
     await g.flip();
-    await g.put(460, 677);
-    await g.until(() => window.__city.state().near);
-    await g.p.keyboard.press("e");
-    await g.p.waitForSelector("dialog.who[open]");
-    await g.p.keyboard.press("Escape");
+    for (let n = 0; n < 3; n++) {
+      for (let hop = 0; hop < 8 && !(await g.state()).near?.startsWith("Ask "); hop++) {
+        const [x, y] = (await g.state()).goal.next; // through the alleys, to the next one who keeps a copy
+        await g.put(x, y);
+        await g.p.waitForTimeout(250);
+        await g.read();
+      }
+      await g.p.keyboard.press("e");
+      await g.p.waitForTimeout(150);
+      await g.read();
+      assert.equal(await g.p.locator("dialog[open]").count(), 0, "no card opens during the story");
+    }
+    await g.p.locator("[data-picks] button").nth(1).click(); // trusting the odd one brings the question back
+    await g.read();
+    assert.ok(!(await g.state()).done.includes("crew"));
+    await g.p.locator("[data-picks] button").nth(0).click();
     await g.until(() => window.__city.state().done.includes("crew"));
     await g.read();
+    await g.until(() => !window.__city.state().peek);
     await g.flip();
     await g.p.evaluate(() => window.__city.save());
     await g.p.reload();
@@ -289,9 +303,16 @@ const runs = {
     await g.read();
     await g.p.waitForSelector("#card[open]");
     await g.p.fill("#handle", "octocat");
-    await g.p.click("#card form .btn");
-    await g.p.waitForSelector("#card .made:not([hidden])");
-    assert.match(await g.p.locator("#card [data-save]").getAttribute("href"), /^data:image\/png/);
+    const look = () => g.p.locator("#card canvas").evaluate((c) => c.toDataURL());
+    let was = await look();
+    for (const set of await g.p.locator("[data-choices] fieldset").all()) {
+      await set.locator("label").nth(1).click(); // every choice changes the picture
+      const now = await look();
+      if ((await set.locator("legend").innerText()) !== "Friend") assert.notEqual(now, was);
+      was = now;
+    }
+    const [file] = await Promise.all([g.p.waitForEvent("download"), g.p.click("[data-maker] .btn")]);
+    assert.equal(file.suggestedFilename(), "devsphere-contribution.png");
     assert.equal((await g.state()).ended, true);
   },
   async arcade(open) {
@@ -317,7 +338,7 @@ const runs = {
     await g.p.waitForSelector("#circuit[open]");
     // every circuit has an answer, and the third one opens the way
     for (const answer of ["AB", "ABC", "ABC"]) {
-      for (const k of answer) await g.p.click(`[data-switches] button:text-is("${k}")`);
+      for (const k of answer) await g.p.click(`[aria-label="Switch ${k}"]`);
       await g.p.waitForTimeout(2800);
     }
     assert.equal(await g.p.locator("#circuit[open]").count(), 0);
@@ -402,7 +423,7 @@ const runs = {
     const f = await (await p.waitForSelector("iframe.over")).contentFrame();
     await f.waitForFunction(() => window.__city && window.__music?.state().running); // the raven in the street, with music
     assert.equal(await f.evaluate(() => document.documentElement.hasAttribute("data-watch")), false);
-    await f.click(".front [data-film]");
+    await f.click(".front .door [data-film]");
     await f.waitForFunction(() => window.__city && document.querySelector("#film")?.currentTime > 1, null, {
       timeout: 20000,
     });

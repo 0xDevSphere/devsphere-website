@@ -111,3 +111,13 @@ export class Art {
       this.rect(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), t, t, c);
   }
 }
+
+/** A painting as a canvas, for pictures outside the scene. Lamps are lit there. */
+export const toCanvas = (a: Art) => {
+  const c = document.createElement("canvas"),
+    d = new Uint8ClampedArray(a.d);
+  for (let i = 3; i < d.length; i += 4) if (d[i] === 180) d[i] = 255;
+  [c.width, c.height] = [a.w, a.h];
+  c.getContext("2d")!.putImageData(new ImageData(d, a.w, a.h), 0, 0);
+  return c;
+};

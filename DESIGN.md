@@ -1,6 +1,6 @@
 # Design system: DevSphere, "The branch"
 
-One page, Astro on Cloudflare (preview) and Vercel. Content lives in `src/content/` and the admin panel (see CMS.md); the hero, apprenticeship steps and puzzles are in code.
+One page, Astro on Cloudflare (preview) and Vercel. Content lives in `src/content/` and the admin panel (see CMS.md); the hero, apprenticeship steps and arcade games are in code.
 
 ## Dials
 VARIANCE 7 | MOTION 7 | DENSITY 4
@@ -81,7 +81,7 @@ no copied layouts, art or code from reference sites.
 - A colour written `"!#rrggbb"` is a lamp: dark glass until its place is powered, then lit.
 - To add a section: a `data-stop` element, and a perch (plus things, with `flag` set to the stop) in `build()`, in page order.
 - Team portraits: `scripts/portraits.py` turns each photo into a 72 px portrait (same size, same eye line, same background).
-- Puzzles: `src/lib/git.ts` is the rules, `src/story/puzzles.ts` the screen, `tests/git.test.ts` the proof. The arcade opens only from its button or its door, as a dialog; pressing a machine picks its puzzle.
+- Arcade: `src/lib/games.ts` is the rules of the five games and a player for each, `src/story/arcade.ts` the screen, keys and scores, `tests/games.test.ts` the proof. A game plays itself until it is started. The arcade opens only from its button or its door, as a dialog; pressing a machine picks its game.
 - A secret: three presses on the lit books in the old tree open the admin password window (`src/scripts/books.ts`). The server still checks the password.
 - Paused when the tab is hidden. Reduced motion, no WebGL2 or no JS: the plain page on a gradient, complete.
 
@@ -96,10 +96,13 @@ memory. She, the raven, brings five memory blocks home. Opens when the five ques
 - One step at a time: an arrow and a column of light always show where to go. Q turns the world over, 180 degrees.
 - She frees the fox in the city and the wolf in the valley. Each walks with her in its own world, only after it is free.
 - The home page opens story mode over itself, so its sound may start at once. First the raven in the street, then the film.
+- A sign at every alley names the next street, light runs along the ground towards it, and the camera shows a street once when it opens.
+- The crew holds copies, one of them changed: she compares three and trusts what two of them say. Member cards open only after the story. Never put invented words in a member's mouth.
+- The contribution card (`src/story/card.ts`): `CHOICES` lists everything a visitor can pick; a new entry shows up by itself.
 - Nothing is saved until Save in the menu is pressed. Phones are asked to turn sideways.
 - People set the size of everything: she is 69 px high, others 57. Doors are 73 to 76 px, a floor is 46, a street lamp 104. Make the building bigger, not only its door.
-- `film.ts` is the shot list of the film and `film.json` what is said. `node scripts/film.mjs` films it frame by frame into `public/video/film.mp4`.
-- `scripts/voices.py` speaks the lines and `scripts/score.py` plays the score from recorded instruments and real footsteps.
+- `film.ts` is the shot list of the film and `film.json` what is said. `node scripts/film.mjs` films it frame by frame into `public/video/film.mp4`, and `film-small.mp4` for phones. It is filmed at dusk (`?film&hour=18.8`), when lamps are lit; the colours are named in the file (bt709), or players show them pale.
+- `scripts/voices.py` speaks the lines with an open voice model and `scripts/score.py` plays the score from recorded instruments and real footsteps.
 
 ## Licences
 Ambient sounds: see `public/sounds/CREDITS.md`. Jersey 10 and Familjen Grotesk: SIL OFL via fontsource. Content and photos: DevSphere, RV University.

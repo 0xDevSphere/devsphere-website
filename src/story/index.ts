@@ -1719,7 +1719,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     nod: () => {
       nod = clock;
     },
-    /** The puzzles tell the arcade which machine is on, what is solved, and when a key is pressed. */
+    /** The machines tell the arcade which one is on, which have a score, and when a key is pressed. */
     arcade: (sel: number, won: boolean[], did: "pick" | "move" | "win") => {
       room.sel = sel;
       room.won = won;

@@ -67,26 +67,98 @@ dialog .body ol {
   padding-left: 22px;
 }
 
-/* the password window behind the books */
+/* the window behind the books: a dark shelf with the lit books, and one line to fill in */
 #keyhole {
-  width: min(420px, calc(100vw - 28px));
+  width: min(400px, calc(100vw - 28px));
+  overflow: visible;
+}
+#keyhole .shelf {
+  position: relative;
+  background: #141a38;
+}
+#keyhole canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+#keyhole .shelf button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #fbf4e6;
+}
+#keyhole .shelf svg {
+  width: 18px;
+  height: 18px;
 }
 #keyhole .body {
   display: grid;
-  gap: 8px;
-  padding-bottom: 24px;
+  gap: 14px;
+  padding: 18px 24px 24px;
 }
 #keyhole .body > * {
-  margin-bottom: 0;
+  margin: 0;
 }
-#keyhole label {
-  font-weight: 700;
+#keyhole .ask {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#keyhole h2 {
+  margin: 0;
+  font-size: 40px;
+}
+#keyhole .info {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--soft);
+}
+#keyhole .info svg {
+  width: 21px;
+  height: 21px;
+}
+#keyhole .info:is(:hover, [aria-expanded="true"]) {
+  color: var(--ink);
+}
+#pass-note {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2px);
+  padding: 7px 12px 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #28325a;
+  background: #fbf4e6;
+  visibility: hidden;
+}
+.info:is(:hover, :focus-visible, [aria-expanded="true"]) + #pass-note {
+  visibility: visible;
 }
 #keyhole input {
-  min-height: 48px;
-  padding: 8px 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 14px;
   font: inherit;
+  letter-spacing: 0.12em;
   color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--ink);
+  background: var(--alt);
+  border: 0;
+}
+/* a browser that knows the pass paints the field yellow */
+#keyhole input:autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: inset 0 0 0 60px var(--alt);
+}
+#keyhole .btn {
+  justify-content: center;
+}
+#keyhole .msg:empty {
+  display: none;
 }

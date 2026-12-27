@@ -11,7 +11,7 @@ import { startStory } from "../story/index";
 import { startWelcome } from "../story/welcome";
 import { startCalendar } from "../story/calendar";
 
-startCalendar($<HTMLElement>("#calendar"), live.events, live.feasts);
+startCalendar($<HTMLElement>("#calendar"), () => live.events, live.feasts);
 
 const doc = document.getElementById(location.hash.slice(1)) instanceof HTMLDialogElement; // old page addresses redirect here (astro.config.mjs)
 open(location.hash.slice(1));

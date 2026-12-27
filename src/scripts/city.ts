@@ -2,7 +2,7 @@
 import { startCity, type Facts } from "../story/city/index";
 import { startTalk } from "../story/city/talk";
 import { iso, nice, startCalendar, type Span } from "../story/calendar";
-import { paintCard } from "../story/puzzles";
+import { ACCENT, bigCard, CHOICES, paintCard, PAPER, type Card, type Choice } from "../story/card";
 import { startCircuit } from "../story/city/circuit";
 import { line } from "../story/city/film";
 import { startMusic } from "../story/city/music";
@@ -39,13 +39,15 @@ const came = location.hash,
   unlocked = came === "#film" || came === "#loud" || has("devsphere-story") || has("devsphere-save");
 for (const e of document.querySelectorAll<HTMLElement>("[data-film]")) e.hidden = !unlocked;
 $("[data-locked]").hidden = unlocked;
+// pressed on the home page: the club was introduced there, so this is the title of the story
+document.documentElement.toggleAttribute("data-door", window !== parent && unlocked);
 
 const sound = startMusic([...document.querySelectorAll<HTMLElement>("[data-sound]")]);
 const talk = startTalk($(".talk"), () => {});
 $(".talk").addEventListener("click", (e) => {
   if (!(e.target as Element).closest("[data-picks]")) talk.press();
 });
-startCalendar($("#events"), facts.events, facts.feasts);
+startCalendar($("#events"), () => facts.events, facts.feasts);
 startCircuit($<HTMLDialogElement>("#circuit"), (did) => {
   if (did === "won") return game?.won();
   sound.cue(did === "lamp" ? "restore" : "lamp");
@@ -89,6 +91,9 @@ const map = $<HTMLDialogElement>("#map");
 // the film: a video over the game, which waits behind it
 const root = document.documentElement,
   film = $<HTMLVideoElement>("#film");
+// a phone or a slow line gets the lighter film
+const { downlink = 9 } = (navigator as Navigator & { connection?: { downlink?: number } }).connection ?? {};
+if (Math.min(screen.width, screen.height) < 600 || downlink < 3) film.src = "/video/film-small.mp4";
 let seen = false;
 const play = () => {
   if (film.error) film.load(); // it could not be fetched before: ask again
@@ -234,14 +239,65 @@ addEventListener("keydown", (e) => {
 });
 
 // the card: drawn here, nothing is sent
-$<HTMLFormElement>("#card form").onsubmit = async (e) => {
-  e.preventDefault();
-  const day = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-  $<HTMLAnchorElement>("#card [data-save]").href = await paintCard(
-    $<HTMLCanvasElement>("#card canvas"),
-    $<HTMLInputElement>("#handle").value.trim(),
-    "brought the city’s memory home",
-    day,
+{
+  const form = $<HTMLFormElement>("[data-maker]"),
+    canvas = form.querySelector("canvas")!,
+    who = $<HTMLInputElement>("#handle"),
+    line = $<HTMLInputElement>("#card-line"),
+    names = Object.keys(CHOICES) as Choice[],
+    day = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  $("[data-choices]").append(
+    ...names.map((n) => {
+      const set = document.createElement("fieldset");
+      set.append(Object.assign(document.createElement("legend"), { textContent: n }));
+      CHOICES[n].forEach((says, i) => {
+        const label = document.createElement("label"),
+          input = Object.assign(document.createElement("input"), {
+            type: "radio",
+            name: n,
+            value: String(i),
+            defaultChecked: i === 0,
+          });
+        label.append(input, says);
+        const col = n === "Paper" ? PAPER[i][0] : n === "Accent" ? ACCENT[i] : "";
+        if (col) label.style.setProperty("--col", col);
+        set.append(label);
+      });
+      return set;
+    }),
   );
-  $("#card .made").hidden = false;
-};
+  const radio = (n: Choice, i: number) =>
+      form.querySelector<HTMLInputElement>(`[name="${n}"][value="${Math.floor(i)}"]`),
+    draw = () => {
+      const f = new FormData(form),
+        k = Object.fromEntries(names.map((n) => [n, Number(f.get(n))])) as unknown as Card;
+      Object.assign(k, { who: who.value.trim(), line: line.value.trim() });
+      paintCard(canvas, k, day);
+      try {
+        localStorage.setItem("devsphere-card", JSON.stringify(k));
+      } catch {} // storage blocked: the card is still made
+    };
+  try {
+    const k = JSON.parse(localStorage.getItem("devsphere-card") ?? "null");
+    if (k) {
+      for (const n of names) (radio(n, Number(k[n])) ?? radio(n, 0)!).checked = true;
+      who.value = String(k.who ?? "");
+      line.value = String(k.line ?? "");
+    }
+  } catch {} // nothing kept, or not readable: a new card
+  form.oninput = draw;
+  $("[data-chance]").onclick = () => {
+    for (const n of names) radio(n, Math.random() * CHOICES[n].length)!.checked = true;
+    draw();
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    Object.assign(document.createElement("a"), {
+      href: bigCard(canvas),
+      download: "devsphere-contribution.png",
+    }).click();
+  };
+  Promise.all(
+    ["20px 'Jersey 10'", `500 20px ${getComputedStyle(document.body).fontFamily}`].map((f) => document.fonts.load(f)),
+  ).then(draw, draw);
+}

@@ -59,7 +59,7 @@ const log = defineCollection({
 
 const partners = defineCollection({
   loader: file("src/content/data/partners.json"),
-  schema: z.object({ name: z.string(), logo: z.string(), order: z.number() }),
+  schema: z.object({ name: z.string(), logo: z.string(), day: z.string(), order: z.number() }), // logo: on dark, day: on light,
 });
 
 const pages = defineCollection({

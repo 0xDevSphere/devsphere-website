@@ -80,9 +80,23 @@ try {
     const q = await browser.newPage({ reducedMotion: "reduce" });
     await q.goto(BASE);
     assert.match(await q.locator(".cloth").innerText(), /Test <b>night<\/b>/);
-    assert.equal(await q.locator(`.days [datetime="${soon}"].event`).count(), 1);
+    assert.equal(await q.locator(`.days .event [datetime="${soon}"]`).count(), 1);
     assert.match(await q.locator("[data-list]").innerText(), /Test/);
     await q.close();
+  });
+  await check("two days pressed in the panel's calendar become the days of a new event", async () => {
+    await p.locator("#when [data-next]").click();
+    const days = p.locator("#when [data-days] button"),
+      on = (i) => days.nth(i).locator("time").getAttribute("datetime"),
+      [from, to] = [await on(9), await on(11)],
+      n = await p.getByLabel("Name").count();
+    await days.nth(9).click();
+    await days.nth(11).click();
+    await p.getByRole("button", { name: /^Add an event/ }).click();
+    assert.equal(await p.getByLabel("Name").count(), n + 1);
+    const values = await p.locator('input[type="date"]').evaluateAll((e) => e.map((i) => i.value));
+    assert.ok(values.includes(from) && values.includes(to), `${from} to ${to}: ${values}`);
+    await p.locator("[data-discard]").click();
   });
   await check("a wrong link is pointed at, and nothing is saved", async () => {
     await p.getByLabel("Sign-up link").first().fill("not a link");

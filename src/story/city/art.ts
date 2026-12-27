@@ -703,3 +703,29 @@ export function pillar(): Art {
   });
   return a;
 }
+/** Painted on the ground: this way to the next street. */
+export function chevron(): Art {
+  const a = new Art(25, 9);
+  for (let x = 0; x < 25; x++) a.rect(x, 4 - Math.abs(12 - x) / 3, 1, 4, "!9ff5ee");
+  return a;
+}
+/** The copy a member of the crew keeps, held up to be compared: five marks. One mark of a changed copy is wrong. */
+export function copy(changed: boolean): Art {
+  const a = new Art(48, 18);
+  a.rect(0, 0, 48, 18, INK);
+  a.rect(1, 1, 46, 16, "#2b3350");
+  ["!ffe2a0", "!9ff5ee", "!f0a3b8", "!9ff5ee", "!fbf4e6"].forEach((c, i) => {
+    const bad = changed && i === 2;
+    a.rect(4 + i * 8.4, 4 + (bad ? 3 : 0), 6, bad ? 4 : 10, bad ? "#6b2440" : c);
+    if (bad) a.rect(3 + i * 8.4, 3, 8, 1, "!e0607c");
+  });
+  if (changed)
+    for (const [x, y, w, h] of [
+      [0, 0, 48, 1],
+      [0, 17, 48, 1],
+      [0, 0, 1, 18],
+      [47, 0, 1, 18],
+    ])
+      a.rect(x, y, w, h, "!e0607c");
+  return a;
+}

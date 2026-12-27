@@ -1,10 +1,24 @@
 [
-  { "at": 0.8, "who": "Raven", "text": "This whole world runs on one machine. I carry the light that started it." },
-  { "at": 6.1, "who": "Student", "text": "Not signed? It’s only a warning. Run it anyway." },
-  { "at": 8.75, "who": "Owl", "text": "Not signed? No. Wait!" },
-  { "at": 12.9, "who": "Raven", "text": "It wrote over everything. Every name. Every memory." },
-  { "at": 20.0, "who": "Raven", "text": "Hold on! The world is turning over!" },
-  { "at": 25.0, "who": "Raven", "text": "The city. It has forgotten itself." },
-  { "at": 27.8, "who": "Owl", "text": "Five blocks of its memory are left. Bring them home." },
-  { "at": 32.0, "who": "Raven", "text": "I will. And I will find whoever did this." }
+  {
+    "at": 0.8,
+    "who": "Raven",
+    "text": "Every light in this city is a memory. Every name. Every song. Every first line of code."
+  },
+  { "at": 10.6, "who": "Raven", "text": "I am the raven. I carry the flame that started it all." },
+  {
+    "at": 16.0,
+    "who": "Raven",
+    "text": "And this is the valley, the city’s backup. A quiet copy, in case the worst should happen."
+  },
+  { "at": 23.2, "who": "Student", "text": "Not signed? It’s only a warning. Run it anyway." },
+  { "at": 27.2, "who": "Owl", "text": "Not signed? No. Wait!" },
+  { "at": 31.9, "who": "Raven", "text": "It wrote over everything. Every name. Every memory." },
+  { "at": 39.2, "who": "Raven", "text": "Hold on! The world is turning over!" },
+  { "at": 44.3, "who": "Raven", "text": "The city. It has forgotten itself." },
+  {
+    "at": 47.9,
+    "who": "Owl",
+    "text": "Five blocks of its memory are left. Wings cannot carry them. Walk, and bring them home."
+  },
+  { "at": 56.8, "who": "Raven", "text": "I will. And I will find whoever did this." }
 ]

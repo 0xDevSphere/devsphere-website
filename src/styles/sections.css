@@ -52,10 +52,10 @@ section {
   gap: 0 18px;
   padding: 10px 0;
 }
-.steps :is(code, h3) {
+.steps :is(b, h3) {
   font: 400 31px/1.05 var(--pixel);
 }
-.steps code {
+.steps b {
   color: var(--teal);
 }
 .steps p {
@@ -68,7 +68,7 @@ section {
     gap: 0 8px;
     padding: 6px 0;
   }
-  .steps :is(code, h3) {
+  .steps :is(b, h3) {
     font-size: 26px;
   }
 }

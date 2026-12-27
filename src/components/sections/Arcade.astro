@@ -1,78 +1,40 @@
 ---
-import { settings } from "../../lib/site";
-import { LEVELS } from "../../lib/git";
-// The game itself, opened from its door (ArcadeDoor.astro). Rules: lib/git.ts, screen: story/puzzles.ts.
-const site = await settings();
+import { GAMES } from "../../lib/games";
+// The machines, opened from the door (ArcadeDoor.astro). Rules: lib/games.ts, screen and scores: story/arcade.ts.
 ---
 
 <dialog id="arcade" aria-labelledby="arcade-t" tabindex="-1" autofocus>
   <div class="card">
     <div class="head">
-      <h2 id="arcade-t">Match the goal</h2>
+      <h2 id="arcade-t">The arcade</h2>
       <form method="dialog">
         <button class="btn alt">Leave</button>
       </form>
     </div>
-    <div class="levels" role="group" aria-label="Puzzles">
-      {LEVELS.map((l) => (
-        <button type="button" data-level={l.id} aria-pressed="false">
-          {l.title}
+    <div class="levels" role="group" aria-label="Machines">
+      {GAMES.map((g) => (
+        <button type="button" data-game={g.id} aria-pressed="false">
+          {g.name}
         </button>
       ))}
     </div>
-    <p class="goal" data-goal></p>
-    <div class="graphs">
-      <figure>
-        <figcaption>Yours</figcaption>
-        <div data-yours></div>
-      </figure>
-      <figure data-aim>
-        <figcaption>Goal</figcaption>
-        <div data-target></div>
-      </figure>
+    <canvas width="240" height="150" tabindex="0" role="img"></canvas>
+    <div class="info">
+      <p data-about></p>
+      <div class="by-key" data-keys></div>
+      <p class="by-touch" data-touch></p>
+      <button type="button" class="btn" data-play>
+        Start
+      </button>
     </div>
-    <output data-says></output>
-    <div class="moves" data-moves></div>
-    <p class="tools">
-      <button type="button" class="linkish" data-undo>
-        Undo
-      </button>
-      <button type="button" class="linkish" data-again>
-        Start again
-      </button>
-    </p>
-    <form class="award" hidden>
-      <label for="gh">Your GitHub username</label>
-      <div>
-        <input
-          id="gh"
-          name="gh"
-          required
-          maxlength="39"
-          pattern="[A-Za-z0-9](-?[A-Za-z0-9])*"
-          autocomplete="username"
-          spellcheck="false"
-          title="Letters, numbers and single hyphens"
-        />
-        <button class="btn">Make my card</button>
-      </div>
-      <div class="done" hidden>
-        <canvas width="320" height="180" role="img" aria-label="Your award card"></canvas>
-        <p class="acts">
-          <a class="btn" download="devsphere-git-award.png" data-save>
-            Save the card
-          </a>
-          <a class="btn alt" data-claim data-mail={site.email} target="_blank" rel="noopener">
-            Claim in Gmail
-          </a>
-        </p>
-        <p class="small">
-          Save the card, then attach it to your mail. Not on Gmail? Write to{" "}
-          <a class="linkish" data-write>
-            {site.email}
-          </a>
-        </p>
-      </div>
-    </form>
+    <div class="best">
+      <h3>Best on this device</h3>
+      <ol data-board></ol>
+      <form data-entry hidden>
+        <label for="who">Your name</label>
+        <input id="who" maxlength="10" autocomplete="nickname" spellcheck="false" />
+        <button class="btn">Save</button>
+      </form>
+    </div>
   </div>
 </dialog>

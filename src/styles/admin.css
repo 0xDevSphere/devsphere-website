@@ -306,3 +306,29 @@ body:has(#admin) {
     width: 100%;
   }
 }
+
+/* the calendar: pick the days, then write the details below */
+#when {
+  max-width: 620px;
+  margin-bottom: 18px;
+}
+#when h2 {
+  margin: 0;
+}
+#when [data-list] {
+  display: none; /* the events are listed below, where they can be changed */
+}
+#when .days button {
+  background: var(--paper);
+}
+#when .days .event {
+  background: #a83a63;
+}
+#when .days .feast {
+  background: var(--straw);
+}
+#when .days [aria-pressed="true"],
+#when .days [aria-pressed="true"]:hover {
+  color: var(--paper);
+  background: var(--ink);
+}

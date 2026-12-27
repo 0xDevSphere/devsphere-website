@@ -2,7 +2,7 @@
 
 ## Admin panel: `/admin`
 
-Events, team and founders (add, remove, reorder, position, photo, GitHub, LinkedIn, Instagram, X), the balloon notice and
+Events (press the days in the calendar, then *Add an event*), team and founders (add, remove, reorder, position, photo, GitHub, LinkedIn, Instagram, X), the balloon notice and
 festival dates. Changes show on the site as soon as they are saved; no code and no rebuild.
 
 - The password is a secret on the server, never in this repository. Set or change `ADMIN_PASSWORD` in Vercel under

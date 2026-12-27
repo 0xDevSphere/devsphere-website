@@ -1,6 +1,8 @@
 ---
 import { ordered } from "../../lib/site";
+// Word for word from the members. The longer a note is, the smaller its letters, so all of them fill the same space.
 const voices = await ordered("testimonials");
+const size = (s: string) => Math.max(1.1, Math.min(2, 23 / Math.sqrt(s.length)));
 ---
 
 <section class="stop voices" data-stop>
@@ -12,7 +14,7 @@ const voices = await ordered("testimonials");
         <div class="notes">
           {voices.map((v) => (
             <figure data-note={v.id}>
-              <blockquote>“{v.data.quote}”</blockquote>
+              <blockquote style={`--size:${size(v.data.quote).toFixed(2)}rem`}>“{v.data.quote}”</blockquote>
               <figcaption>
                 {v.data.name}, {v.data.cohort}
               </figcaption>

@@ -1,12 +1,6 @@
 ---
-import { settings } from "../../lib/site";
+import { apprenticeship, settings } from "../../lib/site";
 const site = await settings();
-const steps = [
-  ["git fork", "Apply", "Any member can apply to the track with one form."],
-  ["git commit", "Ship with a mentor", "Real tasks matched to what you want to learn."],
-  ["git review", "Monthly review", "Every task earns points. The best work is featured each month."],
-  ["git merge", "Lead", "After three months, apply for the core team."],
-];
 ---
 
 <section class="track right" id="apprenticeship" data-stop>
@@ -15,9 +9,9 @@ const steps = [
       <h2>Apprenticeship</h2>
       <p>Three months of real tasks with a mentor.</p>
       <ol class="steps">
-        {steps.map(([cmd, t, b]) => (
+        {apprenticeship.map(([cmd, t, b]) => (
           <li>
-            <code>{cmd}</code>
+            <b>{cmd}</b>
             <div>
               <h3>{t}</h3>
               <p>{b}</p>

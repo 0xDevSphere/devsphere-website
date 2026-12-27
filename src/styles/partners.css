@@ -12,13 +12,14 @@
   height: 104px;
   padding: 14px 20px;
 }
-/* the logos are white files; by day they are printed dark */
-html:not([data-sky="night"]) .logos img {
-  filter: brightness(0) opacity(0.8);
+/* every logo keeps its colours; only its white letters are dark by day */
+html:not([data-sky="night"]) .by-night,
+[data-sky="night"] .by-day {
+  display: none;
 }
 .logos img {
   width: 100%;
-  max-width: 136px;
+  max-width: 168px;
   height: 56px;
   object-fit: contain;
 }

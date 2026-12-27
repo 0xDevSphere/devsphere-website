@@ -1,6 +1,6 @@
 ---
 import type { Site } from "../../lib/schema";
-import { documents, ordered, settings } from "../../lib/site";
+import { apprenticeship, documents, ordered, settings } from "../../lib/site";
 import Icon from "../Icon.astro";
 import Links from "../Links.astro";
 // Everything about the club on one plain sheet, for anyone who would rather read than play.
@@ -14,12 +14,6 @@ const [programs, faq, voices, partners, docs] = await Promise.all([
   ordered("partners"),
   documents(),
 ]);
-const steps = [
-  ["Fork", "Any member can apply with one form."],
-  ["Commit", "Real tasks with a mentor, matched to what you want to learn."],
-  ["Review", "Every task earns points. The best work is featured each month."],
-  ["Merge", "After three months, apply for the core team."],
-];
 const groups = [
   ["core", "Core team"],
   ["advisor", "Founders and advisors"],
@@ -69,7 +63,7 @@ const groups = [
   <h3>Apprenticeship</h3>
   <p>Three months of real tasks with a mentor.</p>
   <dl>
-    {steps.map(([t, d]) => (
+    {apprenticeship.map(([t, , d]) => (
       <div>
         <dt>{t}</dt>
         <dd>{d}</dd>

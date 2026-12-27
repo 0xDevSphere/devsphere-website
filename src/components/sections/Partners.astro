@@ -10,7 +10,8 @@ const partners = await ordered("partners");
       <ul class="logos">
         {partners.map((p) => (
           <li>
-            <img src={p.data.logo} alt={p.data.name} loading="lazy" decoding="async" />
+            <img class="by-day" src={p.data.day} alt={p.data.name} loading="lazy" decoding="async" />
+            <img class="by-night" src={p.data.logo} alt={p.data.name} loading="lazy" decoding="async" />
           </li>
         ))}
       </ul>

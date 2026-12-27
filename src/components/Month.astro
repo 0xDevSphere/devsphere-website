@@ -1,0 +1,23 @@
+---
+import Icon from "./Icon.astro";
+// One month of days. src/story/calendar.ts fills it in: on the page, in the city and in the admin panel.
+type Props = { as?: "h2" | "h3" };
+const { as: Title = "h3" } = Astro.props;
+---
+
+<div class="month">
+  <button type="button" data-prev aria-label="Month before">
+    <Icon name="back" />
+  </button>
+  <Title data-month aria-live="polite" />
+  <button type="button" data-next aria-label="Month after">
+    <Icon name="next" />
+  </button>
+</div>
+<div class="week" aria-hidden="true">
+  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+    <span>{d}</span>
+  ))}
+</div>
+<div class="days" data-days></div>
+<ul data-list aria-live="polite"></ul>

@@ -8,6 +8,7 @@ declare global {
     __load: { set(p: number): void; end(cb: () => void): void; skip(): void };
     __story?: Story;
     __sound?: object;
+    __arcade?: object;
     __today(d: Date): typeof dress.now;
   }
 }

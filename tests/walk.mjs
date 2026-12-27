@@ -30,7 +30,7 @@ const keys = async (k) => {
   for (const h of k) if (!held.includes(h)) await p.keyboard.down(h);
   held = k;
 };
-while (Date.now() - t0 < 70000) {
+while (Date.now() - t0 < 95000) {
   const s = await st();
   const g = s.goal;
   if (g && g.id + g.text !== last) {
@@ -53,7 +53,10 @@ while (Date.now() - t0 < 70000) {
   }
   if (s.picks) {
     await keys([]);
-    await p.locator("[data-picks] button").nth(1).click();
+    await p
+      .locator("[data-picks] button")
+      .nth(s.done.includes("crew") ? 1 : 0)
+      .click();
     continue;
   }
   if (s.talk) {
@@ -62,7 +65,7 @@ while (Date.now() - t0 < 70000) {
     await p.waitForTimeout(60);
     continue;
   }
-  if (!g || s.turning) {
+  if (!g || s.turning || s.peek) {
     await keys([]);
     await p.waitForTimeout(80);
     continue;

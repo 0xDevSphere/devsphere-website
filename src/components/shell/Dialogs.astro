@@ -38,8 +38,8 @@ const docs = await documents();
 ))}
 {/* Opened by three presses on the lit books in the old tree: src/scripts/books.ts. The server checks the password. */}
 <dialog id="keyhole" aria-labelledby="keyhole-t">
-  <div class="head">
-    <h2 id="keyhole-t">Admin</h2>
+  <div class="shelf">
+    <canvas width="150" height="84" aria-hidden="true"></canvas>
     <form method="dialog">
       <button aria-label="Close">
         <Icon name="close" />
@@ -47,9 +47,17 @@ const docs = await documents();
     </form>
   </div>
   <form class="body">
-    <label for="pw">Password</label>
+    <div class="ask">
+      <h2 id="keyhole-t">
+        <label for="pw">Pass to library</label>
+      </h2>
+      <button type="button" class="info" aria-label="Who has a pass?" aria-expanded="false" aria-controls="pass-note">
+        <Icon name="info" />
+      </button>
+      <p id="pass-note">Only given to the core team</p>
+    </div>
     <input id="pw" type="password" autocomplete="current-password" required autofocus />
-    <button class="btn">Sign in</button>
+    <button class="btn">Open</button>
     <p class="msg" role="alert"></p>
   </form>
 </dialog>

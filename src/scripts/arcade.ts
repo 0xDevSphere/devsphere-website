@@ -1,6 +1,6 @@
 import { $, root } from "./page";
 import type { Story } from "./page";
-import { startPuzzles } from "../story/puzzles";
+import { startArcade } from "../story/arcade";
 import { startSound } from "../story/sound";
 import { open } from "./dialogs";
 import { quest } from "./quests";
@@ -9,7 +9,7 @@ import { books } from "./books";
 const sound = startSound(() => window.__story?.place(), [...document.querySelectorAll<HTMLElement>("[data-sound]")]);
 window.__sound = sound;
 let last: Parameters<Story["arcade"]> | undefined;
-const puzzles = startPuzzles($<HTMLElement>("#arcade"), (...a) => {
+const machines = startArcade($<HTMLDialogElement>("#arcade"), (...a) => {
   last = a;
   window.__story?.arcade(...a);
   if (a[2] === "win") {
@@ -18,6 +18,7 @@ const puzzles = startPuzzles($<HTMLElement>("#arcade"), (...a) => {
   }
   sound.blip(a[2]);
 });
+window.__arcade = machines;
 const arcade = $<HTMLDialogElement>("#arcade");
 new MutationObserver(() => {
   if (arcade.open) arcade.querySelector(".card")!.scrollTop = 0;
@@ -39,7 +40,7 @@ const spot = (e: MouseEvent) => {
     return null;
   const i = s.machineAt(x, y - document.querySelector("#valley")!.getBoundingClientRect().top);
   /* on phones the picture sits higher while the arcade is open */ return i >= 0
-    ? () => puzzles.pick(i)
+    ? () => machines.pick(i)
     : s.ravenAt(x, y)
       ? () => {
           s.poke();

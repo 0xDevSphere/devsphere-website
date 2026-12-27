@@ -1,4 +1,4 @@
-# Every push and pull request: the build, the puzzle rules, the page in Chrome and the admin panel.
+# Every push and pull request: the build, the game rules, the page in Chrome and the admin panel.
 name: Checks
 on: { push: { branches: [main, new-website] }, pull_request: {} }
 permissions: { contents: read }

@@ -270,78 +270,86 @@ def broken():
 
 def film():
     """The film. Its times are those of FILM and SHOTS in src/story/city/film.ts."""
-    m = Mix(40)
+    m = Mix(68)
     b0 = lambda s: s / BEAT
-    # 0 to 8: the valley, at peace
-    bed(m, [(1, "violas"), (2, "violins"), (0, "cellos")], range(0, 2), vel=0.6)
-    bed(m, [(0, "cellos"), (1, "violas")], range(2, 3), at=8, vel=0.4)
-    for b in range(2):
+    # 0 to 15: the city as it was, a piano and warm strings
+    bed(m, [(0, "bass"), (1, "cellos")], range(0, 5), vel=0.55)
+    bed(m, [(2, "violas"), (3, "violins")], range(1, 5), at=4, vel=0.45)
+    for b in range(5):
         r, a, c, e = CHORDS[b]
-        m.note("bassP", r - (12 if r > 45 else 0), b * 4, 3, 0.8)
+        for i, n in enumerate([r, r + 7, a, r + 7] if b < 4 else [r, a]):
+            m.note("piano", n, b * 4 + i, 2.5, 0.5 - 0.06 * (i % 2))
+    tune(m, "piano", range(0, 4), 0, 0, 0.8)
+    m.note("horn", "C4", 12, 5, 0.45)
+    # 15.6 to 26: the valley, a harp and a flute
+    v = b0(15.6)
+    bed(m, [(1, "violas"), (2, "violins"), (0, "cellos")], range(5, 8), at=v, vel=0.6)
+    for b in range(3):
+        r, a, c, e = CHORDS[5 + b]
+        m.note("bassP", r - (12 if r > 45 else 0), v + b * 4, 3, 0.8)
         for i, n in enumerate([r + 12, a, c, e, c + 12, e, c, a]):
-            m.note("harp", n, b * 4 + i / 2, 2, 0.6 + 0.06 * b)
-    tune(m, "flute", range(0, 2), 0, 12, 0.7)
-    m.note("horn", "C4", 4, 4, 0.6)
-    # 6.9: the screen. One low note, and breath drawn in
-    m.note("celloT", "D2", b0(8.5), b0(2.2), 0.6)
-    m.note("violaT", "Eb4", b0(9.2), b0(1.6), 0.4)
-    m.hit("gong", 7.9, 0.6, 2.8, back=True, send=0.3)
-    # 9.2: the blast
+            m.note("harp", n, v + b * 4 + i / 2, 2, 0.6 - 0.1 * (b == 2))
+    tune(m, "flute", range(5, 7), v, 12, 0.7)
+    # 26: the screen. One low note, and breath drawn in
+    m.note("celloT", "D2", b0(26), b0(3.9), 0.6)
+    m.note("violaT", "Eb4", b0(27.4), b0(2.5), 0.4)
+    m.hit("gong", 27.0, 0.6, 2.8, back=True, send=0.3)
+    # 30: the blast
     for n, g in (("gong", 0.9), ("drum", 1.1), ("timp", 0.9)):
-        m.hit(n, 10.9, g, 8, send=0.5)
+        m.hit(n, 30.0, g, 8, send=0.5)
     for n in ("D2", "Eb2", "A2"):
-        m.note("celloT", n, b0(11.0), b0(3), 0.9)
-    # 10 to 20: it runs. The drums come closer together, a voice joins with every shot
-    for i, n in enumerate(np.arange(12.1, 21.6, BEAT / 2)):
+        m.note("celloT", n, b0(30.1), b0(3), 0.9)
+    # then it runs. The drums come closer together, a voice joins with every shot
+    for i, n in enumerate(np.arange(31.2, 40.7, BEAT / 2)):
         m.note("celloP", ("D3", "D3", "Eb3", "D3", "A3", "Ab3")[i % 6], b0(n), 0.5, 0.6 + i * 0.025)
         if i % 2 == 0:
             m.note("bassP", "D2", b0(n), 1, 0.8 + i * 0.015)
-    for t0, w, n, v in [(13.4, "violaT", "A3", 0.6), (13.4, "violaT", "Bb3", 0.6), (15.8, "violaT", "E4", 0.75), (15.8, "celloT", "Eb3", 0.8), (17.9, "violaT", "F4", 0.9), (17.9, "violaT", "Gb4", 0.8)]:
-        for k in np.arange(t0, 21.4, 2.4):
-            m.note(w, n, b0(k), min(b0(2.6), b0(21.7 - k)), v)
-    for t, g in [(13.4, 0.7), (15.8, 0.8), (16.9, 0.5), (17.9, 0.9), (18.5, 0.5), (18.9, 1.0), (19.8, 0.7), (20.3, 0.6), (20.7, 0.65), (21.0, 0.7), (21.25, 0.75), (21.45, 0.8)]:
+    for t0, w, n, v in [(32.5, "violaT", "A3", 0.6), (32.5, "violaT", "Bb3", 0.6), (34.9, "violaT", "E4", 0.75), (34.9, "celloT", "Eb3", 0.8), (37.0, "violaT", "F4", 0.9), (37.0, "violaT", "Gb4", 0.8)]:
+        for k in np.arange(t0, 40.5, 2.4):
+            m.note(w, n, b0(k), min(b0(2.6), b0(40.8 - k)), v)
+    for t, g in [(32.5, 0.7), (34.9, 0.8), (36.0, 0.5), (37.0, 0.9), (37.6, 0.5), (38.0, 1.0), (38.9, 0.7), (39.4, 0.6), (39.8, 0.65), (40.1, 0.7), (40.35, 0.75), (40.55, 0.8)]:
         m.hit("drum", t, g, 3)
-    for t, ns in [(13.4, "D2 A2"), (15.8, "Eb2 Bb2"), (17.9, "F2 C3 Gb3"), (19.8, "D2 A2 Eb3")]:
+    for t, ns in [(32.5, "D2 A2"), (34.9, "Eb2 Bb2"), (37.0, "F2 C3 Gb3"), (38.9, "D2 A2 Eb3")]:
         for n in ns.split():
             m.note("horn", n, b0(t), b0(1.9), 0.95)
-    m.hit("roll", 17.1, 0.7, 4.4, send=0.5)
-    m.hit("scrape", 12.2, 0.24, 6, pan=-0.5, send=0.7)
-    m.hit("scrape", 17.9, 0.2, 4, pan=0.5, send=0.7)
-    m.hit("gong", 18.9, 0.85, 2.8, back=True, send=0.3)
-    # 17.6 the light goes out, 20.2 the world turns over
-    m.hit("gong", 18.9, 0.6, 4)
-    m.hit("gong", 21.7, 1.0, 7, send=0.6)
-    m.hit("drum", 21.7, 1.1, 5)
-    # 22.6 to 26: the dead city, and one piano
-    for t, n, v in [(24.5, "F4", 0.7), (25.8, "C5", 0.7), (26.9, "A4", 0.55)]:
+    m.hit("roll", 36.2, 0.7, 4.4, send=0.5)
+    m.hit("scrape", 31.3, 0.24, 6, pan=-0.5, send=0.7)
+    m.hit("scrape", 37.0, 0.2, 4, pan=0.5, send=0.7)
+    m.hit("gong", 38.0, 0.85, 2.8, back=True, send=0.3)
+    # 38 the light goes out, 40.8 the world turns over
+    m.hit("gong", 38.0, 0.6, 4)
+    m.hit("gong", 40.8, 1.0, 7, send=0.6)
+    m.hit("drum", 40.8, 1.1, 5)
+    # the dead city, and one piano
+    for t, n, v in [(43.6, "F4", 0.7), (44.9, "C5", 0.7), (46.0, "A4", 0.55)]:
         m.note("piano", n, b0(t), 3, v)
-    m.note("piano", "D2", b0(24.5), 5, 0.6)
-    m.note("bass", "D2", b0(24.5), b0(3), 0.5)
-    # 26 to 29: she changes
-    for i, ch in enumerate(("Bb2 F3 D4 F4", "C3 G3 E4 G4")):
+    m.note("piano", "D2", b0(43.6), 5, 0.6)
+    m.note("bass", "D2", b0(43.6), b0(3), 0.5)
+    # 47.6: the owl speaks, then from 51.4 she changes
+    for i, ch in enumerate(("D3 A3 D4 F4", "Bb2 F3 D4 F4", "Bb2 F3 D4 F4", "C3 G3 E4 G4")):
         for n, w in zip(ch.split(), ("cellos", "cellos", "violas", "violins")):
-            m.note(w, n, b0(27.6 + 1.9 * i), b0(2.1), 0.65 + 0.25 * i)
-    for i in range(20):
-        m.note("harp", CHORDS[6 + i // 10][1 + i % 3] + 12 * (i // 5 % 2), b0(27.6 + i * 0.19), 1, 0.4 + i * 0.025)
-    m.hit("roll", 28.6, 0.6, 2.2, send=0.5)
-    m.hit("gong", 28.0, 0.5, 2.6, back=True, send=0.3)
-    # 29: light, and the title at 32
-    m.hit("timp", 31.4, 0.9, 5)
-    m.hit("drum", 31.4, 0.7, 4)
+            m.note(w, n, b0(47.6 + 2.1 * i), b0(2.3), 0.42 + 0.17 * i)
+    for i in range(24):
+        m.note("harp", CHORDS[6 + i // 12][1 + i % 3] + 12 * (i // 6 % 2), b0(51.4 + i * 0.19), 1, 0.35 + i * 0.022)
+    m.hit("roll", 53.2, 0.6, 2.2, send=0.5)
+    m.hit("gong", 52.6, 0.5, 2.6, back=True, send=0.3)
+    # 56: light, and the title at 61
+    m.hit("timp", 56.0, 0.9, 5)
+    m.hit("drum", 56.0, 0.7, 4)
     for n, w in (("F2", "bass"), ("F3", "cellos"), ("C4", "violas"), ("F4", "violins"), ("A4", "violins"), ("C4", "horn"), ("F3", "horn")):
-        m.note(w, n, b0(31.4), b0(4), 0.95)
+        m.note(w, n, b0(56.0), b0(4), 0.95)
     for t, n, d in [(0, "F4", 1), (0.8, "C5", 2), (2.0, "D5", 1)]:
-        m.note("violins", midi(n) + 12, b0(31.4 + t), d * 1.1, 0.8)
-        m.note("piano", n, b0(31.4 + t), d + 2, 0.9)
-    m.hit("drum", 35.4, 1.0, 4)
-    m.hit("gong", 35.4, 0.7, 4, send=0.6)
+        m.note("violins", midi(n) + 12, b0(56.0 + t), d * 1.1, 0.8)
+        m.note("piano", n, b0(56.0 + t), d + 2, 0.9)
+    m.hit("drum", 61.0, 1.0, 4)
+    m.hit("gong", 61.0, 0.7, 4, send=0.6)
     for n, w in (("D2", "bass"), ("D3", "cellos"), ("A3", "violas"), ("F4", "violins"), ("A2", "horn")):
-        m.note(w, n, b0(35.4), b0(2.6), 0.9)
-    x = m.done(False, -17)[: int(39.6 * SR)]
+        m.note(w, n, b0(61.0), b0(2.6), 0.9)
+    x = m.done(False, -17)[: int(65.8 * SR)]
     # it almost stops before the blast, so the blast is heard
     t = np.arange(len(x)) / SR
-    x *= np.interp(t, [0, 8.3, 8.8, 10.7, 10.89, 10.9], [1, 1, 0.75, 0.75, 0.1, 1])[:, None]
-    x *= np.interp(t, [0, 23.3, 24.1, 24.2, 37.6, 38.6], [1, 1, 0.12, 1, 1, 0])[:, None]
+    x *= np.interp(t, [0, 26, 26.5, 29.8, 29.99, 30], [1, 1, 0.75, 0.75, 0.1, 1])[:, None]
+    x *= np.interp(t, [0, 42.4, 43.2, 43.3, 63.8, 64.8], [1, 1, 0.12, 1, 1, 0])[:, None]
     return speak(x)
 
 

@@ -1,6 +1,7 @@
 // The admin panel: loads the saved content, edits a draft of it, and saves it through /api.
 import { pixels, type View } from "./portrait";
-import type { Site } from "../../lib/schema";
+import { spans, type Site } from "../../lib/schema";
+import { nice, startCalendar, type Pick } from "../../story/calendar";
 type Team = Site["team"][number];
 type Ev = Site["events"][number];
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
@@ -116,6 +117,9 @@ const tick = <O extends object>(o: O, key: keyof O & string, label: string) => {
 };
 const hint = (t: string) => el("p", { className: "hint" }, t);
 
+/** The days picked in the calendar above the list; the next event is made on them. */
+const pick: Pick = { from: "", to: "", did: () => draw() };
+let month: (() => void) | undefined;
 const events = () => {
   const list = site.events,
     now = localDay(),
@@ -180,31 +184,38 @@ const events = () => {
     next = by.filter((e) => !past(e)),
     old = by.filter(past).reverse();
   return [
-    hint("Events appear in the calendar on the site. The next one also flies under the balloon."),
     el(
       "p",
       {},
       btn(
-        "Add an event",
+        pick.from
+          ? `Add an event on ${pick.to ? `${nice(pick.from)} to ${nice(pick.to)}` : nice(pick.from)}`
+          : "Add an event",
         () => {
           const n = id();
           shown.add(n);
           list.push({
             id: n,
             title: "",
-            date: now,
-            until: "",
+            date: pick.from || now,
+            until: pick.to,
             time: "",
             place: "",
             link: "",
             note: "",
             announce: true,
           });
+          pick.from = pick.to = "";
           draw();
           panel.querySelector<HTMLInputElement>(`[data-id="${list.at(-1)!.id}"] .fields input`)?.focus();
         },
         "btn",
       ),
+    ),
+    hint(
+      pick.from
+        ? "Longer than one day? Press the last day too."
+        : "Press a day in the calendar, then write the details. The next event also flies under the balloon.",
     ),
     el("h2", {}, "Coming up"),
     ...(next.length ? next.map(show) : [hint("Nothing planned yet. Add your first event above.")]),
@@ -558,6 +569,9 @@ function draw() {
     ),
   );
   panel.replaceChildren(...TABS[tab][1]());
+  const when = $("#when");
+  when.hidden = tab !== 0;
+  if (tab === 0) month ? month() : (month = startCalendar(when, () => site.events, spans(site.festivals), pick));
   tell();
 }
 async function start() {

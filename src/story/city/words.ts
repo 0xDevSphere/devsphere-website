@@ -14,8 +14,11 @@ export const AFTER: Line[] = [
 export const GOAL = {
   workshops: {
     go: "Take the memory block",
-    past: "Walk past the dead memory",
-    turn: ["This memory is dead. Go round through the valley", "You are past it. Go back to the city"],
+    past: "Walk left, past the hole",
+    turn: [
+      "The street is gone. Turn the world and walk round the hole",
+      "You are past the hole. Turn back to the city",
+    ],
   },
   choice: {
     go: "Free the fox",
@@ -36,13 +39,18 @@ export const GOAL = {
     light: "Light the old lamp",
     turn: ["No power. The lamp for it is in the valley", "The power is back. Go back to the city"],
   },
-  crew: { go: "Ask the crew for their copy", turn: ["The crew live in the valley", ""] },
+  crew: { go: "Compare the crew’s copies", turn: ["The crew live in the valley", ""] },
   pier: { go: "Somebody is out on the pier", turn: ["", "The pier is in the city"] },
 };
+/** When the goal lies in another street. */
+export const WAY = (street: string) => `Take the alley to ${street}`;
 export const DARK: Line = [R, "No power. Its old lamp stands on the other side."];
 /** Said the first time she comes near a broken place. */
 export const INTRO: Record<string, Line> = {
-  workshops: [R, "Behind this break lies the first block of the city’s memory."],
+  workshops: [
+    R,
+    "Here the street is wiped out, and the first memory block lies behind the hole. In the valley this street is still whole.",
+  ],
   fox: [R, "A fox, and the letters are eating it. My light can stop that."],
   wolf: [R, "Here is the wolf. The letters followed it all the way into the backup."],
   archive: [
@@ -51,8 +59,17 @@ export const INTRO: Record<string, Line> = {
   ],
   oak: ["Owl", "A program from nowhere, and nobody checked who had signed it. Do you still know how it is done?"],
   arcade: [R, "The arcade is dark. Both worlds hang on one wire. Light one, and the other wakes up."],
-  crew: [R, "Everyone in the crew keeps a full copy. One copy can be wrong. When they all agree, I trust it."],
+  crew: [R, "Everyone in the crew keeps a full copy. One copy can be wrong, so I will compare three."],
 };
+/** The three copies, told by the raven; the marks can be seen over their heads. */
+export const COPIES: ((name: string) => Line)[] = [
+  (n) => [R, `${n} kept a copy. Five marks. I will remember them.`],
+  (n) => [R, `${n} has one too, but the third mark is different.`],
+  (n) => [R, `And the copy of ${n} is the same as the first.`],
+];
+export const TRUST: Line = [R, "Three copies, and one was changed. Which marks are right?"];
+export const TRUSTS = ["The ones that two copies share", "The ones that only one copy has"] as const;
+export const ALONE: Line = ["Owl", "One voice against two? Look at the marks again."];
 /** Said by the raven when one of them is free; `both`: it was the second. */
 export const SAVED: Record<"fox" | "wolf", (both: boolean) => Line[]> = {
   fox: (both) => [
