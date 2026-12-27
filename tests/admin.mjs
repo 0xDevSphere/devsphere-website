@@ -166,11 +166,28 @@ try {
     const old = await (await fetch(`${BASE}/api/history`, { headers: auth })).json();
     assert.ok(old.length > 1 && old.length <= 10, `${old.length} kept`);
   });
-  await check("the panel fits a phone", async () => {
-    await p.setViewportSize({ width: 360, height: 740 });
-    for (const t of ["Events", "Team", "Notice", "Festivals", "Earlier saves"]) {
-      await tab(t);
-      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, t);
+  await check("the panel fits phones, upright and sideways, and tablets", async () => {
+    for (const [width, height] of [
+      [320, 568],
+      [360, 740],
+      [768, 1024],
+      [844, 390],
+    ]) {
+      await p.setViewportSize({ width, height });
+      for (const t of ["Events", "Team", "Notice", "Festivals", "Earlier saves"]) {
+        await tab(t);
+        assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `${t} ${width}`);
+      }
+      const bar = await p.locator(".save").evaluate((e) => ({
+        share: e.offsetHeight / innerHeight,
+        same: [...e.querySelectorAll(".btn")].filter(
+          (b) =>
+            getComputedStyle(b).color === getComputedStyle(e).backgroundColor &&
+            getComputedStyle(b).backgroundColor === "rgba(0, 0, 0, 0)",
+        ).length,
+      }));
+      assert.ok(bar.share < 0.25, `the save bar takes ${Math.round(bar.share * 100)}% at ${width}x${height}`);
+      assert.equal(bar.same, 0, "a button in the colour of its bar");
     }
     assert.deepEqual(errors, []);
   });

@@ -216,16 +216,24 @@ body:has(#admin) {
   padding: 0;
   background: none;
 }
-#admin .row .btn {
+#admin :is(.row, .save) .btn {
+  color: #28325a;
   background: #e2b23c;
 }
-#admin .row .btn:hover {
+#admin :is(.row, .save) .btn:hover {
   background: #f3cd6b;
+}
+#admin .save .btn.alt,
+#admin .save .btn.alt:hover {
+  color: #fbf4e6;
+  background: none;
+  box-shadow: inset 0 0 0 3px #fbf4e6;
 }
 #admin .crop input {
   position: static;
   opacity: 1;
   width: 100%;
+  height: 40px;
   min-height: 0;
   padding: 0;
   accent-color: #28325a;
@@ -302,8 +310,34 @@ body:has(#admin) {
   .f.s2 {
     grid-column: span 6;
   }
+  .tabs button {
+    flex: 1 1 auto;
+    min-height: 46px;
+    padding: 0 12px 4px;
+    font-size: 23px;
+  }
+  /* the name has its line, and everything that can be done with it stands below */
+  .row .open {
+    flex-basis: 100%;
+  }
+  .row .open ~ button {
+    flex: 1;
+    padding: 0 8px;
+  }
+  .save {
+    padding-top: 8px;
+  }
   .save .msg {
     width: 100%;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+  .save .btn {
+    justify-content: center;
+    flex: 1;
+    min-height: 48px;
+    padding-inline: 8px;
+    white-space: nowrap;
   }
 }
 
