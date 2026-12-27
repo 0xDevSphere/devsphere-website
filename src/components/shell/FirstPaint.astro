@@ -29,7 +29,8 @@ const { feasts } = Astro.props;
     d.season = q.get("season") || n.season;
     d.fest = q.get("festival") || n.fest;
   })();
-  // The loader only shows when the valley can run; everything below it is plain HTML.
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("boot");
+  // The loader; everything below it is plain HTML. Not skipped for "less motion": phones ask for that to save power, and
+  // then the raven, the quests and story mode were all gone. The valley only moves less, see story/index.ts.
+  document.documentElement.classList.add("boot");
   history.scrollRestoration = "manual";
 </script>

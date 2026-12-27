@@ -136,7 +136,7 @@ const watch = () => {
   film.muted = false;
   hear.textContent = "Mute";
   film.currentTime = 0;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !held()) play();
+  if (!held()) play();
 };
 const leave = () => {
   if (!root.hasAttribute("data-watch")) return;
@@ -187,6 +187,9 @@ if (window !== parent && unlocked) film.preload = "auto"; // it loads while the 
 addEventListener("hashchange", () => arrive(location.hash));
 arrive(came);
 if (window !== parent) for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="/"]')) a.target = "_top"; // opened over the home page
+// a phone short of memory takes the picture away: start again when it gives it back
+$("#city").addEventListener("webglcontextlost", (e) => e.preventDefault());
+$("#city").addEventListener("webglcontextrestored", () => location.reload());
 const hint = $(".act");
 startCity($<HTMLCanvasElement>("#city"), facts, {
   talk,

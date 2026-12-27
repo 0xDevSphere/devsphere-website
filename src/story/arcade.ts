@@ -378,6 +378,7 @@ export function startArcade(
   };
   const end = () => {
     mode = "over";
+    dialog.dispatchEvent(new Event("played"));
     wait = 45; // whoever still presses does not start again by mistake
     delete dialog.dataset.on;
     play.textContent = "Play again";

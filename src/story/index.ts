@@ -140,15 +140,18 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     rise = 0,
     POLE = 132,
     narrow = false,
-    wide0 = 0,
     high0 = 0; // rise: eye height, so the horizon sits that far above the feet
   const speed = pace();
+  // the tallest the screen gets once a phone's address bar has slid away: the picture always reaches the bottom
+  const tallest = Object.assign(document.createElement("div"), { hidden: false });
+  tallest.style.cssText = "position:fixed;top:0;width:0;height:100lvh;visibility:hidden";
+  document.body.append(tallest);
+  /** True when the picture has another size than before. */
   const size = () => {
     const w = innerWidth,
       touch = matchMedia("(pointer: coarse)").matches,
       sharp = devicePixelRatio >= 2 ? 1.5 : 2;
-    high0 = touch && w === wide0 && Math.abs(innerHeight - high0) < 160 ? Math.max(high0, innerHeight) : innerHeight;
-    wide0 = w; // a phone's address bar comes and goes: do not rebuild for it
+    high0 = touch ? Math.max(innerHeight, tallest.offsetHeight) : innerHeight;
     narrow = matchMedia(STACK).matches;
     px = (narrow ? w < 600 : high0 < 560) ? sharp : high0 > 1300 && w > 1900 ? 4 : 3;
     if (speed.soft > 1) px += narrow ? 0.5 : 1;
@@ -158,11 +161,13 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     rise = Math.round(narrow ? Math.min(H * 0.2, 92) : H * 0.3);
     POLE = Math.round(Math.max(64, Math.min(132, narrow ? ground * 0.32 : Math.min(ground * 0.5, ground - 152)))); // room above the raven for its words
     const fine = speed.soft ? 1 : 2; // two px for each art px: enough for the letters, and no more to fill
+    if (canvas.width === W * fine && canvas.height === H * fine && canvas.style.width === `${W * px}px`) return false;
     canvas.width = W * fine;
     canvas.height = H * fine;
     lamplight.size(W, H);
     canvas.style.width = `${W * px}px`;
     canvas.style.height = `${H * px}px`;
+    return true;
   };
   size();
 
@@ -459,8 +464,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
   }
   let clear = 0; // where the balloon's notice clears the headline, in art px
   function layout() {
-    size();
-    build();
+    if (size() || !path.length) build();
     clear =
       (document.querySelector(".hero .card")!.getBoundingClientRect().right +
         14 +
@@ -644,8 +648,9 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       const v = (goal - at) * (1 - Math.exp(-dt * 4.5));
       at += Math.sign(v) * Math.min(Math.abs(v), PACE * dt);
     };
+  const pulse = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.4 : 1; // less motion: wind, snow and people are slow
   function frame(dt: number) {
-    clock += dt;
+    clock += dt * pulse;
     calm = held.size ? 0 : calm + dt;
     if (flown && !held.has("on") && !held.has("back")) land(Math.round(at)); // let go: on to the nearest lamp
     flown = held.has("on") || held.has("back");
@@ -1608,7 +1613,18 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       c.map((v, i) => (root.dataset.sky === "night" ? v * 0.6 : v + (pale[i] - v) * 0.5)),
     );
   };
+  let airs = "";
   function shades() {
+    // on a phone the fade behind the words is part of the words (phone.css): the finger moves both at once
+    const [, , , , , , ...low] = heaven().map((v) => Math.round(Math.min(1, v) * 255)),
+      top = heaven()
+        .slice(0, 3)
+        .map((v) => Math.round(Math.min(1, v) * 255));
+    if (narrow && airs !== `${low}|${top}`) {
+      airs = `${low}|${top}`;
+      root.style.setProperty("--air", `rgb(${low})`);
+      root.style.setProperty("--air-top", `rgb(${top})`);
+    }
     const bar = inside > 0.5 ? 0 : document.querySelector("header.top")!.getBoundingClientRect().bottom,
       // on a phone the open arcade moves the whole picture up: the fade behind the card moves with it
       lift = inside > 0 ? document.querySelector("#valley")!.getBoundingClientRect().top : 0,
@@ -1623,6 +1639,11 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       el.toggleAttribute("data-lit", k > 0.3);
       const own = (q: DOMRect) => words.push({ x: q.left, y: q.top, w: q.width, h: q.height });
       if (first) own(el.firstElementChild!.getBoundingClientRect());
+      if (narrow && inside <= 0.5) {
+        if (k) own(b);
+        el.style.setProperty("--lit", "1");
+        continue;
+      }
       if (!k) {
         el.style.setProperty("--lit", "0"); // after a jump it would still stand behind the menu
         continue;
@@ -1631,7 +1652,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       el.style.setProperty("--lit", String(first ? 1 : Math.round(k * 20) / 20));
       el.style.setProperty("--cut", `${Math.round(Math.max(0, bar - el.getBoundingClientRect().top))}px`); // nothing shows behind the menu
       const mid = (b.left + b.width / 2) / innerWidth,
-        end = narrow || inside > 0.5 ? 9999 : (b.bottom + 14) / px;
+        end = inside > 0.5 ? 9999 : (b.bottom + 14) / px;
       if (narrow || el.matches(".house") || Math.abs(mid - 0.5) < 0.1)
         out.push([(b.top - lift - 6) / px, 0, narrow ? 34 : 70, 0.96 * k, end]);
       else if (mid < 0.5) out.push([(b.right - b.width * 0.12) / px, -1, W * 0.16, 0.96 * k, end]);
@@ -1703,9 +1724,15 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     if (on) raf = requestAnimationFrame(tick);
   };
   document.addEventListener("visibilitychange", () => play(!document.hidden));
-  canvas.addEventListener("webglcontextlost", () => {
+  // a phone short of memory takes the picture away, often while another app is open: start again when it gives it back
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
     play(false);
     root.classList.remove("story");
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    if (!("away" in root.dataset)) location.reload();
+    else addEventListener("popstate", () => location.reload()); // after story mode, which lies over the page
   });
   let wait = 0;
   const again = () => {

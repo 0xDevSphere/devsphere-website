@@ -51,9 +51,11 @@ async function start(mine, { saved, raw, hash = "", ...o } = {}) {
       await p.waitForFunction((v) => window.__city.state().side !== v && !window.__city.state().turning, was);
       await g.read();
     },
-    async hold(key, ms) {
+    /** Holds a key for a time, or until she has arrived: a busy computer draws fewer frames, so she walks slower. */
+    async hold(key, ms, there) {
       await p.keyboard.down(key);
-      await p.waitForTimeout(ms);
+      if (there) await p.waitForFunction(there, null, { timeout: ms * 6 }).catch(() => {});
+      else await p.waitForTimeout(ms);
       await p.keyboard.up(key);
       await p.waitForTimeout(250);
     },
@@ -139,7 +141,7 @@ const runs = {
     await g.hold("a", 900);
     assert.ok((await g.state()).x > 660, "the break stops her");
     await g.flip();
-    await g.hold("a", 1100);
+    await g.hold("a", 1100, () => window.__city.state().x < 605);
     assert.ok((await g.state()).x < 610, "in the valley the way is open");
     await g.until(() => window.__city.state().goal.turn);
     await g.flip();
@@ -215,7 +217,7 @@ const runs = {
     await g.flip();
     await g.until(() => !window.__city.state().peek); // the camera has shown the new street
     await g.put(1370, 90);
-    await g.hold("s", 1500);
+    await g.hold("s", 1500, () => window.__city.state().y > 202);
     assert.ok((await g.state()).y > 200, "now the way down is open");
   },
   async oak(open) {
@@ -469,8 +471,7 @@ const runs = {
     const s = await g.state();
     assert.deepEqual([s.side, s.turning], [1, false], "no turning picture with reduced motion");
     await g.p.evaluate(() => (location.hash = "#film"));
-    await g.p.waitForSelector("[data-roll]", { state: "visible" });
-    assert.equal(await g.p.evaluate(() => document.querySelector("#film").paused), true, "the film waits for a press");
+    await g.until(() => document.querySelector("#film").currentTime > 0.5); // a phone that saves power still gets the film
   },
   async phone(open) {
     const g = await open({

@@ -1272,7 +1272,13 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       if (d > 2.2 || d <= (mode === "film" ? -0.5 : -1)) continue;
       if (t.x === 2240 && !t.side && done.size < 5) continue; // the tower
       const x = px - t.w / 2,
-        y = py - t.tex.h + (t.dy ?? 0);
+        high = py - t.tex.h + (t.dy ?? 0),
+        [hx, hy] = at(me.x, me.y),
+        near =
+          mode === "play" && d < -0.1 && !t.way
+            ? Math.min(1, Math.max(0, 1.6 - Math.abs(px - hx) / (t.w / 2 + 14)))
+            : 0,
+        y = high + near * Math.max(0, hy - 6 - high); // what stands in front sinks away as she comes, so she is always seen
       if (x > W + 60 || x + t.w < -60 || y > HH) continue;
       const on = t.x === 2240 ? lit : lamp(t.x + t.w / 2, t.y);
       if (on > 0.5 && d < 1.4)

@@ -46,6 +46,7 @@ const door = () => {
   box.querySelector("[data-word]")!.textContent = open ? "Story mode" : "Quests";
   box.querySelector("summary")!.setAttribute("aria-label", open ? "Story mode" : "Quests");
   label.textContent = open ? (found && !end ? `${found}/5` : "") : `${done.size}/${items.length}`;
+  document.querySelector<HTMLElement>("[data-closed]")!.hidden = open;
   for (const d of document.querySelectorAll<HTMLElement>("[data-door]")) {
     const go = d.querySelector("a")!;
     d.hidden = !open;
@@ -84,6 +85,13 @@ addEventListener("popstate", () => {
   over = null;
   delete root.dataset.away;
   door();
+});
+// "Story mode" in the menu and at the end of the page: the list, with the door in it once it is open
+document.addEventListener("click", (e) => {
+  if (!(e.target as Element).closest("[data-quests]")) return;
+  document.querySelector<HTMLDetailsElement>(".menu")!.open = false;
+  box.open = true;
+  box.querySelector("summary")!.focus();
 });
 let calm = 0;
 /** Marks a quest as done, once, and lets the birds cheer. */

@@ -217,7 +217,8 @@ dialog:not(#arcade),
   position: relative;
 }
 /* in the valley words have no box: the scene fades behind them, see shades() in story/index.ts */
-.story :is(main .card, .house, #arcade .card) {
+.story :is(main .card, .house),
+.story #arcade .card {
   padding-inline: 0;
   background: none;
   border: 0;
@@ -228,4 +229,31 @@ dialog:not(#arcade),
 [data-stop]:focus,
 main:focus {
   outline: 0;
+}
+
+/* no WebGL, or before the valley is there: one calm sheet, no boxes, and the bar covers what scrolls under it */
+html:not(.story) body {
+  background: var(--veil);
+}
+html:not(.story) :is(main .card, .house) {
+  padding-inline: 0;
+  background: none;
+}
+html:not(.story) header.top {
+  inset: 0 0 auto;
+  padding: calc(6px + env(safe-area-inset-top)) var(--gut) 6px;
+  background: var(--veil);
+}
+html:not(.story) section {
+  min-height: 0;
+  padding-block: 40px;
+}
+html:not(.story) .hero {
+  padding-top: calc(90px + env(safe-area-inset-top));
+}
+html:not(.story) .hero .rest {
+  margin-top: 20px;
+}
+html:not(.story) :is([data-quests], [data-closed], .gate) {
+  display: none;
 }

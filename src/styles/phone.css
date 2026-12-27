@@ -77,15 +77,47 @@
     flex-direction: column;
     justify-content: flex-end;
     min-height: 118svh;
-    padding-top: 26svh;
+    padding-top: 32svh; /* the place itself is seen before its words */
   }
   .story :is(.stop, .track) .card {
     position: sticky;
     bottom: 0;
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
-  html:not(.story) section {
-    padding-block: 28px;
+  /* words have no box: the sky of the hour rises behind them with a soft edge, and moves with them */
+  .story :is(main .card:not(.hero .card), .hero .rest) {
+    --side: max(var(--gut), 50vw - 340px);
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(var(--side) + env(safe-area-inset-left)) calc(var(--side) + env(safe-area-inset-right));
+    padding-top: var(--fade, 64px);
+    background: linear-gradient(transparent, var(--air, var(--veil)) var(--fade, 64px));
+  }
+  .story main .card {
+    mask: none;
+  }
+  .story :is(main .card:not(.hero .card), .hero .rest)::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 56px;
+    background: linear-gradient(var(--air, var(--veil)), transparent);
+    pointer-events: none;
+  }
+  .hero .rest {
+    position: relative;
+  }
+  /* the raven sits between the headline and the text: the empty part of the words must not take its press */
+  .story .hero .card {
+    pointer-events: none;
+  }
+  .story .hero .rest > * {
+    pointer-events: auto;
+  }
+  .story header.top {
+    background: var(--air-top, var(--veil));
   }
   .card {
     padding-block: 16px 18px;
@@ -107,6 +139,10 @@
   }
   .hero .rest {
     margin-top: max(15svh, 100svh - 440px);
+  }
+  .story .hero .rest {
+    --fade: min(64px, 15svh); /* the fade takes its room from the gap, so the button stays on the first screen */
+    margin-top: calc(max(15svh, 100svh - 440px) - var(--fade));
   }
   .team {
     padding-block: 40svh 0;
@@ -242,19 +278,13 @@
   html {
     scroll-behavior: auto;
   }
-  .say {
+  html:not(.story) .say {
     display: none;
   }
-  .hero .cloth {
-    margin-top: 20px;
-  }
-  * {
+  *,
+  ::details-content {
     transition: none !important;
     animation: none !important;
-  }
-  section {
-    min-height: 0;
-    padding-block: 90px;
   }
 }
 @media (max-width: 400px) {

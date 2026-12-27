@@ -289,7 +289,7 @@ const sizes = async () => {
           const quests = document.querySelector(".quests");
           if (seen(quests) && box(quests).right > bar.left + 1) out.push("quests overlap");
           for (const e of document.querySelectorAll(
-            "main .card, #arcade .card, .house, .btn, h1, h2, .person, .levels button, #arcade canvas, .logos li, .path a",
+            "main .card:not(.hero .card), .hero .rest, #arcade .card, .house, .btn, h1, h2, .person, .levels button, #arcade canvas, .logos li, .path a",
           ))
             if (seen(e)) {
               const b = box(e);
@@ -707,10 +707,55 @@ const clock = async () => {
 };
 
 const fallbacks = async () => {
-  const p = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
-  await check("reduced motion: plain page, no loader", async () => {
-    assert.equal(await p.evaluate(() => document.documentElement.className), "");
-    assert.ok(await p.locator("h1").isVisible());
+  // a phone that saves power asks for less motion: once that took away the valley, the quests and story mode
+  const p = await open({
+    viewport: { width: 360, height: 700 },
+    reducedMotion: "reduce",
+    hasTouch: true,
+    isMobile: true,
+  });
+  await check("less motion on a phone: the whole site, and the five quests open story mode by touch", async () => {
+    await loaded(p);
+    await p.locator("#welcome button").first().tap();
+    await p.locator("#welcome").waitFor({ state: "detached" });
+    assert.ok(await p.evaluate(() => document.documentElement.classList.contains("story")));
+    const to = (id) => p.evaluate((id) => window.__story.go(document.getElementById(id)), id);
+    await p.locator(".menu summary").tap();
+    await p.locator(".menu [data-quests]").tap();
+    await p.locator(".quests .promise").waitFor(); // the list says what to do
+    await p.locator(".quests summary").tap();
+    const won = (id) => p.waitForSelector(`.quests [data-quest="${id}"].won`, { state: "attached", timeout: 12000 });
+    // where the raven is drawn, a finger must reach it
+    const [x, y] = await p.evaluate(() => {
+      const at = [];
+      for (let y = 60; y < innerHeight; y += 4)
+        for (let x = 0; x < innerWidth; x += 4) if (window.__story.ravenAt(x, y)) at.push([x, y]);
+      return [0, 1].map((k) => at.reduce((sum, q) => sum + q[k], 0) / at.length); // its middle: it is never quite still
+    });
+    await p.touchscreen.tap(x, y);
+    await won("wake");
+    await to("team");
+    await p.waitForTimeout(3500);
+    await p.locator(".person h4 button").first().tap();
+    await won("meet");
+    await p.keyboard.press("Escape");
+    await to("faq");
+    await p.waitForTimeout(3500);
+    await p.locator(".faq summary").first().tap();
+    await won("ask");
+    await to("join");
+    await won("fly");
+    await p.evaluate(() => {
+      const k = "devsphere-quests";
+      localStorage.setItem(k, JSON.stringify([...JSON.parse(localStorage.getItem(k)), "win"])); // the arcade has tests of its own
+    });
+    await p.reload();
+    await loaded(p);
+    await p.locator("#welcome button").first().tap();
+    await p.locator("#welcome").waitFor({ state: "detached" });
+    await p.locator(".quests summary").tap();
+    await p.locator(".quests [data-door] a").tap();
+    await p.frameLocator("iframe.over").locator(".front .door [data-film]").waitFor({ timeout: 15000 });
     await noOverflow(p);
   });
   await p.close();
@@ -740,6 +785,7 @@ const fallbacks = async () => {
   });
   await check("page links open a dialog on the home page and work alone", async () => {
     const h = await open({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+    await ready(h);
     await h.locator('footer [data-open="careers"]').click();
     await h.waitForSelector("#careers[open]");
     assert.equal(new URL(h.url()).pathname, "/");

@@ -14,12 +14,12 @@ const machines = startArcade($<HTMLDialogElement>("#arcade"), (...a) => {
   window.__story?.arcade(...a);
   if (a[2] === "win") {
     window.__story?.cheer();
-    quest("win");
   }
   sound.blip(a[2]);
 });
 window.__arcade = machines;
 const arcade = $<HTMLDialogElement>("#arcade");
+arcade.addEventListener("played", () => quest("win")); // any finished game, whatever the score
 new MutationObserver(() => {
   if (arcade.open) arcade.querySelector(".card")!.scrollTop = 0;
   window.__story?.enter(arcade.open);
