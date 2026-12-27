@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { handle } from "@astrojs/cloudflare/handler";
+import { part } from "./lib/part";
 import type { Site } from "./lib/schema";
 
 const TRIES = 5,
@@ -67,4 +68,13 @@ export class Store extends DurableObject {
   }
 }
 
-export default { fetch: handle };
+export default {
+  async fetch(...[request, env, ctx]: Parameters<typeof handle>) {
+    const { pathname } = new URL(request.url);
+    if (!pathname.startsWith("/video/")) return handle(request, env, ctx);
+    const file = await env.ASSETS.fetch(new Request(request.url, { method: request.method })),
+      r = new Response(file.body, file);
+    r.headers.set("accept-ranges", "bytes");
+    return part(r, request.headers.get("range"));
+  },
+};

@@ -9,7 +9,7 @@
     "directory": "./dist",
     "not_found_handling": "404-page",
     // without this, browsers opening these get the 404 page: static files answer page visits first
-    "run_worker_first": ["/", "/city", "/api/*", "/photo/*"],
+    "run_worker_first": ["/", "/city", "/video/*", "/api/*", "/photo/*"],
   },
   // the home page says how long it may be kept; everything under /api says no-store
   "cache": { "enabled": true },

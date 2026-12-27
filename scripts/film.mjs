@@ -188,19 +188,13 @@ if (stills) {
   ff.stdin.end();
   await ended;
   mkdirSync(out, { recursive: true });
-  const look = `fade=in:0:${FPS},fade=out:st=${END - 0.8}:d=0.8,format=yuv420p`;
+  const look = `scale=1280:-2:flags=area,fade=in:0:${FPS},fade=out:st=${END - 0.8}:d=0.8,format=yuv420p`;
+  // two screen px for each art px, and light enough (1.4 Mbit/s) to play at once on a slow line
   execFileSync(
     "ffmpeg",
     ["-v", "error", "-y", "-i", raw, "-i", "public/sounds/story/film.m4a", "-t", String(END), "-vf", look]
-      .concat("-c:v libx264 -preset medium -tune animation -g 120 -c:a copy -movflags +faststart -crf".split(" "))
-      .concat(process.env.CRF ?? "28", `${out}/film.mp4`),
-  );
-  // a lighter copy for phones and tablets
-  execFileSync(
-    "ffmpeg",
-    ["-v", "error", "-y", "-i", `${out}/film.mp4`]
-      .concat("-vf scale=1280:-2:flags=area -c:v libx264 -preset medium -tune animation -g 120 -crf 27".split(" "))
-      .concat("-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", `${out}/film-small.mp4`),
+      .concat("-c:v libx264 -preset slower -tune animation -g 120 -c:a copy -movflags +faststart -crf".split(" "))
+      .concat(process.env.CRF ?? "32", `${out}/film.mp4`),
   );
   execFileSync("ffmpeg", [
     "-v",

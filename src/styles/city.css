@@ -523,6 +523,7 @@ html[data-watch] header {
   inset: 0;
   width: 100%;
   height: 100dvh;
+  image-rendering: pixelated;
   object-fit: contain; /* the film is as wide as in a cinema: dark above and below */
   background: #0d0b15;
 }

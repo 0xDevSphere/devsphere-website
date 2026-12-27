@@ -91,23 +91,9 @@ const root = document.documentElement,
   film = $<HTMLVideoElement>("#film");
 let seen = false;
 const play = () => {
-  if (film.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) film.load(); // it could not be fetched before: ask again
+  if (film.error) film.load(); // it could not be fetched before: ask again
   return film.play().catch(() => {}); // a browser may want a press first: then the Play button stays
 };
-/** The large film cannot be shown here: the small one goes on from the same second. */
-const smaller = () => {
-  if (film.hasAttribute("src")) return;
-  const at = film.currentTime;
-  film.src = "/video/film-small.mp4";
-  film.currentTime = at;
-  if (root.hasAttribute("data-watch")) play();
-};
-film.addEventListener(
-  "error",
-  (e) => (e.target === film || !(e.target as Element).nextElementSibling) && smaller(),
-  true,
-);
-
 // a phone is held sideways here
 const upright = matchMedia("(orientation: portrait) and (pointer: coarse)"),
   held = () => upright.matches && !root.hasAttribute("data-tall"),
@@ -149,8 +135,6 @@ film.onended = $("[data-leave]").onclick = leave;
 film.onclick = () => (film.paused ? play() : film.pause());
 $("[data-roll]").onclick = play;
 film.ontimeupdate = () => {
-  const seen = film.getVideoPlaybackQuality();
-  if (seen.totalVideoFrames > 120 && seen.droppedVideoFrames > seen.totalVideoFrames * 0.15) smaller(); // too much for this computer
   const l = line(film.currentTime),
     p = $(".caption"),
     now = l?.text ?? "";
@@ -186,6 +170,7 @@ const arrive = (hash: string) => {
 };
 addEventListener("hashchange", () => arrive(location.hash));
 arrive(came);
+if (window !== parent) film.preload = "auto"; // it loads while the raven waits in the street
 if (window !== parent) for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="/"]')) a.target = "_top"; // opened over the home page
 const hint = $(".act");
 startCity($<HTMLCanvasElement>("#city"), facts, {

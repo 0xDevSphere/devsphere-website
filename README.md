@@ -80,7 +80,7 @@ To see a certain moment, add it to the address: `?hour=21&season=autumn&festival
 | `pnpm test:admin` | Signs in to the local admin panel, edits, and puts everything back. Needs the site running |
 
 The site runs on two hosts from the same code. **Cloudflare** builds every push to `main` of this repository and shows it at the address above;
-it takes no file over 25 MiB, so keep the film below that. **Vercel** is for the club's own address. What differs is in `src/lib/host/`. If the Git rules or the build fail, nothing is published.
+it takes no file over 25 MiB. **Vercel** is for the club's own address. What differs is in `src/lib/host/`. If the Git rules or the build fail, nothing is published.
 The browser tests run on GitHub at the same time ([Checks](.github/workflows/check.yml)); they report a problem but do not hold back
 the hosts. The admin panel needs a password and a place for its data: see [CMS.md](CMS.md).
 
