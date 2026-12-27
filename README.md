@@ -44,7 +44,7 @@ Nothing is saved by itself: press **Save** in the menu, or the story starts from
 | Welcome wall | Arcade |
 |---|---|
 | ![A wooden wall with the DevSphere sign, the raven and a window onto the valley](docs/media/welcome.png) | ![An arcade game with its keys and the best scores](docs/media/arcade.png) |
-| Scroll and it burns away from your pointer. Type `help` on it. | Five small games: Calm, Glide, Roofs, Tower and Tram. Each plays by itself until you start it. Scores stay on your device. |
+| Scroll and it burns away from your pointer. Type `help` on it. | Five small games: Glide, Calm, Roofs, Tower and Tram. Each plays by itself until you start it. Scores stay on your device. |
 
 - An events calendar with days you can press, and a notice that flies under the balloon.
 - Team portraits as pixel art.

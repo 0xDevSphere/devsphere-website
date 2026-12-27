@@ -433,6 +433,15 @@ export class Calm extends Game {
 /** The machines, from left to right. */
 export const GAMES = [
   {
+    id: "glide",
+    name: "Glide",
+    make: Glide,
+    about: "Midnight, and the raven is late. Fly between the towers and pick up the flames on the way.",
+    keys: [["Space", "hold to rise, let go to sink"]],
+    touch: "Hold to rise. Let go to sink.",
+    unit: "points",
+  },
+  {
     id: "calm",
     name: "Calm",
     make: Calm,
@@ -443,15 +452,6 @@ export const GAMES = [
       ["Space", "do it"],
     ],
     touch: "Drag to move. Tap an answer.",
-    unit: "points",
-  },
-  {
-    id: "glide",
-    name: "Glide",
-    make: Glide,
-    about: "Midnight, and the raven is late. Fly between the towers and pick up the flames on the way.",
-    keys: [["Space", "hold to rise, let go to sink"]],
-    touch: "Hold to rise. Let go to sink.",
     unit: "points",
   },
   {

@@ -7,6 +7,7 @@ import { startCircuit } from "../story/city/circuit";
 import { line } from "../story/city/film";
 import { startMusic } from "../story/city/music";
 import { open } from "./dialogs";
+import "./choose";
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const facts = JSON.parse($("#facts").textContent!) as Facts & {

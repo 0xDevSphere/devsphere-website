@@ -104,7 +104,7 @@ Sunrise and sunset are fixed at about 5:54 am and 6:36 pm, which suits Bengaluru
 
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
-| P1 | Offer five small games that need no knowledge of Git: Calm, Glide, Roofs, Tower, Tram | Must | Verified |
+| P1 | Offer five small games that need no knowledge of Git: Glide, Calm, Roofs, Tower, Tram | Must | Verified |
 | P2 | Show each game playing by itself, with what it is about and its keys, before it is started | Must | Verified |
 | P3 | Play with the keyboard and by touch | Must | Verified |
 | P4 | Keep a scoreboard on the visitor's own device | Must | Verified |

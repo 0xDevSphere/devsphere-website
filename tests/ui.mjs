@@ -484,6 +484,17 @@ const world = async () => {
       await p.keyboard.press("Enter");
       await wear("spring", "holi");
       assert.equal(await p.evaluate(() => document.documentElement.dataset.burning ?? ""), "");
+      // the page's own list, not the system's: macOS draws that one differently
+      await p.locator('[data-tune="hour"]').click();
+      await p.locator(".options").getByText("Midday").click();
+      await p.waitForFunction(() => document.documentElement.dataset.sky === "day");
+      await p.keyboard.press("ArrowDown");
+      await p.keyboard.press("n");
+      await p.keyboard.press("Enter");
+      assert.equal(await p.locator('[data-tune="hour"]').inputValue(), "22");
+      await p.locator('[data-tune="hour"]').click();
+      await p.locator('[data-tune="hour"]').click();
+      assert.equal(await p.locator(".options:popover-open").count(), 0);
       await p.selectOption('[data-tune="season"]', "");
       await p.selectOption('[data-tune="fest"]', "auto");
       await p.selectOption('[data-tune="hour"]', "");
@@ -583,7 +594,7 @@ const world = async () => {
     });
     assert.ok(at, "second machine not on screen");
     await p.mouse.click(at, 480);
-    assert.equal(await p.locator('[data-game][aria-pressed="true"]').innerText(), "Glide");
+    assert.equal(await p.locator('[data-game][aria-pressed="true"]').innerText(), "Calm");
     await p.getByRole("button", { name: "Leave" }).click();
     await p.waitForFunction(() => window.__story.stats().inside === 0);
   });

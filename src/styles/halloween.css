@@ -104,7 +104,7 @@
   }
 }
 @media (max-width: 480px) {
-  .tune select:last-child {
+  .tune select:last-of-type {
     flex-grow: 1.4;
   }
 }
@@ -113,7 +113,7 @@
     flex-basis: 128px;
     padding-inline: 10px 2px;
   }
-  .tune select:last-child {
+  .tune select:last-of-type {
     flex-basis: 160px;
     max-width: 170px;
   }

@@ -799,6 +799,17 @@ export const hall = (up = 0) =>
 const running = (a: Art, n: number, f: number, x: number, y: number, c: string) => {
   const at = (i: number, j: number, w: number, h: number, k: string) => a.rect(x + i, y + j, w, h, k);
   if (n === 0) {
+    // towers, and the raven between them
+    for (let k = 0; k < 2; k++) {
+      const i = 34 - ((f * 6 + k * 24) % 48);
+      if (i < 0 || i > 32) continue;
+      at(i, 0, 8, 10 + k * 5, "#8d86ab");
+      at(i, 26 + k * 5, 8, 14 - k * 5, "#8d86ab");
+    }
+    at(10, 17 + (f % 2), 8, 4, "#0c0d20");
+    at(17, 17 + (f % 2), 3, 2, "!ffe2a0");
+    at(8, f % 2 ? 14 : 20, 6, 3, "#0c0d20");
+  } else if (n === 1) {
     // a flame in its box, and letters falling
     for (const [i, j, w, h] of [
       [5, 16, 30, 1],
@@ -810,17 +821,6 @@ const running = (a: Art, n: number, f: number, x: number, y: number, c: string) 
     at(15, 4, 10, 8, "#a04a4b");
     at(13 + (f % 2) * 8, 28, 4, 5, "!ffe2a0");
     for (let k = 0; k < 4; k++) at(9 + k * 7, 18 + ((k * 5 + f * 4) % 16), 2, 3, "!f08bb0");
-  } else if (n === 1) {
-    // towers, and the raven between them
-    for (let k = 0; k < 2; k++) {
-      const i = 34 - ((f * 6 + k * 24) % 48);
-      if (i < 0 || i > 32) continue;
-      at(i, 0, 8, 10 + k * 5, "#8d86ab");
-      at(i, 26 + k * 5, 8, 14 - k * 5, "#8d86ab");
-    }
-    at(10, 17 + (f % 2), 8, 4, "#0c0d20");
-    at(17, 17 + (f % 2), 3, 2, "!ffe2a0");
-    at(8, f % 2 ? 14 : 20, 6, 3, "#0c0d20");
   } else if (n === 2) {
     // roofs, and the fox above the gap
     at(0, 28, 14 - f * 2, 12, "#8d86ab");
@@ -868,7 +868,7 @@ export function cabinet(n: number, state: number, f: number): Art {
   );
   a.rect(6, 0, 58, 20, INK);
   a.rect(8, 2, 54, 16, state ? c : "#4a5a86");
-  a.text(["CALM", "GLIDE", "ROOFS", "TOWER", "TRAM"][n], 35, 0, 20, INK, true);
+  a.text(["GLIDE", "CALM", "ROOFS", "TOWER", "TRAM"][n], 35, 0, 20, INK, true);
   a.rect(13, 21, 44, 43, INK);
   a.rect(15, 22, 40, 40, (_, y) => (y % 3 === f % 3 && state === 1 ? "!2f4377" : "#1d2750"));
   running(a, n, f, 15, 22, c);
