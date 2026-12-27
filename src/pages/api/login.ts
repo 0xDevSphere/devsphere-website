@@ -1,8 +1,7 @@
 import type { APIRoute } from "astro";
-import { connected, json, password, sameSite, session, signIn, signOut, store } from "../../lib/store";
+import { connected, digest, json, lock, password, sameSite, session, signIn, signOut, store } from "../../lib/store";
 export const prerender = false;
 
-const digest = async (s: string) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
 export const POST: APIRoute = async (c) => {
   if (!sameSite(c)) return json({ error: "Wrong origin" }, 403);
   const want = password();
@@ -13,7 +12,7 @@ export const POST: APIRoute = async (c) => {
   const body = (await c.request.json().catch(() => null)) as { password?: unknown } | null,
     [a, b] = await Promise.all([digest(String(body?.password ?? "")), digest(want)]);
   if (a.reduce((bad, v, i) => bad | (v ^ b[i]), 0)) return json({ error: "Wrong password" }, 401);
-  signIn(c, await store.enter(c.clientAddress));
+  signIn(c, await store.enter(c.clientAddress, await lock()));
   return json({ ok: true });
 };
 export const DELETE: APIRoute = async (c) => {

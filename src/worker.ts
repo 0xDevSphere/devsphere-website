@@ -8,6 +8,7 @@ const TRIES = 5,
   STAY = 12 * 3600e3,
   KEEP = 10; // KEEP: earlier saves that can be brought back
 
+type Session = { until: number; lock: string };
 /** Everything the admin panel can change, plus its login sessions. One instance, so every read sees the last save. */
 export class Store extends DurableObject {
   read() {
@@ -50,18 +51,20 @@ export class Store extends DurableObject {
     await this.ctx.storage.put(key, { n: live.n + 1, until: now + LOCK });
     return 0;
   }
-  async enter(ip: string) {
+  /** `lock` is the password of now, as a digest. */
+  async enter(ip: string, lock: string) {
     const now = Date.now();
-    for (const [k, until] of await this.ctx.storage.list<number>({ prefix: "session:" }))
-      if (until < now) await this.ctx.storage.delete(k);
+    for (const [k, s] of await this.ctx.storage.list<Session>({ prefix: "session:" }))
+      if (!(s.until > now)) await this.ctx.storage.delete(k);
     for (const [k, t] of await this.ctx.storage.list<{ until: number }>({ prefix: "try:" }))
       if (t.until < now || k === `try:${ip}`) await this.ctx.storage.delete(k);
     const id = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
-    await this.ctx.storage.put(`session:${id}`, now + STAY);
+    await this.ctx.storage.put(`session:${id}`, { until: now + STAY, lock } satisfies Session);
     return id;
   }
-  async known(id: string) {
-    return ((await this.ctx.storage.get<number>(`session:${id}`)) ?? 0) > Date.now();
+  async known(id: string, lock: string) {
+    const s = await this.ctx.storage.get<Session>(`session:${id}`);
+    return !!s && s.lock === lock && s.until > Date.now();
   }
   async leave(id: string) {
     await this.ctx.storage.delete(`session:${id}`);

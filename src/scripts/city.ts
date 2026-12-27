@@ -1,29 +1,16 @@
 // Starts the game and joins it to the page: the words, the map, the panels, the sounds and the card at the end.
 import { startCity, type Facts } from "../story/city/index";
 import { startTalk } from "../story/city/talk";
-import { iso, nice, startCalendar, type Span } from "../story/calendar";
-import { ACCENT, bigCard, CHOICES, paintCard, PAPER, type Card, type Choice } from "../story/card";
+import { headline, startCalendar, type Live } from "../story/calendar";
 import { startCircuit } from "../story/city/circuit";
 import { line } from "../story/city/film";
 import { startMusic } from "../story/city/music";
 import { open } from "./dialogs";
 import "./choose";
+import "./maker";
 
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
-const facts = JSON.parse($("#facts").textContent!) as Facts & {
-  events: {
-    title: string;
-    date: string;
-    until: string;
-    time: string;
-    place: string;
-    link: string;
-    note: string;
-    announce: boolean;
-  }[];
-  feasts: Span[];
-  notice: { text: string; link: string; until: string };
-};
+const facts = JSON.parse($("#facts").textContent!) as Facts & Live;
 facts.season = document.documentElement.dataset.season!;
 facts.fest = document.documentElement.dataset.fest!;
 let game: Awaited<ReturnType<typeof startCity>> = null;
@@ -48,7 +35,10 @@ const filmFirst = async () => {
   const busy = () =>
     !film.error &&
     (root.hasAttribute("data-watch") ? film.currentTime < 20 : film.preload === "auto" && film.readyState < 4);
-  while (busy()) await new Promise((r) => setTimeout(r, 250));
+  // some phones load no film before a press: outside it the sounds wait ten seconds at most
+  const from = performance.now();
+  while (busy() && (root.hasAttribute("data-watch") || performance.now() - from < 10000))
+    await new Promise((r) => setTimeout(r, 250));
 };
 const sound = startMusic([...document.querySelectorAll<HTMLElement>("[data-sound]")], false, filmFirst);
 const talk = startTalk($(".talk"), () => {});
@@ -61,20 +51,12 @@ startCircuit($<HTMLDialogElement>("#circuit"), (did) => {
   sound.cue(did === "lamp" ? "restore" : "lamp");
 });
 
-// the next event of the coming month, otherwise the club's notice
 const news = $(".news"),
-  today = iso(new Date()),
-  soon = iso(new Date(Date.now() + 31 * 864e5)),
-  next = facts.events
-    .filter((e) => e.announce && (e.until || e.date) >= today && e.date <= soon)
-    .sort((a, b) => (a.date < b.date ? -1 : 1))[0];
-if (next) news.textContent = `${next.title}, ${next.date <= today ? "on now" : nice(next.date)}`;
-else if (facts.notice.text && (facts.notice.until || "9999") >= today) {
-  news.textContent = facts.notice.text;
-  if (/^https:/.test(facts.notice.link)) {
-    news.removeAttribute("data-open");
-    news.onclick = () => window.open(facts.notice.link, "_blank", "noopener");
-  }
+  say = headline(facts.events, facts.notice);
+news.textContent = say?.text ?? "";
+if (say && /^https:/.test(say.link)) {
+  news.removeAttribute("data-open");
+  news.onclick = () => window.open(say.link, "_blank", "noopener");
 }
 news.hidden = !news.textContent;
 // another season or festival: the city is built again in it
@@ -251,67 +233,3 @@ addEventListener("keydown", (e) => {
     map.showModal();
   }
 });
-
-// the card: drawn here, nothing is sent
-{
-  const form = $<HTMLFormElement>("[data-maker]"),
-    canvas = form.querySelector("canvas")!,
-    who = $<HTMLInputElement>("#handle"),
-    line = $<HTMLInputElement>("#card-line"),
-    names = Object.keys(CHOICES) as Choice[],
-    day = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-  $("[data-choices]").append(
-    ...names.map((n) => {
-      const set = document.createElement("fieldset");
-      set.append(Object.assign(document.createElement("legend"), { textContent: n }));
-      CHOICES[n].forEach((says, i) => {
-        const label = document.createElement("label"),
-          input = Object.assign(document.createElement("input"), {
-            type: "radio",
-            name: n,
-            value: String(i),
-            defaultChecked: i === 0,
-          });
-        label.append(input, says);
-        const col = n === "Paper" ? PAPER[i][0] : n === "Accent" ? ACCENT[i] : "";
-        if (col) label.style.setProperty("--col", col);
-        set.append(label);
-      });
-      return set;
-    }),
-  );
-  const radio = (n: Choice, i: number) =>
-      form.querySelector<HTMLInputElement>(`[name="${n}"][value="${Math.floor(i)}"]`),
-    draw = () => {
-      const f = new FormData(form),
-        k = Object.fromEntries(names.map((n) => [n, Number(f.get(n))])) as unknown as Card;
-      Object.assign(k, { who: who.value.trim(), line: line.value.trim() });
-      paintCard(canvas, k, day);
-      try {
-        localStorage.setItem("devsphere-card", JSON.stringify(k));
-      } catch {} // storage blocked: the card is still made
-    };
-  try {
-    const k = JSON.parse(localStorage.getItem("devsphere-card") ?? "null");
-    if (k) {
-      for (const n of names) (radio(n, Number(k[n])) ?? radio(n, 0)!).checked = true;
-      who.value = String(k.who ?? "");
-      line.value = String(k.line ?? "");
-    }
-  } catch {} // nothing kept, or not readable: a new card
-  form.oninput = draw;
-  $("[data-chance]").onclick = () => {
-    for (const n of names) radio(n, Math.random() * CHOICES[n].length)!.checked = true;
-    draw();
-  };
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    Object.assign(document.createElement("a"), {
-      href: bigCard(canvas),
-      download: "devsphere-contribution.png",
-    }).click();
-  };
-  Promise.all(
-    ["20px 'Jersey 10'", `500 20px ${getComputedStyle(document.body).fontFamily}`].map((f) => document.fonts.load(f)),
-  ).then(draw, draw);
-}

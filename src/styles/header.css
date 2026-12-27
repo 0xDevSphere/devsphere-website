@@ -199,7 +199,20 @@ header.top > * {
   padding: 8px 12px 12px;
   background: var(--paper);
 }
+.log li {
+  display: flex;
+}
+.log [data-tick] {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.log [data-tick]:hover i {
+  outline: 2px solid var(--straw);
+}
 .log a {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 12px;

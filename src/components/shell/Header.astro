@@ -39,10 +39,12 @@ const quests = [
       <ul>
         {quests.map(([id, name, href]) => (
           <li data-quest={id}>
-            <a href={href}>
+            <button type="button" data-tick aria-pressed="false" aria-label={`Mark as done: ${name}`}>
               <i>
                 <Icon name="tick" />
               </i>
+            </button>
+            <a href={href}>
               <span data-name>{name}</span>
               <span class="sr" />
             </a>

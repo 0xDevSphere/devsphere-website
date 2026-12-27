@@ -24,7 +24,7 @@ The valley follows the visitor's clock and calendar. On the welcome screen anyon
 
 [![The raven becomes a girl with a lantern in a city that has turned into letters](docs/media/story.png)](public/video/film.mp4)
 
-Finish the five small quests on the page (the flag at the top) and a second world opens at `/city`, over the page. The raven waits in the street; press *Enter story mode* and a
+Finish the five small quests on the page (the flag at the top; a box can also be ticked by hand) and a second world opens at `/city`, over the page. The raven waits in the street; press *Enter story mode* and a
 65 second film plays with voices and a recorded score. Then you play.
 
 **The Last Backup.** The whole world runs on one machine. Somebody gave an unsigned program full access, and it wrote over the city's memory. Everything it
@@ -37,7 +37,7 @@ touched turned into letters. You are the raven: walk the streets, turn the world
 
 ![The card maker: a live picture and its many choices](docs/media/card.png)
 
-Nothing is saved by itself: press **Save** in the menu, or the story starts from the beginning next time. Phones are held sideways. To play without the quests, open `/city` yourself; `/city#film` starts with the film.
+Press **Save** in the menu, or the story starts from the beginning next time. Only the end is kept by itself: whoever comes back then stands at the pier, and can play again or change the card. Phones are held sideways. To play without the quests, open `/city` yourself; `/city#film` starts with the film.
 
 ## Inside
 

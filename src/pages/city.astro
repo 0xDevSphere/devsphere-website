@@ -8,11 +8,14 @@ import Dialogs from "../components/shell/Dialogs.astro";
 import FirstPaint from "../components/shell/FirstPaint.astro";
 import { ordered, settings } from "../lib/site";
 import { spans } from "../lib/schema";
-import { publicSite } from "../lib/store";
+import { GROUPS } from "../story/card";
+import { keep, publicSite } from "../lib/store";
 
 export const prerender = false;
 const site = await settings();
-const { live } = await publicSite();
+const { live, sure } = await publicSite();
+Astro.response.headers.set("Cache-Control", "no-cache"); // as on the home page, see index.astro
+if (sure) for (const [name, value] of Object.entries(keep)) Astro.response.headers.set(name, value);
 const [programs, faq, voices, partners] = await Promise.all([
   ordered("programs"),
   ordered("faq"),
@@ -180,6 +183,9 @@ const places = [
       <button type="button" data-film hidden>
         Watch the film
       </button>
+      <button type="button" class="mine" data-open="card">
+        My card
+      </button>
       <button type="button" data-skip>
         Skip the story
       </button>
@@ -243,21 +249,41 @@ const places = [
             Surprise me
           </button>
         </p>
+        <p class="small-acts">
+          <button type="button" class="linkish" data-undo disabled>
+            Undo
+          </button>
+          <button type="button" class="linkish" data-fresh>
+            Start over
+          </button>
+        </p>
       </div>
       <div class="choices">
-        <label for="handle">Your GitHub or Discord name</label>
-        <input
-          id="handle"
-          required
-          maxlength="39"
-          pattern="[A-Za-z0-9](-?[A-Za-z0-9])*"
-          autocomplete="username"
-          spellcheck="false"
-          title="Letters, numbers and single hyphens"
-        />
-        <label for="card-line">Your words</label>
-        <input id="card-line" maxlength="48" value="brought the city’s memory home" />
-        <div data-choices></div>
+        <div class="tabs" role="tablist" aria-label="Parts of the card">
+          {GROUPS.map(([name]) => (
+            <button type="button" role="tab" aria-selected="false" aria-controls={`card-${name}`}>
+              {name}
+            </button>
+          ))}
+        </div>
+        {GROUPS.map(([name]) => (
+          <div role="tabpanel" id={`card-${name}`} data-group={name} aria-label={name} hidden={name !== "Words"}>
+            {name === "Words" && (
+              <>
+                <label for="handle">Your name</label>
+                <input
+                  id="handle"
+                  maxlength="30"
+                  autocomplete="name"
+                  spellcheck="false"
+                  placeholder="Any name you like"
+                />
+                <label for="card-line">Your words</label>
+                <input id="card-line" maxlength="48" value="brought the city’s memory home" />
+              </>
+            )}
+          </div>
+        ))}
       </div>
     </form>
     <p>That was a story. This part is real.</p>

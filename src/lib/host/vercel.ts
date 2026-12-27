@@ -70,13 +70,14 @@ export const store = {
 
   /** Minutes left on this address's lock, or 0. Counts the try before the password is checked. */
   knock: async (ip: string) => Math.ceil((await redis<number>("EVAL", KNOCK, 1, `try:${ip}`, TRIES, LOCK)) / 60),
-  async enter(ip: string) {
+  /** `lock` is the password of now, as a digest. */
+  async enter(ip: string, lock: string) {
     const id = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
-    await redis("SET", `session:${id}`, 1, "EX", STAY);
+    await redis("SET", `session:${id}`, lock, "EX", STAY);
     await redis("DEL", `try:${ip}`);
     return id;
   },
-  known: async (id: string) => !!(await redis<number>("EXISTS", `session:${id}`)),
+  known: async (id: string, lock: string) => (await redis<string | null>("GET", `session:${id}`)) === lock,
   leave: (id: string) => redis("DEL", `session:${id}`),
 };
 

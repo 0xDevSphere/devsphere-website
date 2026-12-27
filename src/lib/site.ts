@@ -6,7 +6,7 @@ export async function settings() {
   return entry.data;
 }
 
-export async function ordered<C extends "team" | "testimonials" | "faq" | "programs" | "log" | "partners">(name: C) {
+export async function ordered<C extends "team" | "testimonials" | "faq" | "programs" | "partners">(name: C) {
   const items = await getCollection(name);
   return items.sort((a, b) => a.data.order - b.data.order);
 }

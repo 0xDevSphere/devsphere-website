@@ -312,18 +312,44 @@ const runs = {
     await g.p.locator("[data-picks] button").nth(1).click();
     await g.read();
     await g.p.waitForSelector("#card[open]");
-    await g.p.fill("#handle", "octocat");
+    assert.equal(
+      await g.p.evaluate(() => JSON.parse(localStorage.getItem("devsphere-save")).end),
+      true,
+      "the end is kept",
+    );
+    await g.p.fill("#handle", "Ada, no GitHub"); // any name will do
     const look = () => g.p.locator("#card canvas").evaluate((c) => c.toDataURL());
     let was = await look();
-    for (const set of await g.p.locator("[data-choices] fieldset").all()) {
-      await set.locator("label").nth(1).click(); // every choice changes the picture
-      const now = await look();
-      if ((await set.locator("legend").innerText()) !== "Friend") assert.notEqual(now, was);
-      was = now;
+    for (const tab of await g.p.locator("[data-maker] [role=tab]").all()) {
+      await tab.click();
+      for (const set of await g.p.locator("[data-group]:not([hidden]) fieldset").all())
+        for (const i of new Set([1, (await set.locator("label").count()) - 1])) {
+          await set.locator("label").nth(i).click();
+          const now = await look();
+          assert.notEqual(now, was, `${await set.locator("legend").innerText()} ${i} changes the picture`);
+          was = now;
+        }
     }
+    await g.p.click("[data-chance]");
+    assert.notEqual(await look(), was);
+    await g.p.click("[data-undo]");
+    assert.equal(await look(), was, "undo brings the card back");
     const [file] = await Promise.all([g.p.waitForEvent("download"), g.p.click("[data-maker] .btn")]);
     assert.equal(file.suggestedFilename(), "devsphere-contribution.png");
     assert.equal((await g.state()).ended, true);
+    // whoever comes back stands at the pier, and is asked
+    await g.p.reload();
+    await g.until(() => window.__city && document.querySelectorAll("[data-picks] button").length === 3);
+    assert.ok(Math.abs((await g.state()).x - 2316) < 20, "at the place of the card");
+    await g.p.locator("[data-picks] button").nth(1).click();
+    await g.p.waitForSelector("#card[open]");
+    assert.equal(await g.p.inputValue("#handle"), "Ada, no GitHub");
+    await g.p.keyboard.press("Escape");
+    await g.p.reload();
+    await g.until(() => window.__city && document.querySelectorAll("[data-picks] button").length === 3);
+    await g.p.locator("[data-picks] button").nth(0).click();
+    await g.until(() => window.__city && !window.__city.state().ended);
+    assert.equal(await g.p.evaluate(() => localStorage.getItem("devsphere-save")), null);
   },
   async arcade(open) {
     const g = await open({ saved: { done: ["workshops", "archive", "oak"], end: false, pals: ["fox", "wolf"] } });

@@ -1,5 +1,6 @@
 // The people of the city, in the same proportions as the woman: slim, in coats, each a little different.
 import { Art, hash, SHADOW } from "../paint";
+import type { Look } from "./crew";
 
 const COAT = [
     ["#23304f", "#35507a", "#5278a6"],
@@ -21,17 +22,17 @@ const COAT = [
 export type Do = "walk" | "stand" | "phone" | "wave" | "cheer" | "sit";
 export const FOLK = { w: 60, h: 84, cx: 28, foot: 80 };
 
-/** One person facing right. `f` 0..7 is the step; `wear` is what the weather asks for. */
-export function citizen(k: number, f: number, act: Do, wear: "rain" | "snow" | "", crew = false): Art {
+/** One person facing right. `f` 0..7 is the step; `wear` is what the weather asks for; `me` is somebody we know. */
+export function citizen(k: number, f: number, act: Do, wear: "rain" | "snow" | "", me?: Look): Art {
   const a = new Art(FOLK.w, FOLK.h),
     r = (q: number) => hash(k * 17.3 + q),
-    [c0, c1, c2] = crew ? ["#5a2c47", "#8f4d6c", "#b06a83"] : COAT[Math.floor(r(1) * 6)],
-    [s0, s1] = crew ? SKIN[2] : SKIN[Math.floor(r(2) * 4)],
+    [c0, c1, c2] = me?.top ?? COAT[Math.floor(r(1) * 6)],
+    [s0, s1] = me?.skin ?? SKIN[Math.floor(r(2) * 4)],
     hair = HAIR[Math.floor(r(3) * 4)],
-    leg = LEGS[Math.floor(r(4) * 3)],
-    long = !crew && r(5) > 0.5, // hair
-    coat = r(6) > 0.45, // a long coat, otherwise a jacket
-    small = Math.round(r(7) * 6), // not everybody is as tall
+    leg = me?.legs ?? LEGS[Math.floor(r(4) * 3)],
+    long = !me && r(5) > 0.5, // hair
+    coat = me ? !!me.coat : r(6) > 0.45, // a long coat, otherwise a jacket
+    small = me?.small ?? Math.round(r(7) * 6), // not everybody is as tall
     walk = act === "walk",
     sit = act === "sit",
     s = (f / 8) * Math.PI * 2,
@@ -55,8 +56,8 @@ export function citizen(k: number, f: number, act: Do, wear: "rain" | "snow" | "
     a.rect(ex - 2, ey, 7, 3, INK);
   };
   const arm = (x1: number, y1: number, x2: number, y2: number, c: string) => {
-    a.line(x, neck + 5, x + x1, neck + y1, c, 4);
-    a.line(x + x1, neck + y1, x + x2, neck + y2, c, 3);
+    a.line(x, neck + 5, x + x1, neck + y1, me?.sleeve === "none" ? s0 : c, 4);
+    a.line(x + x1, neck + y1, x + x2, neck + y2, me?.sleeve ? s0 : c, 3);
     a.rect(x + x2 - 1, neck + y2 - 1, 3, 3, s1);
   };
   if (sit) {
@@ -70,7 +71,7 @@ export function citizen(k: number, f: number, act: Do, wear: "rain" | "snow" | "
   // far arm
   if (walk) arm(Math.sin(s) * 5, 13, Math.sin(s) * 8 + 2, 21, c0);
   if (act === "cheer") arm(-7, 0, -8 - (f % 2), -12, c0);
-  if (r(8) > 0.55) {
+  if (!me && r(8) > 0.55) {
     a.rect(x - 11, neck + 3, 7, 14, c0); // a backpack
     a.rect(x - 11, neck + 3, 7, 3, HAIR[3]);
   }
@@ -92,10 +93,12 @@ export function citizen(k: number, f: number, act: Do, wear: "rain" | "snow" | "
   );
   a.rect(x - 6, hip - 4, 12, 1, c0);
   a.line(x + 3, neck + 3, x + 4, hem - 1, c0);
+  me?.wears(a, x, neck, hip, foot);
   // near arm
   if (walk) arm(-Math.sin(s) * 5 - 1, 13, -Math.sin(s) * 8 + 1, 21, c0);
   else if (act === "phone") arm(1, 13, 9, 8, c0);
-  else if (act === "wave") arm(7, 3, f % 4 < 2 ? 11 : 7, -9, c0);
+  else if (act === "wave")
+    arm(me ? 10 : 7, me ? 5 : 3, (f % 4 < 2 ? 11 : 7) + (me ? 5 : 0), me ? -5 : -9, c0); // a face we know stays in view
   else if (act === "cheer") arm(7, 0, 8 + (f % 2), -12, c0);
   else if (sit) arm(1, 12, 9, 14, c0);
   else arm(-2, 12, -1, 21, c0);
@@ -111,6 +114,7 @@ export function citizen(k: number, f: number, act: Do, wear: "rain" | "snow" | "
   a.oval(hx + 0.5, hy, 5.5, 6.5, (i, j) => (i < hx - 1 || j > hy + 4 ? s0 : s1));
   a.rect(hx + 6, hy + 1, 1, 2, s1);
   a.rect(hx + 3, hy - 1, 2, 2, INK);
+  if (me) return (me.head(a, hx, hy), a);
   a.poly(
     [
       [hx - 6, hy + 3],
@@ -123,30 +127,14 @@ export function citizen(k: number, f: number, act: Do, wear: "rain" | "snow" | "
     ],
     hair,
   );
-  if (crew) {
-    // the club hood and the raven's yellow scarf
-    a.poly(
-      [
-        [hx - 8, hy + 7],
-        [hx - 8, hy - 5],
-        [hx - 3, hy - 10],
-        [hx + 4, hy - 9],
-        [hx + 6, hy - 4],
-        [hx + 1, hy - 4],
-        [hx - 1, hy + 6],
-      ],
-      (i) => (i < hx - 5 ? c0 : c1),
-    );
-    a.rect(x - 5, neck - 1, 11, 4, "#e2b23c");
-    a.rect(x - 9, neck + 1, 5, 3, "#a97a22");
-  } else if (wear === "snow") {
+  if (wear === "snow") {
     const [h0, h1] = COAT[Math.floor(r(9) * 6)].slice(1);
     a.rect(hx - 6, hy - 8, 12, 5, h1);
     a.rect(hx - 6, hy - 4, 12, 2, h0);
     a.rect(x - 5, neck - 1, 10, 4, h0); // hat and scarf
     a.rect(x - 7, neck + 1, 3, 9, h0);
   } else if (r(10) > 0.7) a.rect(x - 5, neck - 1, 10, 3, COAT[Math.floor(r(9) * 6)][2]);
-  if (!crew && wear === "rain" && (walk || act === "stand") && r(11) > 0.45) {
+  if (wear === "rain" && (walk || act === "stand") && r(11) > 0.45) {
     const u = COAT[Math.floor(r(12) * 6)];
     a.line(x + 6, neck + 9, x + 6, hy - 14, INK);
     a.poly(

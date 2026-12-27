@@ -27,6 +27,7 @@ import {
   workshop,
 } from "../world";
 import { citizen, FOLK, type Do } from "./folk";
+import { lookOf } from "./crew";
 import * as C from "./art";
 import * as H from "./her";
 import { createStage, WATER, WET, type Look, type Tex } from "./stage";
@@ -71,7 +72,7 @@ type Thing = {
 type Spot = { side?: number; x: number; y: number; name: string; step?: Step; off?(): boolean; run(): void };
 type Step = "workshops" | "choice" | "archive" | "oak" | "arcade" | "crew" | "pier";
 
-const KEY = "devsphere-save", // written only by Save in the menu
+const KEY = "devsphere-save", // written by Save in the menu, and at the end
   // three streets, one behind the other; this is where the fronts of each stand
   ROW = [0, 330, 640],
   DEEP = 104, // how deep a street is
@@ -251,12 +252,12 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   houses(-420, 312, Q, 71);
   houses(392, 1352, Q, 80);
   houses(1432, 1900, Q, 95);
-  // the people who run the club live in the valley, in club hoods
+  // the people who run the club live in the valley
   const asked: string[] = [], // who has shown her their copy, in this order
     crew = facts.team.map((m, i) => {
       const core = m.group === "core",
         n = facts.team.slice(0, i).filter((o) => o.group === m.group).length;
-      return { ...m, core, x: (core ? 460 : 1000) + n * 104, y: Q + 34 + ((n * 23) % 44), k: i };
+      return { ...m, core, x: (core ? 460 : 1000) + n * 104, y: Q + 34 + ((n * 23) % 44), k: i, look: lookOf(m.id) };
     });
   for (const m of crew)
     spots.push({
@@ -875,7 +876,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     y: newbie.y,
     name: "Talk",
     run: () => {
-      if (ended) return talk.say([["Student", "I am writing a new guide. The first line says: ask."]], true);
+      if (ended) return talk.say([["Student", "I am writing a new guide. The first line says: ask."]], true, more);
       const question = () =>
         talk.ask(
           ["Raven", "…"],
@@ -887,6 +888,16 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       talk.say(T.MEET, true, question);
     },
   });
+  const again = () => {
+    localStorage.removeItem(KEY);
+    location.reload();
+  };
+  const more = () =>
+    talk.ask(T.AGAIN, [
+      [T.AGAINS[0], again],
+      [T.AGAINS[1], () => (talk.close(), ui.open("card"))],
+      [T.AGAINS[2], () => talk.close()],
+    ]);
   const finale = () => {
     ended = true;
     mode = "end";
@@ -895,6 +906,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     cheer = 9;
     shake = 1;
     unsaved = true;
+    save(); // the end is kept by itself: next time she starts here
     ui.cue("restore");
     talk.say(T.END, true, () => {
       mode = "play";
@@ -1396,7 +1408,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
                 ? "phone"
                 : "stand",
           left = me.x < m.x,
-          t = S.cached(`m${m.k}|${n}|${a}`, () => citizen(m.k, n, a, wear, true));
+          t = S.cached(`m${m.k}|${n}|${a}`, () => citizen(m.k, n, a, wear, m.look));
         add(m.y, () => {
           S.draw(art.shade, x - 15, y - 3);
           S.draw(t, x - (left ? FOLK.w - FOLK.cx : FOLK.cx), y - FOLK.foot, { flip: left, fog: Math.max(0, d * 0.24) });
@@ -1743,6 +1755,10 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     }
     requestAnimationFrame(loop);
   };
+  if (ended) {
+    [me.x, me.y] = [newbie.x - 40, newbie.y]; // where the card was made
+    if (!root.hasAttribute("data-watch")) more();
+  }
   requestAnimationFrame(loop);
   return {
     begin,
@@ -1782,10 +1798,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       talk.close();
     },
     save,
-    again() {
-      localStorage.removeItem(KEY);
-      location.reload();
-    },
+    again,
     state: () => ({
       mode,
       side,

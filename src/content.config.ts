@@ -48,15 +48,6 @@ const programs = defineCollection({
   }),
 });
 
-const log = defineCollection({
-  loader: file("src/content/data/log.json"),
-  schema: z.object({
-    type: z.enum(["init", "feat", "merge", "docs", "chore", "fix"]),
-    message: z.string(),
-    order: z.number(),
-  }),
-});
-
 const partners = defineCollection({
   loader: file("src/content/data/partners.json"),
   schema: z.object({ name: z.string(), logo: z.string(), day: z.string(), order: z.number() }), // logo: on dark, day: on light,
@@ -86,4 +77,4 @@ const settings = defineCollection({
   }),
 });
 
-export const collections = { team, testimonials, faq, programs, log, partners, pages, settings };
+export const collections = { team, testimonials, faq, programs, partners, pages, settings };

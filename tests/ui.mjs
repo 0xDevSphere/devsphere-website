@@ -756,10 +756,10 @@ const fallbacks = async () => {
     await won("ask");
     await to("join");
     await won("fly");
-    await p.evaluate(() => {
-      const k = "devsphere-quests";
-      localStorage.setItem(k, JSON.stringify([...JSON.parse(localStorage.getItem(k)), "win"])); // the arcade has tests of its own
-    });
+    // the last one is ticked by hand, as somebody would whose quest was not noticed
+    await p.locator(".quests summary").tap();
+    await p.locator('[data-quest="win"] [data-tick]').tap();
+    await won("win");
     await p.reload();
     await loaded(p);
     await p.locator("#welcome button").first().tap();

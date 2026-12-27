@@ -1,4 +1,5 @@
-type Event = { title: string; date: string; until: string; time: string; place: string; link: string; note: string };
+import type { Site } from "../lib/schema";
+type Event = Site["events"][number];
 /** [id, name, first day, last day, the day itself] */
 export type Span = readonly [string, string, string, string, string];
 export const iso = (d: Date) =>
@@ -14,6 +15,19 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = "") 
   if (cls) e.className = cls;
   e.textContent = text;
   return e;
+};
+
+/** What the server gives the pages to show. */
+export type Live = { events: Event[]; notice: Site["notice"]; feasts: Span[] };
+/** The next event of the coming month, otherwise the club's notice; null if there is neither. An event has no link here: the calendar tells the rest. */
+export const headline = (events: Event[], notice: Site["notice"], now = new Date()) => {
+  const today = iso(now),
+    soon = iso(new Date(now.getTime() + 31 * 864e5)),
+    next = events
+      .filter((e) => e.announce && (e.until || e.date) >= today && e.date <= soon)
+      .sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+  if (next) return { text: `${next.title}, ${next.date <= today ? "on now" : nice(next.date)}`, link: "" };
+  return notice.text && (notice.until || "9999") >= today ? { text: notice.text, link: notice.link } : null;
 };
 
 /** For the admin panel: the days that are picked. The first press is the first day, a later one the last. */

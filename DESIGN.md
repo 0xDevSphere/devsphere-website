@@ -98,7 +98,8 @@ memory. She, the raven, brings five memory blocks home. Opens when the five ques
 - The home page opens story mode over itself, so its sound may start at once. First the raven in the street, then the film.
 - A sign at every alley names the next street, light runs along the ground towards it, and the camera shows a street once when it opens.
 - The crew holds copies, one of them changed: she compares three and trusts what two of them say. Member cards open only after the story. Never put invented words in a member's mouth.
-- The contribution card (`src/story/card.ts`): `CHOICES` lists everything a visitor can pick; a new entry shows up by itself.
+- The contribution card (`src/story/card.ts`): `CHOICES` lists everything a visitor can pick, `GROUPS` under which tab; a new answer goes at the end of its list (cards are kept by number), "My own" stays last. Any name will do: not everyone has GitHub.
+- The team in the valley (`src/story/city/crew.ts`): everyone looks like their own photo. A new member gets a made-up look until one is drawn.
 - Nothing is saved until Save in the menu is pressed. Phones are asked to turn sideways.
 - People set the size of everything: she is 69 px high, others 57. Doors are 73 to 76 px, a floor is 46, a street lamp 104. Make the building bigger, not only its door.
 - `film.ts` is the shot list of the film and `film.json` what is said. `node scripts/film.mjs` films it frame by frame into `public/video/film.mp4`, and `film-small.mp4` for phones. It is filmed at dusk (`?film&hour=18.8`), when lamps are lit; the colours are named in the file (bt709), or players show them pale.

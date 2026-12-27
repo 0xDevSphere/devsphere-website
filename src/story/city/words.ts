@@ -120,6 +120,10 @@ export const END: Line[] = [
   [R, "And there is a new name in the log, next to the word “started”. It is yours."],
 ];
 
+/** Asked at the pier when she comes back after the end. */
+export const AGAIN: Line = [R, "The city is whole, and your card was made here. Want to play it again?"];
+export const AGAINS = ["Play again", "Change my card", "Look around"] as const;
+
 export const STREETS = ["Main Street", "Thread Street", "Cache Quay"];
 /** People in the street once the city is whole again. */
 export const TALK: Line[] = [

@@ -16,6 +16,7 @@ const show = () => {
   for (const e of items) {
     const won = done.has(e.dataset.quest!);
     e.classList.toggle("won", won);
+    e.querySelector("[data-tick]")!.setAttribute("aria-pressed", String(won));
     e.querySelector(".sr")!.textContent = won ? " (done)" : "";
   }
   if (done.size === items.length) remember("devsphere-story", "1");
@@ -111,6 +112,9 @@ export const quest = (id: string) => {
 };
 show();
 
+// the box can be ticked by hand, in case a quest was done and not noticed
+for (const e of items)
+  e.querySelector<HTMLButtonElement>("[data-tick]")!.addEventListener("click", () => quest(e.dataset.quest!));
 new MutationObserver(() => {
   if (root.dataset.at === "12") quest("fly");
 }).observe(root, { attributeFilter: ["data-at"] });

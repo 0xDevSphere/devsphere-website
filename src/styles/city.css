@@ -361,11 +361,42 @@ html:has(#city) dialog::backdrop {
   padding-bottom: 10px;
   background: var(--paper);
 }
-.choices {
+.small-acts {
+  display: flex;
+  gap: 24px;
+  margin-top: 8px;
+}
+.small-acts button {
+  min-height: 44px;
+}
+.small-acts :disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.choices [role="tablist"] {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--line);
+}
+.choices [role="tab"] {
+  min-height: 48px;
+  padding: 0 4px;
+  font: 400 26px/1 var(--pixel);
+  color: var(--soft);
+}
+.choices [role="tab"]:hover {
+  color: #ffd98a;
+}
+.choices [role="tab"][aria-selected="true"] {
+  color: #1f1a30;
+  background: #fbf4e6;
+}
+.choices [role="tabpanel"]:not([hidden]) {
   display: grid;
   gap: 8px;
 }
-.choices > input {
+.choices [role="tabpanel"] > input {
   min-width: 0;
   min-height: 48px;
   margin-bottom: 8px;
@@ -375,7 +406,7 @@ html:has(#city) dialog::backdrop {
   background: var(--alt);
   border: 0;
 }
-.choices fieldset {
+.choices fieldset:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -398,7 +429,15 @@ html:has(#city) dialog::backdrop {
   background: var(--alt);
   cursor: pointer;
 }
-.choices fieldset input {
+.choices fieldset input[type="color"] {
+  width: 56px;
+  height: 40px;
+  padding: 4px;
+  background: var(--alt);
+  border: 0;
+  cursor: pointer;
+}
+.choices fieldset input[type="radio"] {
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -409,6 +448,7 @@ html:has(#city) dialog::backdrop {
   width: 18px;
   height: 18px;
   background: var(--col);
+  outline: 1px solid #8a85a0;
 }
 .choices label:hover {
   color: #ffd98a;
@@ -835,7 +875,7 @@ html[data-other] .goal button {
   color: #ffd98a;
 }
 /* places can be flown to, and turned over, freely once the story is told */
-html:not([data-free]) .fly,
+html:not([data-free]) :is(.fly, .mine),
 html:not([data-free], [data-other]) .thumbs [data-turn] {
   display: none;
 }
@@ -920,6 +960,13 @@ html:not([data-free], [data-other]) .thumbs [data-turn] {
   }
   #card > form[method="dialog"] {
     margin: 0;
+  }
+  /* the picture and all its buttons are seen at once */
+  #card canvas {
+    width: 78%;
+  }
+  .small-acts {
+    margin-top: 0;
   }
   #card .acts {
     flex-wrap: wrap;

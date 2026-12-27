@@ -11,7 +11,7 @@ festival dates. Changes show on the site as soon as they are saved; no code and 
 - On Cloudflare no database is needed: the data is in the Worker itself (`src/worker.ts`), and the password is a secret of the Worker (`pnpm wrangler secret put ADMIN_PASSWORD`).
   Without one the site still works and shows the files below. Previews that share the database change the real content.
 - On your own computer: copy `.env.example` to `.env`, put a password there and run `pnpm db` (needs podman or docker). Git ignores `.env`.
-- Five wrong tries lock that visitor out for 15 minutes. A sign-in lasts 12 hours.
+- Five wrong tries lock that visitor out for 15 minutes. A sign-in lasts 12 hours; a new password ends all of them.
 - Press a name to open it. Any photo becomes a pixel portrait in the browser: move and zoom it, use "Clear behind" to drop a plain
   background, then press Use this portrait. The original photo is never uploaded.
 - Saved something by mistake? Open "Earlier saves", load the version you want, look it over, then press Save. The last ten are kept.
@@ -32,7 +32,6 @@ All editable content lives in `src/content/`. Components never hardcode copy.
 | `data/testimonials.json` | Member quotes |
 | `data/faq.json` | FAQ |
 | `data/programs.json` | "What we run" entries |
-| `data/log.json` | Not shown at the moment |
 | `data/partners.json` | Partner logo strip |
 | `pages/*.md` | Apprenticeship, careers, code of conduct, scam warning (open as dialogs from the footer) |
 
