@@ -620,6 +620,7 @@ html:has(#city) .logos img {
   image-rendering: pixelated;
 }
 #club .crew button {
+  min-height: 44px;
   font: 400 26px/1 var(--pixel);
   text-align: left;
 }
@@ -883,11 +884,54 @@ html:not([data-free], [data-other]) .thumbs [data-turn] {
     width: 34px;
     height: 34px;
   }
+  /* between the logo and the buttons, never under them */
   .goal {
     top: 6px;
-    max-width: calc(100vw - 400px);
-    padding: 6px 16px 9px;
-    font-size: 22px;
+    left: calc(var(--gut) + 48px);
+    translate: none;
+    max-width: calc(100vw - 2 * var(--gut) - 306px);
+    padding: 5px 14px 8px;
+    font-size: 21px;
+    text-align: left;
+  }
+  .caption {
+    justify-content: flex-end;
+    padding-bottom: 7px;
+    font-size: clamp(20px, 3.2vw, 28px);
+  }
+  :is(#map, #events, #card, #club, #circuit)[open] {
+    padding-block: 16px 18px;
+  }
+  :is(#map, #events, #card, #club, #circuit) > form[method="dialog"] {
+    top: 6px;
+  }
+  :is(#map, #events, #card, #club, #circuit) h2 {
+    font-size: 34px;
+  }
+  /* the whole puzzle is seen at once */
+  #circuit[open] {
+    width: min(760px, 100vw - 24px, (94dvh - 118px) * 2.3 + 2 * clamp(18px, 4vw, 40px));
+  }
+  #circuit [data-count] {
+    margin-top: 6px;
+  }
+  #circuit .board {
+    margin: 8px 0 2px;
+  }
+  #card > form[method="dialog"] {
+    margin: 0;
+  }
+  #card .acts {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #card .acts .btn {
+    padding-inline: clamp(8px, 1.6vw, 20px);
+    font-size: clamp(19px, 2.8vw, 26px);
+  }
+  /* the name of the street gives way to what can be done here */
+  body:has(.act:not([hidden])) .place {
+    visibility: hidden;
   }
   .place {
     top: 84px;

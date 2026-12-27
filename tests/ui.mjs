@@ -200,6 +200,27 @@ const parts = async () => {
 
 // every phone and tablet size Playwright knows, plus the ones in Chrome's device toolbar, both ways up
 const sizes = async () => {
+  // the bar at the top, at every width: a set of device sizes once missed a cut Join button
+  const bar = await open({ viewport: { width: 700, height: 844 } });
+  await ready(bar);
+  await bar.evaluate(() => scrollTo(0, 3000));
+  await bar.waitForTimeout(900);
+  const cut = [];
+  for (let width = 320; width <= 1200; width += 5) {
+    await bar.setViewportSize({ width, height: 844 });
+    if (
+      await bar.evaluate(() => {
+        const box = (q) => document.querySelector(q).getBoundingClientRect();
+        return (
+          box(".tools-top .join").right > innerWidth ||
+          Math.max(box("header .logo").right, box(".quests").right) > box(".tools-top").left
+        );
+      })
+    )
+      cut.push(width);
+  }
+  await check("the top bar fits at every width", () => assert.deepEqual(cut, []));
+  await bar.close();
   const extra = [
     [320, 480],
     [344, 882],

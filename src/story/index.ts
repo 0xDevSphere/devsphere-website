@@ -1610,6 +1610,8 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
   };
   function shades() {
     const bar = inside > 0.5 ? 0 : document.querySelector("header.top")!.getBoundingClientRect().bottom,
+      // on a phone the open arcade moves the whole picture up: the fade behind the card moves with it
+      lift = inside > 0 ? document.querySelector("#valley")!.getBoundingClientRect().top : 0,
       out: Shade[] = [];
     words = [];
     if (root.classList.contains("welcome")) return out;
@@ -1631,7 +1633,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       const mid = (b.left + b.width / 2) / innerWidth,
         end = narrow || inside > 0.5 ? 9999 : (b.bottom + 14) / px;
       if (narrow || el.matches(".house") || Math.abs(mid - 0.5) < 0.1)
-        out.push([(b.top - 6) / px, 0, narrow ? 34 : 70, 0.96 * k, end]);
+        out.push([(b.top - lift - 6) / px, 0, narrow ? 34 : 70, 0.96 * k, end]);
       else if (mid < 0.5) out.push([(b.right - b.width * 0.12) / px, -1, W * 0.16, 0.96 * k, end]);
       else out.push([(b.left + b.width * 0.02) / px, 1, W * 0.12, 0.96 * k, end]);
     }

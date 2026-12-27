@@ -51,7 +51,7 @@
   }
   #arcade canvas {
     width: 100%;
-    max-width: calc((66svh - 190px) * 1.6);
+    max-width: calc((66svh - 310px) * 1.6);
     min-width: min(100%, 300px);
     margin-inline: auto;
   }

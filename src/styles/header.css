@@ -289,7 +289,7 @@ header.top > * {
     display: block;
   }
 }
-@media (max-width: 560px) {
+@media (max-width: 620px) {
   .logo {
     font-size: 26px;
     padding-inline: 8px 11px;
@@ -323,7 +323,7 @@ header.top > * {
     display: inline-flex;
   }
 }
-@media (max-width: 372px) {
+@media (max-width: 400px) {
   .logo {
     font-size: 22px;
   }
@@ -352,7 +352,7 @@ header.top > * {
     padding-inline: 6px;
   }
 }
-@media (max-width: 345px) {
+@media (max-width: 360px) {
   .story .quests {
     display: none;
   }

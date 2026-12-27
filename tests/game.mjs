@@ -477,7 +477,28 @@ const runs = {
     await g.p.evaluate(() => document.documentElement.removeAttribute("data-tall"));
     await g.p.setViewportSize({ width: 844, height: 390 });
     assert.equal(await g.p.locator(".upright").isVisible(), false, "sideways it is gone");
-    await g.p.waitForTimeout(300);
+    for (const [width, height] of [
+      [568, 320],
+      [667, 375],
+      [932, 430],
+      [844, 390],
+    ]) {
+      await g.p.setViewportSize({ width, height });
+      await g.p.waitForTimeout(100);
+      const over = await g.p.evaluate(() => {
+        const box = (e) => e.getBoundingClientRect(),
+          goal = box(document.querySelector(".goal"));
+        circuit.showModal();
+        const lamp = box(document.querySelector("#circuit .board")).bottom - innerHeight;
+        circuit.close();
+        const hit = [...document.querySelectorAll("header a, header button")].filter((e) => {
+          const b = box(e);
+          return b.width && b.left < goal.right && b.right > goal.left && b.top < goal.bottom;
+        });
+        return { lamp: lamp > 0, hit: hit.map((e) => e.ariaLabel ?? e.textContent) };
+      });
+      assert.deepEqual(over, { lamp: false, hit: [] }, `sideways ${width}x${height}`);
+    }
     const a = await g.state();
     await g.p.touchscreen.tap(620, 300);
     await g.p.waitForTimeout(900);
