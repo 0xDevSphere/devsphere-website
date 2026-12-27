@@ -110,7 +110,7 @@ try {
     await saved();
     const q = await browser.newPage({ reducedMotion: "reduce" });
     await q.goto(BASE);
-    const names = await q.locator(".house").first().locator("h4").allInnerTexts();
+    const names = await q.locator(".house ul").first().locator("h4").allInnerTexts();
     assert.equal(names.at(-2), "Ada Test");
     assert.equal(
       await q.locator('a[href="https://www.instagram.com/ada"]').count(),

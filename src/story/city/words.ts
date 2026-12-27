@@ -17,7 +17,11 @@ export const GOAL = {
     past: "Walk past the dead memory",
     turn: ["This memory is dead. Go round through the valley", "You are past it. Go back to the city"],
   },
-  choice: { go: "Save one of them", turn: ["", "Go back to the city"] },
+  choice: {
+    go: "Free the fox",
+    wolf: "Free the wolf",
+    turn: ["The wolf is in the valley", "The fox is in the city"],
+  },
   archive: {
     go: "Take half of the key",
     turn: ["The other half is in the valley", "The other half is in the city"],
@@ -39,7 +43,8 @@ export const DARK: Line = [R, "No power. Its old lamp stands on the other side."
 /** Said the first time she comes near a broken place. */
 export const INTRO: Record<string, Line> = {
   workshops: [R, "Behind this break lies the first block of the city’s memory."],
-  choice: [R, "Two of them, and the letters are eating both. My light can only hold one."],
+  fox: [R, "A fox, and the letters are eating it. My light can stop that."],
+  wolf: [R, "Here is the wolf. The letters followed it all the way into the backup."],
   archive: [
     R,
     "The archive is locked. Its key was cut in two, so that nobody could open it alone. One half is here, the other in the valley.",
@@ -48,15 +53,15 @@ export const INTRO: Record<string, Line> = {
   arcade: [R, "The arcade is dark. Both worlds hang on one wire. Light one, and the other wakes up."],
   crew: [R, "Everyone in the crew keeps a full copy. One copy can be wrong. When they all agree, I trust it."],
 };
-/** After the choice. */
-export const SAVED: Record<"fox" | "wolf", Line[]> = {
-  fox: [
-    [R, "I am sorry, wolf. I had only one light."],
-    [R, "Come on, little fox. You know these streets. Show me the way."],
+/** Said by the raven when one of them is free; `both`: it was the second. */
+export const SAVED: Record<"fox" | "wolf", (both: boolean) => Line[]> = {
+  fox: (both) => [
+    [R, "There. Come on, little fox. You know these streets. Show me the way."],
+    ...(both ? [] : [[R, "You were two when you ran. The wolf must be on the other side."] as Line]),
   ],
-  wolf: [
-    [R, "I am sorry, fox. I had only one light."],
-    [R, "Come on, wolf. You know these streets. Show me the way."],
+  wolf: (both) => [
+    [R, "Easy, wolf. You are free. In the valley, you lead."],
+    ...(both ? [] : [[R, "You were two when you ran. The fox must be in the city."] as Line]),
   ],
 };
 /** What each saved block tells about that morning, in the order they are found. */

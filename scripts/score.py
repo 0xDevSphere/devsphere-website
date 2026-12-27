@@ -3,8 +3,8 @@
   uv run --with numpy --with scipy --with soundfile scripts/score.py <folder with the samples>
 
 Samples: VSCO 2 Community Edition (CC0), https://github.com/sgossner/VSCO-2-CE. Each file is saved in the folder
-with its path as the name, "/" written as "__". The spoken lines (scripts/voices.py) lie in the same folder,
-and the steps by Fantozzi (CC0), https://opengameart.org/content/fantozzis-footsteps-grasssand-stone, as .wav.
+with its path as the name, "/" written as "__". The spoken lines (scripts/voices.py) lie in the same folder.
+Her steps are made by scripts/steps.py.
 Writes public/sounds/story/. Needs ffmpeg.
 """
 import json, re, subprocess, sys, tempfile
@@ -419,17 +419,6 @@ def effects():
 
     add("lost", 5, lost, 0.55)
     r = np.random.default_rng(5)
-    # real steps, left and right by turns; the camera stands a little way off, so they lose some of their edge
-    for name, ground, top in (("stone", "Stone", 3800), ("snow", "Sand", 5200)):
-        for i, foot in enumerate(("L1", "R1", "L2", "R2", "L3", "R3")):
-
-            def step(m, f=SRC / f"Fantozzi-{ground}{foot}.wav", top=top, pan=(-0.08, 0.08)[i % 2]):
-                x = sosfilt(butter(2, [70, top], "band", fs=SR, output="sos"), raw(f), axis=0)
-                x[-1500:] *= np.linspace(1, 0, 1500)[:, None]
-                m.put(x / np.sqrt((x**2).mean()) * 0.1, 0, 1, pan, 0.14)
-
-            add(f"{name}{i}", 0.6, step, 0.16)
-
     def wing(m):
         t = np.arange(int(0.34 * SR)) / SR
         x = r.normal(size=(len(t), 2)) * (np.sin(np.pi * t / 0.34) ** 3)[:, None]

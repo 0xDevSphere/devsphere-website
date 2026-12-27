@@ -36,7 +36,7 @@ const door = () => {
   let found = 0,
     end = false;
   try {
-    const v = JSON.parse(remember("devsphere-city") ?? "null");
+    const v = JSON.parse(remember("devsphere-save") ?? "null");
     if (Array.isArray(v?.done)) found = Math.min(5, v.done.length);
     end = v?.end === true;
   } catch {}
@@ -47,21 +47,44 @@ const door = () => {
   box.querySelector("summary")!.setAttribute("aria-label", open ? "Story mode" : "Quests");
   label.textContent = open ? (found && !end ? `${found}/5` : "") : `${done.size}/${items.length}`;
   for (const d of document.querySelectorAll<HTMLElement>("[data-door]")) {
-    const [go, quiet] = d.querySelectorAll("a");
+    const go = d.querySelector("a")!;
     d.hidden = !open;
     if (!found && !end) continue;
     d.querySelector("p")!.textContent = end
       ? "The city is whole again, thanks to you."
       : `${found} of 5 memory blocks found.`;
     go.textContent = end ? "Visit the city" : "Continue the story";
-    go.href = "/city";
-    quiet.hidden = true;
+    go.href = end ? "/city#loud" : "/city#film";
   }
   if (open)
     document.querySelector('[data-say="raven"][data-at="12"]')!.textContent =
       "The lantern is home. Now let me show you the other side.";
 };
 addEventListener("pageshow", (e) => e.persisted && door()); // back from the story
+// Story mode opens over this page. On a page of its own a browser would keep the film silent until the next press.
+let over: HTMLIFrameElement | null = null;
+document.addEventListener("click", (e) => {
+  const a = (e.target as Element).closest<HTMLAnchorElement>("[data-door] a");
+  if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  document.querySelector<HTMLElement>('[data-sound][aria-pressed="true"]')?.click(); // the valley falls silent
+  over = document.createElement("iframe");
+  over.className = "over";
+  over.title = "Story mode";
+  over.allow = "autoplay; fullscreen";
+  over.src = a.href;
+  over.onload = () => over?.focus();
+  history.pushState(null, "", "/city");
+  document.body.append(over);
+  root.dataset.away = ""; // the valley stands still, see story/index.ts
+});
+addEventListener("popstate", () => {
+  if (!over) return;
+  over.remove();
+  over = null;
+  delete root.dataset.away;
+  door();
+});
 let calm = 0;
 /** Marks a quest as done, once, and lets the birds cheer. */
 export const quest = (id: string) => {

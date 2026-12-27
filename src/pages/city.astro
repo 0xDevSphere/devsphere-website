@@ -75,9 +75,6 @@ const places = [
       <button type="button" class="btn" data-film hidden>
         Enter story mode
       </button>
-      <button type="button" class="linkish" data-film="quiet" hidden>
-        Without sound
-      </button>
       <a class="btn" href="/" data-locked>
         Bring the lantern home first
       </a>
@@ -139,6 +136,16 @@ const places = [
     <div data-picks></div>
   </div>
 
+  <div class="upright">
+    <p>Turn your phone sideways to play</p>
+    <button type="button" class="btn" data-wide hidden>
+      Turn the picture
+    </button>
+    <button type="button" class="linkish" data-tall>
+      Play upright
+    </button>
+  </div>
+
   <dialog id="map" aria-labelledby="map-t">
     <h2 id="map-t">Menu</h2>
     <ul class="fly" aria-label="Fly to">
@@ -151,6 +158,9 @@ const places = [
       ))}
     </ul>
     <p>
+      <button type="button" data-keep>
+        Save
+      </button>
       <button type="button" data-film hidden>
         Watch the film
       </button>

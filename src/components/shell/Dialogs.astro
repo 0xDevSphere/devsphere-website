@@ -36,6 +36,23 @@ const docs = await documents();
     </div>
   </dialog>
 ))}
+{/* Opened by three presses on the lit books in the old tree: src/scripts/books.ts. The server checks the password. */}
+<dialog id="keyhole" aria-labelledby="keyhole-t">
+  <div class="head">
+    <h2 id="keyhole-t">Admin</h2>
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+  </div>
+  <form class="body">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required autofocus />
+    <button class="btn">Sign in</button>
+    <p class="msg" role="alert"></p>
+  </form>
+</dialog>
 {docs.map((d) => (
   <dialog id={d.id} aria-labelledby={`${d.id}-t`}>
     <div class="head">

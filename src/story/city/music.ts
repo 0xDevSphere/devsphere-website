@@ -1,8 +1,9 @@
 // The sound of story mode: recorded instruments (scripts/score.py). The valley and the city play the same piece at the
 // same time, so when the world turns only the instruments change. Nothing is loaded before sound is switched on.
 import EFFECTS from "./effects.json";
+import STEPS from "./steps.json"; // scripts/steps.py
 
-export type Cue = keyof typeof EFFECTS;
+export type Cue = keyof typeof EFFECTS | keyof typeof STEPS;
 export type Mood = Partial<Record<"valley" | "city" | "broken" | "rain", number>>;
 const LONG: Record<keyof Mood, number> = { valley: 80, city: 80, broken: 80, rain: 15.5 }; // each file has a second of its loop before and after
 
@@ -47,6 +48,7 @@ export function startMusic(buttons: HTMLElement[], on = false) {
       out.gain.value = 0.85;
       out.connect(ctx.destination);
       load("effects");
+      load("steps");
     }
     if (!document.hidden) ctx.resume().catch(() => {});
   };
@@ -90,9 +92,10 @@ export function startMusic(buttons: HTMLElement[], on = false) {
       for (const [k, g] of loops) g.gain.setTargetAtTime(want[k as keyof Mood] ?? 0, ctx!.currentTime, 0.7);
     },
     cue(name: Cue, loud = 1, pitch = 1) {
-      const b = ready.get("effects");
+      const step = name in STEPS,
+        b = ready.get(step ? "steps" : "effects");
       if (!running() || !b) return;
-      const [at, long] = EFFECTS[name];
+      const [at, long] = (step ? STEPS : EFFECTS)[name as never] as [number, number];
       play(b, gain(loud), at, long).playbackRate.value = pitch;
     },
     state: () => ({ on, running: !!running(), loaded: [...ready.keys()], want }),

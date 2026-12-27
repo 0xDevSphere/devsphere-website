@@ -132,7 +132,6 @@
     padding-block: 40svh 0;
   }
   .house {
-    margin-top: 44px;
     padding-block: 24px 32px;
   }
   .story .last > .wrap {
@@ -220,13 +219,6 @@
   .line {
     font-size: 19px;
     padding-inline: 4px;
-  }
-  .house ul {
-    gap: 12px;
-    padding-top: 18px;
-  }
-  .person h4 {
-    font-size: 25px;
   }
   .dial .btn,
   .acts .btn {

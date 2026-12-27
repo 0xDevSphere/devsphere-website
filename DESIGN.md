@@ -1,6 +1,6 @@
 # Design system: DevSphere, "The branch"
 
-One page, Astro on Vercel. Content lives in `src/content/` and the admin panel (see CMS.md); the hero, apprenticeship steps and puzzles are in code.
+One page, Astro on Cloudflare (preview) and Vercel. Content lives in `src/content/` and the admin panel (see CMS.md); the hero, apprenticeship steps and puzzles are in code.
 
 ## Dials
 VARIANCE 7 | MOTION 7 | DENSITY 4
@@ -56,17 +56,20 @@ Muted, never neon. No green, no orange, no monochrome.
 Jersey 10 (headings, buttons, names) and Familjen Grotesk (everything read). Nothing else.
 
 ## Words without boxes
-No cards, frames or panels on the page. Words stand in the scene, and on their side the scene itself fades: into night after dark, into mist by day
+No cards, frames or panels on the page. Words stand in the scene, and on their side there is only clear sky in the colours of the hour; below them the valley is back in full colour
 (`shades()` in `src/story/index.ts`, the last shader in `shaders.ts`). Beside the scene the fade comes from the edge of the screen; on tall screens, and for the
 team and the partners, it rises from below. The menu has the same fade under it, and words are cut where the menu begins. The raven and the owl speak in plain words
 edged with `--veil`. Only things that open over the page (profiles, documents, the clock) are windows with a frame.
+
+## Buttons
+A flat block of ink with paper words, gold under the pointer. The second choice is only an outline. No shadows, no edges.
 
 ## Logo
 The club's own mark (`src/components/Logo.astro`), top left on every page and as the browser icon. The raven is the guide, not the logo.
 
 ## Rules
 Square corners · no index numbers or decorative dots near headings · no filler or invented numbers ·
-text always has the veil behind it, never bare moving scenery · tap targets 44 px and up ·
+text always has clear sky behind it, never bare moving scenery · tap targets 44 px and up ·
 no copied layouts, art or code from reference sites.
 
 ## Scene (`src/story/`)
@@ -79,6 +82,7 @@ no copied layouts, art or code from reference sites.
 - To add a section: a `data-stop` element, and a perch (plus things, with `flag` set to the stop) in `build()`, in page order.
 - Team portraits: `scripts/portraits.py` turns each photo into a 72 px portrait (same size, same eye line, same background).
 - Puzzles: `src/lib/git.ts` is the rules, `src/story/puzzles.ts` the screen, `tests/git.test.ts` the proof. The arcade opens only from its button or its door, as a dialog; pressing a machine picks its puzzle.
+- A secret: three presses on the lit books in the old tree open the admin password window (`src/scripts/books.ts`). The server still checks the password.
 - Paused when the tab is hidden. Reduced motion, no WebGL2 or no JS: the plain page on a gradient, complete.
 
 ## Slow devices
@@ -90,7 +94,9 @@ device that keeps up, and the step is remembered for the visit.
 memory. She, the raven, brings five memory blocks home. Opens when the five quests on the main page are done.
 - Letters are damage. Pixels are what is healthy or repaired.
 - One step at a time: an arrow and a column of light always show where to go. Q turns the world over, 180 degrees.
-- She can save the fox or the wolf. The saved one walks with her, the other burns into letters.
+- She frees the fox in the city and the wolf in the valley. Each walks with her in its own world, only after it is free.
+- The home page opens story mode over itself, so its sound may start at once. First the raven in the street, then the film.
+- Nothing is saved until Save in the menu is pressed. Phones are asked to turn sideways.
 - People set the size of everything: she is 69 px high, others 57. Doors are 73 to 76 px, a floor is 46, a street lamp 104. Make the building bigger, not only its door.
 - `film.ts` is the shot list of the film and `film.json` what is said. `node scripts/film.mjs` films it frame by frame into `public/video/film.mp4`.
 - `scripts/voices.py` speaks the lines and `scripts/score.py` plays the score from recorded instruments and real footsteps.

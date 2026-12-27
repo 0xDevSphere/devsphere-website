@@ -36,7 +36,7 @@ const came = location.hash,
       return false; // storage blocked: only the way through the home page
     }
   },
-  unlocked = came.startsWith("#film") || has("devsphere-story") || has("devsphere-city");
+  unlocked = came === "#film" || came === "#loud" || has("devsphere-story") || has("devsphere-save");
 for (const e of document.querySelectorAll<HTMLElement>("[data-film]")) e.hidden = !unlocked;
 $("[data-locked]").hidden = unlocked;
 
@@ -81,6 +81,7 @@ for (const s of document.querySelectorAll<HTMLSelectElement>("[data-dress]")) {
 $("[data-open=map]").addEventListener("click", () => mark(), true);
 const mark = () => {
   const s = game?.state();
+  if (s?.unsaved) $("[data-keep]").textContent = "Save";
   for (const b of document.querySelectorAll<HTMLElement>("[data-go]"))
     b.toggleAttribute("data-done", !!s && (b.dataset.go === "pier" ? s.ended : s.done.includes(b.dataset.go!)));
 };
@@ -89,17 +90,52 @@ const map = $<HTMLDialogElement>("#map");
 const root = document.documentElement,
   film = $<HTMLVideoElement>("#film");
 let seen = false;
-const play = () => film.play().catch(() => {}); // a browser may want a press first: then the Play button stays
-const watch = (loud: boolean) => {
+const play = () => {
+  if (film.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) film.load(); // it could not be fetched before: ask again
+  return film.play().catch(() => {}); // a browser may want a press first: then the Play button stays
+};
+/** The large film cannot be shown here: the small one goes on from the same second. */
+const smaller = () => {
+  if (film.hasAttribute("src")) return;
+  const at = film.currentTime;
+  film.src = "/video/film-small.mp4";
+  film.currentTime = at;
+  if (root.hasAttribute("data-watch")) play();
+};
+film.addEventListener(
+  "error",
+  (e) => (e.target === film || !(e.target as Element).nextElementSibling) && smaller(),
+  true,
+);
+
+// a phone is held sideways here
+const upright = matchMedia("(orientation: portrait) and (pointer: coarse)"),
+  held = () => upright.matches && !root.hasAttribute("data-tall"),
+  turnable = document.fullscreenEnabled && "lock" in screen.orientation; // not on an iPhone
+$("[data-wide]").hidden = !turnable;
+$("[data-wide]").onclick = async () => {
+  try {
+    await root.requestFullscreen();
+    await (screen.orientation as ScreenOrientation & { lock(way: string): Promise<void> }).lock("landscape");
+  } catch {} // then the visitor turns it
+};
+$("[data-tall]").onclick = () => {
+  root.setAttribute("data-tall", "");
+  if (root.hasAttribute("data-watch")) play();
+};
+upright.onchange = () => {
+  if (root.hasAttribute("data-watch")) held() ? film.pause() : play();
+};
+const watch = () => {
   map.close();
   talk.close();
-  sound.set(loud);
+  sound.set(true);
   sound.mood({});
   root.setAttribute("data-watch", "");
-  film.muted = !loud;
-  hear.textContent = loud ? "Mute" : "Turn sound on";
+  film.muted = false;
+  hear.textContent = "Mute";
   film.currentTime = 0;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) play();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !held()) play();
 };
 const leave = () => {
   if (!root.hasAttribute("data-watch")) return;
@@ -113,6 +149,8 @@ film.onended = $("[data-leave]").onclick = leave;
 film.onclick = () => (film.paused ? play() : film.pause());
 $("[data-roll]").onclick = play;
 film.ontimeupdate = () => {
+  const seen = film.getVideoPlaybackQuality();
+  if (seen.totalVideoFrames > 120 && seen.droppedVideoFrames > seen.totalVideoFrames * 0.15) smaller(); // too much for this computer
   const l = line(film.currentTime),
     p = $(".caption"),
     now = l?.text ?? "";
@@ -127,7 +165,7 @@ hear.onclick = (e) => {
   film.muted = !film.muted;
   sound.set(!film.muted);
 };
-for (const b of document.querySelectorAll<HTMLElement>("[data-film]")) b.onclick = () => watch(!b.dataset.film);
+for (const b of document.querySelectorAll<HTMLElement>("[data-film]")) b.onclick = watch;
 addEventListener(
   "keydown",
   (e) => {
@@ -141,12 +179,14 @@ addEventListener(
   true,
 );
 const arrive = (hash: string) => {
-  if (!hash.startsWith("#film")) return;
+  if (hash === "#loud") sound.set(true); // pressed on the home page
+  if (hash !== "#film") return;
   history.replaceState(null, "", location.pathname + location.search);
-  watch(hash === "#film");
+  watch();
 };
 addEventListener("hashchange", () => arrive(location.hash));
 arrive(came);
+if (window !== parent) for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="/"]')) a.target = "_top"; // opened over the home page
 const hint = $(".act");
 startCity($<HTMLCanvasElement>("#city"), facts, {
   talk,
@@ -188,6 +228,8 @@ startCity($<HTMLCanvasElement>("#city"), facts, {
     g.skip();
   };
   $("[data-again]").onclick = g.again;
+  $("[data-keep]").onclick = (e) =>
+    ((e.currentTarget as HTMLElement).textContent = g.save() ? "Saved" : "This browser does not keep saves");
   for (const b of document.querySelectorAll<HTMLElement>("[data-go]"))
     b.onclick = () => {
       map.close();

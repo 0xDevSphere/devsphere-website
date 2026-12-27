@@ -690,3 +690,75 @@ html:not([data-free], [data-other]) .thumbs [data-turn] {
     bottom: 4dvh;
   }
 }
+/* a phone held upright is asked to turn */
+.upright {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  font: 400 40px/1 var(--pixel);
+  color: #fbf4e6;
+  background: #0d0b15;
+}
+.upright .linkish {
+  min-height: 44px;
+  font: 400 26px/1 var(--pixel);
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  html:is([data-mode="play"], [data-watch]):not([data-tall]) .upright {
+    display: grid;
+  }
+}
+/* a phone held sideways: every bar is lower, so the street stays in sight */
+@media (max-height: 480px) and (orientation: landscape) {
+  html:has(#city) header {
+    padding-block: 6px;
+  }
+  html:has(#city) header img {
+    width: 34px;
+    height: 34px;
+  }
+  .goal {
+    top: 6px;
+    max-width: calc(100vw - 400px);
+    padding: 6px 16px 9px;
+    font-size: 22px;
+  }
+  .place {
+    top: 84px;
+  }
+  .talk {
+    min-height: 104px;
+    padding-block: 12px calc(12px + env(safe-area-inset-bottom));
+    font-size: 24px;
+  }
+  .talk [data-text] {
+    margin-top: 4px;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  .talk [data-picks] {
+    margin-top: 4px;
+  }
+  .front {
+    padding-block: 40px 14px;
+  }
+  .front h1 {
+    font-size: 34px;
+  }
+  .front h1 + p {
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+  .front .acts {
+    margin-top: 10px;
+  }
+  .thumbs {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}

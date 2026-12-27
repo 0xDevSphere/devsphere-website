@@ -193,7 +193,7 @@ if (stills) {
     "ffmpeg",
     ["-v", "error", "-y", "-i", raw, "-i", "public/sounds/story/film.m4a", "-t", String(END), "-vf", look]
       .concat("-c:v libx264 -preset medium -tune animation -g 120 -c:a copy -movflags +faststart -crf".split(" "))
-      .concat(process.env.CRF ?? "26", `${out}/film.mp4`),
+      .concat(process.env.CRF ?? "28", `${out}/film.mp4`),
   );
   // a lighter copy for phones and tablets
   execFileSync(

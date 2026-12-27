@@ -94,7 +94,7 @@ void main(){ ivec2 q=ivec2(gl_FragCoord.xy); vec2 p=vec2(gl_FragCoord.x,uArt.y-g
 
 /** The last pass: copies the scene to the screen. Inside uRing (the raven's light) it prints the letters the scene is made of. */
 export const LETTERS = `#version 300 es
-precision highp float; out vec4 o; uniform sampler2D sScene,sFit,sFace; uniform vec2 uSize,uOut,uCell; uniform vec3 uRing; uniform float uNight; uniform ivec2 uCount; uniform vec4 uShade[4]; uniform vec3 uVeil; uniform float uBar; uniform int uN; // uCount: marks, letters
+precision highp float; out vec4 o; uniform sampler2D sScene,sFit,sFace; uniform vec2 uSize,uOut,uCell; uniform vec3 uRing; uniform float uNight; uniform ivec2 uCount; uniform vec4 uShade[4]; uniform float uEnd[4]; uniform vec3 uVeil[3]; uniform float uBar,uHor; uniform int uN; // uCount: marks, letters
 float bayer(vec2 p){ ivec2 i=ivec2(p)&3; int v=i.x^i.y; return (float(((v&1)<<3)|((i.y&1)<<2)|(v&2)|((i.y&2)>>1))+.5)/16.; }
 vec3 px(vec2 p){ ivec2 i=clamp(ivec2(p),ivec2(0),ivec2(uSize)-1); return texelFetch(sScene,ivec2(i.x,int(uSize.y)-1-i.y),0).rgb; }
 vec3 scene(vec2 p){ vec4 c4=texelFetch(sScene,ivec2(int(p.x),int(uSize.y)-1-int(p.y)),0); vec3 c=c4.rgb;
@@ -106,7 +106,8 @@ vec3 scene(vec2 p){ vec4 c4=texelFetch(sScene,ivec2(int(p.x),int(uSize.y)-1-int(
   else n=uCount.x+int(cell.x+cell.y*37.+8600.)%uCount.y; // an even patch spells out Git words
   float ink=texture(sFace,vec2((float(n)+fract(p.x/uCell.x))/float(uCount.x+uCount.y),fract(p.y/uCell.y))).a;
   return uNight>.5?mix(c*.5,min(sum*1.45+.1,1.),ink):mix(c,sum*vec3(.42,.46,.62),ink*.85); }
-// Words stand in the scene without a box. On their side the night (by day: the mist) is thicker, in whole steps. uShade: where it begins, which way it grows (0: down), how soft, how strong
+// Words stand in the scene without a box: behind them is nothing but clear sky, in the colours of the hour. uShade: where it begins, which way it grows (0: down), how soft, how strong; uEnd: where the valley comes back below
 void main(){ vec2 p=vec2(gl_FragCoord.x,uOut.y-gl_FragCoord.y)/uOut*uSize; float v=smoothstep(46.,0.,p.y)*uBar;
-  for(int i=0;i<uN;i++){ vec4 r=uShade[i]; float d=r.y==0.?p.y-r.x:(p.x-r.x)*r.y; v=max(v,smoothstep(-r.z,0.,d)*r.w); }
-  o=vec4(mix(scene(p),uVeil,floor(v*20.+bayer(floor(p)))/20.),1); }`;
+  for(int i=0;i<uN;i++){ vec4 r=uShade[i]; float d=r.y==0.?p.y-r.x:(p.x-r.x)*r.y; v=max(v,smoothstep(-r.z,0.,d)*r.w*smoothstep(uEnd[i]+34.,uEnd[i],p.y)); }
+  float k=floor(clamp(p.y/uHor,0.,1.)*18.+bayer(floor(p)))/18.; vec3 sky=k<.55?mix(uVeil[0],uVeil[1],k/.55):mix(uVeil[1],uVeil[2],(k-.55)/.45);
+  o=vec4(mix(scene(p),sky,floor(v*20.+bayer(floor(p)))/20.),1); }`;

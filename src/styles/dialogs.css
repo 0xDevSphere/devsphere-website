@@ -66,3 +66,27 @@ dialog .body ol {
   list-style: decimal;
   padding-left: 22px;
 }
+
+/* the password window behind the books */
+#keyhole {
+  width: min(420px, calc(100vw - 28px));
+}
+#keyhole .body {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 24px;
+}
+#keyhole .body > * {
+  margin-bottom: 0;
+}
+#keyhole label {
+  font-weight: 700;
+}
+#keyhole input {
+  min-height: 48px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+}

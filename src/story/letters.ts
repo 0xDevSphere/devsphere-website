@@ -57,8 +57,8 @@ export const SHAPES: Record<string, string> = {
   "&": "cik8lid",
 };
 
-/** Shade behind words, in art px: where it is full, which way it grows (-1 left, 1 right, 0 down), how soft its edge is, how strong it is. */
-export type Shade = [edge: number, way: number, soft: number, strong: number];
+/** Clear sky behind words, in art px: where it is full, which way it grows (-1 left, 1 right, 0 down), how soft its edge is, how strong it is, and where it ends below. */
+export type Shade = [edge: number, way: number, soft: number, strong: number, end: number];
 
 /** The characters in a row, and for each pattern of light in a 2 x 3 cell (four levels each) the mark whose ink is nearest. */
 export function measure(cell: number, words = WORDS) {
@@ -133,7 +133,8 @@ export function startLetters(
       cell: number,
       night: number,
       shades: Shade[],
-      veil: number[],
+      sky: number[], // three colours from the top down to the horizon
+      horizon: number,
       bar: number,
     ) {
       const { width, height } = gl.canvas;
@@ -156,10 +157,21 @@ export function startLetters(
       });
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, from.done);
-      gl.uniform3fv(P.u("uVeil"), veil);
+      gl.uniform3fv(P.u("uVeil"), sky);
+      gl.uniform1f(P.u("uHor"), horizon);
       gl.uniform1f(P.u("uBar"), bar);
       gl.uniform1i(P.u("uN"), Math.min(4, shades.length));
-      if (shades.length) gl.uniform4fv(P.u("uShade"), shades.slice(0, 4).flat());
+      if (shades.length) {
+        const s = shades.slice(0, 4);
+        gl.uniform4fv(
+          P.u("uShade"),
+          s.flatMap((q) => q.slice(0, 4)),
+        );
+        gl.uniform1fv(
+          P.u("uEnd"),
+          s.map((q) => q[4]),
+        );
+      }
       gl.uniform4f(P.u("uRect"), 0, 0, w, h);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.bindTexture(gl.TEXTURE_2D, null);

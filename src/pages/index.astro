@@ -18,7 +18,7 @@ import Voices from "../components/sections/Voices.astro";
 import Partners from "../components/sections/Partners.astro";
 import Faq from "../components/sections/Faq.astro";
 import Join from "../components/sections/Join.astro";
-import { publicSite } from "../lib/store";
+import { keep, publicSite } from "../lib/store";
 import { spans } from "../lib/schema";
 import { homeFacts } from "../lib/seo";
 import Facts from "../components/seo/Facts.astro";
@@ -26,12 +26,9 @@ import Facts from "../components/seo/Facts.astro";
 export const prerender = false; // events, team and notice come from the admin panel
 
 const { live, sure } = await publicSite();
-// browsers ask every time; Vercel may answer from its copy (see forget() in lib/store.ts). Never keep a page made while the store was down.
+// browsers ask every time; the host may answer from its copy (see forget() in lib/store.ts). Never keep a page made while the store was down.
 Astro.response.headers.set("Cache-Control", "no-cache");
-if (sure) {
-  Astro.response.headers.set("Vercel-CDN-Cache-Control", "public, max-age=60, stale-while-revalidate=3600");
-  Astro.response.headers.set("Vercel-Cache-Tag", "home");
-}
+if (sure) for (const [name, value] of Object.entries(keep)) Astro.response.headers.set(name, value);
 const feasts = spans(live.festivals);
 const data = JSON.stringify({ events: live.events, notice: live.notice, feasts }).replaceAll("<", "\\u003c");
 ---

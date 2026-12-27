@@ -50,11 +50,12 @@ header.top > * {
   color: var(--teal);
 }
 .tools-top .join {
-  background: #e2b23c;
-  color: #28325a;
+  color: var(--paper);
+  background: var(--ink);
 }
 .tools-top .join:hover {
-  background: #f3cd6b;
+  color: #28325a;
+  background: #f0c04f;
 }
 .clock,
 .menu {
@@ -166,6 +167,7 @@ header.top > * {
 }
 .quests > summary {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 9px;
   min-height: 50px;
@@ -273,6 +275,11 @@ header.top > * {
 }
 .menu nav a + a {
   border-top: 2px solid var(--line);
+}
+@media (max-width: 1400px) {
+  .nav a {
+    padding-inline: 9px;
+  }
 }
 @media (max-width: 1180px) {
   .nav {

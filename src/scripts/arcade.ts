@@ -4,6 +4,7 @@ import { startPuzzles } from "../story/puzzles";
 import { startSound } from "../story/sound";
 import { open } from "./dialogs";
 import { quest } from "./quests";
+import { books } from "./books";
 
 const sound = startSound(() => window.__story?.place(), [...document.querySelectorAll<HTMLElement>("[data-sound]")]);
 window.__sound = sound;
@@ -46,7 +47,9 @@ const spot = (e: MouseEvent) => {
         }
       : s.doorAt(x, y)
         ? () => open("arcade")
-        : null;
+        : s.booksAt(x, y)
+          ? books
+          : null;
 };
 document.addEventListener("click", (e) => {
   if ((e.target as Element).closest('.say[data-say="raven"]')) window.__story?.next();
@@ -55,7 +58,8 @@ document.addEventListener("click", (e) => {
 document.addEventListener(
   "pointermove",
   (e) => {
-    root.style.cursor = spot(e) ? "pointer" : "";
+    const f = spot(e);
+    root.style.cursor = f && f !== books ? "pointer" : ""; // the books keep their secret
   },
   { passive: true },
 );

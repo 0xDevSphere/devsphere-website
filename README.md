@@ -24,8 +24,8 @@ The valley follows the visitor's clock and calendar. On the welcome screen anyon
 
 [![The raven becomes a girl with a lantern in a city that has turned into letters](docs/media/story.png)](public/video/film.mp4)
 
-Finish the five small quests on the page (the flag at the top) and a second world opens at `/city`. It starts with a 39 second film with voices and a recorded
-score. Then you play.
+Finish the five small quests on the page (the flag at the top) and a second world opens at `/city`, over the page. The raven waits in the street; press *Enter story mode* and a
+39 second film plays with voices and a recorded score. Then you play.
 
 **The Last Backup.** The whole world runs on one machine. Somebody gave an unsigned program full access, and it wrote over the city's memory. Everything it
 touched turned into letters. You are the raven: walk the streets, turn the world over to its backup, and bring five blocks of memory home.
@@ -33,9 +33,9 @@ touched turned into letters. You are the raven: walk the streets, turn the world
 | | |
 |---|---|
 | ![The repaired city at night with the fox beside her](docs/media/city.png) | ![The backup: the same place as a snowy valley](docs/media/valley.png) |
-| Walk with WASD, the arrow keys or a click. `E` acts, `Q` turns the world over, `Space` flies. | Save the fox or the wolf. The one you save walks with you. |
+| Walk with WASD, the arrow keys or a click. `E` acts, `Q` turns the world over, `Space` flies. | The fox is lost in the city, the wolf in the valley. Free them, and each walks with you in its own world. |
 
-Progress is kept in the browser. To play without the quests, open `/city` yourself; `/city#film` starts with the film.
+Nothing is saved by itself: press **Save** in the menu, or the story starts from the beginning next time. Phones are held sideways. To play without the quests, open `/city` yourself; `/city#film` starts with the film.
 
 ## Inside
 
@@ -46,7 +46,7 @@ Progress is kept in the browser. To play without the quests, open `/city` yourse
 
 - An events calendar and a notice that flies under the balloon.
 - Team portraits as pixel art.
-- No boxes: words stand in the scene, and the night or the mist grows thicker behind them.
+- No boxes: words stand in clear sky, and the valley comes back below them.
 - Slow devices get an easier picture by themselves.
 - Ambient sound that changes with the hour, season and place. Muted until you turn it on.
 - Works without motion, without WebGL and with the keyboard alone.
@@ -79,9 +79,10 @@ To see a certain moment, add it to the address: `?hour=21&season=autumn&festival
 | `node scripts/film.mjs` | Records the film again (Chrome and ffmpeg). Needs the site running |
 | `pnpm test:admin` | Signs in to the local admin panel, edits, and puts everything back. Needs the site running |
 
-Vercel builds every push: the production branch goes live, other branches get a preview address. If the Git rules or the build fail, nothing is published.
+The site runs on two hosts from the same code. **Cloudflare** builds every push to `main` of this repository and shows it at the address above;
+it takes no file over 25 MiB, so keep the film below that. **Vercel** is for the club's own address. What differs is in `src/lib/host/`. If the Git rules or the build fail, nothing is published.
 The browser tests run on GitHub at the same time ([Checks](.github/workflows/check.yml)); they report a problem but do not hold back
-Vercel. The admin panel needs a password and a database in Vercel: see [CMS.md](CMS.md).
+the hosts. The admin panel needs a password and a place for its data: see [CMS.md](CMS.md).
 
 ## Change what it says
 
@@ -109,7 +110,7 @@ the file, list it in `src/pages/index.astro`, and give it a place in `build()` i
 | `docs/` | Requirements: [PRD.md](docs/PRD.md), [Word](docs/DevSphere-PRD.docx), [PDF](docs/DevSphere-PRD.pdf). Edit the first; `uv run --with python-docx scripts/prd.py` makes the other two |
 | [DESIGN.md](DESIGN.md) | Colours, type and the rules of the world |
 
-Built with Astro on Vercel. Sounds, music and voices: [credits](public/sounds/CREDITS.md). Fonts: Jersey 10 and Familjen Grotesk (SIL OFL).
+Built with Astro, on Cloudflare and Vercel. Sounds, music and voices: [credits](public/sounds/CREDITS.md). Fonts: Jersey 10 and Familjen Grotesk (SIL OFL).
 
 ## Licence
 

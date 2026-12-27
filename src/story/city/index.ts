@@ -70,7 +70,7 @@ type Thing = {
 type Spot = { side?: number; x: number; y: number; name: string; step?: Step; off?(): boolean; run(): void };
 type Step = "workshops" | "choice" | "archive" | "oak" | "arcade" | "crew" | "pier";
 
-const KEY = "devsphere-city",
+const KEY = "devsphere-save", // written only by Save in the menu
   // three streets, one behind the other; this is where the fronts of each stand
   ROW = [0, 330, 640],
   DEEP = 104, // how deep a street is
@@ -99,7 +99,8 @@ const KEY = "devsphere-city",
   },
   RIFTS = [648], // where Main Street is gone until the workshops are repaired
   LYING: Record<Beast, [number, number]> = { fox: [1120, 58], wolf: [1226, 80] },
-  BURN = 3.6, // seconds
+  HEAL = 2, // seconds until a freed animal stands up
+  LIVES: Beast[] = ["fox", "wolf"], // the fox in the city, the wolf in the valley
   FLOOR: Record<Step, number> = { workshops: 0, choice: 0, archive: 0, oak: 1, arcade: 1, crew: 2, pier: 2 }, // streets open one after the other
   ORDER = ["hash", "sign", "send", "verify"];
 export const PLACES: [string, string, number, number][] = [
@@ -141,28 +142,34 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   const { talk } = ui;
 
   // ---------------------------------------------------------------- what has been done
-  let saved: { done: string[]; end: boolean; pal: Beast | "" } = { done: [], end: false, pal: "" };
+  let saved: { done: string[]; end: boolean; pals: Beast[] } = { done: [], end: false, pals: [] };
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (v && Array.isArray(v.done))
       saved = {
         done: Object.keys(ZONES).filter((k) => v.done.includes(k)),
         end: v.end === true,
-        pal: v.pal === "fox" || v.pal === "wolf" ? v.pal : "",
+        pals: LIVES.filter((k) => v.end === true || (Array.isArray(v.pals) && v.pals.includes(k))),
       };
   } catch {} // storage blocked or broken: a new game
   const done = new Set(saved.done);
   let ended = saved.end,
-    pal = saved.pal; // who walks with her
+    unsaved = false;
+  const pals = new Set<Beast>(saved.pals); // who is free, and walks with her in its own world
   /** The part of the story she is in. */
   const step = (): Step => {
     const k = Object.keys(ZONES).find((z) => !done.has(z)) as Step | undefined;
-    return !k ? "pier" : k === "archive" && !pal ? "choice" : k;
+    return !k ? "pier" : k === "archive" && pals.size < 2 ? "choice" : k;
   };
+  /** Only when she asks for it. False if this browser keeps nothing. */
   const save = () => {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ done: [...done], end: ended, pal }));
-    } catch {}
+      localStorage.setItem(KEY, JSON.stringify({ done: [...done], end: ended, pals: [...pals] }));
+      unsaved = false;
+      return true;
+    } catch {
+      return false;
+    }
   };
 
   // ---------------------------------------------------------------- the map
@@ -540,24 +547,26 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     near: Spot | null = null,
     trodden = 0, // which recorded step was last
     cheer = 0;
-  // who lies in the street, and who came along
+  // the animal of the world she is in
   const mate = { x: HOME.x - 40, y: HOME.y, vx: 0, vy: 0, face: 1, stride: 0, idle: 0 };
-  let burnt = -99; // when the other one began to fall apart
+  let freed = -99; // when the last one was freed
   const save1 = (k: Beast) => {
-    pal = k;
-    burnt = S.clock;
+    pals.add(k);
+    freed = S.clock;
     [mate.x, mate.y] = LYING[k];
+    mate.vx = mate.vy = 0;
     flash = 1;
-    save();
-    ui.cue("lost");
+    unsaved = true;
+    ui.cue("restore");
   };
   for (const k of ["fox", "wolf"] as const)
     spots.push({
-      side: 0,
+      side: LIVES.indexOf(k),
       step: "choice",
       x: LYING[k][0],
       y: LYING[k][1] + 6,
-      name: `Save the ${k}`,
+      name: `Free the ${k}`,
+      off: () => pals.has(k),
       run: () => save1(k),
     });
   signs.forEach((s, i) =>
@@ -619,7 +628,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     if (done.has(z)) return;
     done.add(z);
     heal.set(z, 1);
-    save();
+    unsaved = true;
     ui.cue("restore");
     cheer = 4;
     shake = 0.5;
@@ -660,6 +669,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     root.dataset.side = side ? "valley" : "city";
     where = -1;
     near = null;
+    [mate.x, mate.y, mate.vx, mate.vy] = [me.x - me.face * 34, me.y, 0, 0]; // the other one was waiting here
     // nobody lands inside a wall
     if (!me.fly) for (let l = 0; l < 160 && !free(me.x, me.y); l += 4) me.x += (l / 4) % 2 ? l : -l;
     if (still) S.turn = 0;
@@ -749,8 +759,12 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       [to] = nodes;
       need = +(me.x > RIFTS[0] - (side ? 26 : 0));
       if (need) text = T.GOAL.workshops.past;
-    } else if (id === "choice") to = { x: (LYING.fox[0] + LYING.wolf[0]) / 2, y: 70 };
-    else if (id === "archive") {
+    } else if (id === "choice") {
+      const k = LIVES.find((q, i) => !pals.has(q) && (i === side || pals.has(LIVES[side])))!;
+      need = LIVES.indexOf(k);
+      to = { x: LYING[k][0], y: LYING[k][1] + 6 };
+      if (need) text = T.GOAL.choice.wolf;
+    } else if (id === "archive") {
       to = nodes[1];
       need = nodes[1 + side].got ? 1 - side : side;
     } else if (id === "oak") {
@@ -789,7 +803,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   };
   /** The companion runs ahead and waits, so there is always someone to follow. */
   const lead = (dt: number) => {
-    if (!pal || S.clock - burnt < BURN || mode === "film" || mode === "title") return;
+    if (!pals.has(LIVES[side]) || S.clock - freed < HEAL || mode === "film" || mode === "title") return;
     const g = todo && !todo.turn ? route(todo.to) : null,
       d = g ? Math.hypot(g.x - me.x, g.y - me.y) : 0,
       u = g ? Math.min(1, 84 / Math.max(d, 1)) : 0,
@@ -840,7 +854,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     ruin = 20;
     cheer = 9;
     shake = 1;
-    save();
+    unsaved = true;
     ui.cue("restore");
     talk.say(T.END, true, () => {
       mode = "play";
@@ -876,7 +890,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     for (const [z, r] of heal) heal.set(z, r + (ZONES[z][2] - r) * Math.min(1, dt * 1.6));
 
     // she changes, walks and flies
-    const scene = S.clock - burnt < BURN,
+    const scene = S.clock - freed < HEAL,
       playing = mode === "play" && !scene && !talk.busy && !S.turn && !document.querySelector("dialog[open]");
     if (mode === "play") {
       if (me.fly) me.goal = 0;
@@ -918,7 +932,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     const air = me.form < 0.5,
       landing = !me.fly && me.up > 0,
       over = landing && !free(me.x, me.y),
-      pace = air ? (auto ? 420 : 250) : me.form === 1 ? (keys.has("shift") ? 165 : 118) : 40;
+      pace = air ? (auto ? 420 : 250) : me.form === 1 ? (keys.has("shift") ? 165 : 112) : 40;
     if (over && Math.hypot(dx, dy) < 0.2) {
       dx = me.face * 0.2; // a roof: glide on to the street
       dy = 0.6;
@@ -944,16 +958,15 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
     if (Math.abs(me.vx) > 8) me.face = Math.sign(me.vx);
     if (v > 8) me.dir = Math.abs(me.vx) > Math.abs(me.vy) * 0.8 ? "side" : me.vy > 0 ? "down" : "up";
     const trod = Math.floor(me.stride * 2);
-    me.stride = (me.stride + (v * dt) / (v > 140 ? 62 : 44)) % 1;
+    me.stride = (me.stride + (v * dt) / (v > 140 ? 100 : 72)) % 1; // three steps a second, as people walk
     if (mode === "film") show(dt);
     else if (me.form === 1 && v > 8 && Math.floor(me.stride * 2) !== trod) {
-      // left and right by turns, one of three takes each, never the same twice running
-      trodden += 1 + 2 * (1 + Math.floor(Math.random() * 2));
-      const foot = (trodden % 6) as 0 | 1 | 2 | 3 | 4 | 5;
+      // one of eight takes, never the same twice running; one foot falls a little lighter than the other
+      trodden = (trodden + 1 + Math.floor(Math.random() * 7)) % 8;
       ui.cue(
-        `${side ? "snow" : "stone"}${foot}`,
-        (v > 140 ? 0.95 : 0.65) + Math.random() * 0.2,
-        0.94 + Math.random() * 0.12,
+        `${side ? "snow" : "stone"}${trodden as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7}`,
+        (v > 140 ? 0.95 : 0.7) * (me.stride < 0.5 ? 1 : 0.8) + Math.random() * 0.12,
+        0.95 + Math.random() * 0.1,
       );
     }
     ui.mood(
@@ -967,7 +980,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
           },
     );
 
-    if (scene) me.face = pal === "fox" ? 1 : -1; // she has to look at the other one
+    if (scene) me.face = Math.sign(LYING[LIVES[side]][0] - me.x) || 1;
     lead(dt);
     // people go on with their lives where the city is whole
     for (const f of folk) {
@@ -1008,23 +1021,18 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       near = null;
       return ui.goal(null);
     }
-    if (burnt > 0 && !said.has("saved")) {
-      said.add("saved");
-      talk.say(T.SAVED[pal as Beast], true);
+    if (freed > 0) {
+      freed = -99;
+      talk.say(T.SAVED[LIVES[side]](pals.size === 2), true);
     }
     // each place is introduced once, when its turn has come
     const now = step(),
-      home1 = now === "choice" ? [1170, 70] : ZONES[now];
-    if (
-      home1 &&
-      !side &&
-      !S.turn &&
-      !said.has(now) &&
-      !talk.open &&
-      Math.hypot(me.x - home1[0], me.y - home1[1]) < 330
-    ) {
-      said.add(now);
-      talk.say([T.INTRO[now]], true);
+      own = LIVES[side],
+      word = now === "choice" ? own : now,
+      home1 = now !== "choice" ? !side && ZONES[now] : !pals.has(own) && LYING[own];
+    if (home1 && !S.turn && !said.has(word) && !talk.open && Math.hypot(me.x - home1[0], me.y - home1[1]) < 330) {
+      said.add(word);
+      talk.say([T.INTRO[word]], true);
     }
     const reach = (x: number, y: number) => Math.hypot(me.x - x, me.y - y) < 28 && me.up < 84;
     for (const n of nodes)
@@ -1397,39 +1405,28 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
         }
     }
 
-    // the fox and the wolf
-    if (!side && !ended && done.has("workshops") && (step() === "choice" || clock - burnt < BURN + 0.2))
-      for (const k of ["fox", "wolf"] as const) {
-        const [x, y, d] = feet(...LYING[k]),
-          f = Math.floor(clock * 2) % 8,
-          gone = clock - burnt < BURN + 0.2,
-          safe = gone && pal === k,
-          // letters gnaw at both; when one is saved they take the other
-          u = safe
-            ? Math.max(0, 0.24 - (clock - burnt) * 0.12)
-            : gone
-              ? 0.24 + ((clock - burnt) / BURN) * 0.76
-              : 0.21 + 0.03 * Math.sin(clock * 3 + (k === "fox" ? 0 : 2)),
-          n = Math.round(u * 50) / 50,
-          t = S.cached(`b${k}${n}|${f > 3}`, () => burn(beast(k, "lie", f), n, k === "fox" ? 3 : 8));
-        if (d > -0.5 && d < 0.6 && n < 1) {
-          warm.push([x, y - 12, gone && !safe ? 80 : 46, gone && !safe ? 1.2 : 0.8]);
-          add(LYING[k][1], () =>
-            S.draw(t, x - BOX.cx, y - BOX.foot - RISE, {
-              on: gone && !safe ? 1 : 0.4,
-              rim: 0,
-              bright: 1.15,
-              flip: k === "wolf",
-            }),
-          );
-        }
+    // the fox in the city and the wolf in the valley, until they are freed; the letters gnaw at them
+    const own = LIVES[side],
+      rising = pals.has(own) && clock - freed < HEAL;
+    if (!gone && !ended && done.has("workshops") && (rising || (step() === "choice" && !pals.has(own)))) {
+      const [x, y, d] = feet(...LYING[own]),
+        f = Math.floor(clock * 2) % 8,
+        u = rising ? Math.max(0, 0.24 * (1 - (clock - freed) / HEAL)) : 0.21 + 0.03 * Math.sin(clock * 3),
+        n = Math.round(u * 50) / 50,
+        t = S.cached(`b${own}${n}|${f > 3}`, () => burn(beast(own, "lie", f), n, own === "fox" ? 3 : 8));
+      if (d > -0.5 && d < 0.6) {
+        warm.push([x, y - 12, 46, 0.8]);
+        add(LYING[own][1], () =>
+          S.draw(t, x - BOX.cx, y - BOX.foot - RISE, { on: 0.4, rim: 0, bright: 1.15, flip: own === "wolf" }),
+        );
       }
-    if (pal && clock - burnt >= BURN && mode !== "film" && !title) {
+    }
+    if (pals.has(own) && clock - freed >= HEAL && !gone) {
       const [x, y, d] = feet(mate.x, mate.y),
         w = Math.hypot(mate.vx, mate.vy),
         pose = w > 14 ? "run" : mate.idle > 0.9 ? "sit" : "stand",
         f = pose === "run" ? Math.floor(mate.stride * 8) : Math.floor(clock * 3) % 8,
-        t = S.cached(`m${pal}${pose}${f}`, () => beast(pal as Beast, pose, f));
+        t = S.cached(`m${own}${pose}${f}`, () => beast(own, pose, f));
       if (d > -0.5 && d < 1.3)
         add(mate.y, () =>
           S.draw(t, x - (mate.face < 0 ? BOX.w - BOX.cx : BOX.cx), y - BOX.foot, {
@@ -1568,9 +1565,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
             c(HOME.x, HOME.y, home),
             ...[...heal].map(([z, r]) => c(ZONES[z][0], ZONES[z][1], r)),
             done.size === 5 ? c(newbie.x, newbie.y, 60) : [0, 0, -999],
-            ...(step() === "choice" || clock - burnt < BURN
-              ? (["fox", "wolf"] as const).map((k) => c(...LYING[k], 46))
-              : []),
+            ...(step() === "choice" ? [c(...LYING.fox, 46)] : []),
           ],
       top = at(2277, ROW[2] + 10);
     if (side) soul[2] *= 0.25; // daylight
@@ -1700,7 +1695,8 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
         done.add(z);
         heal.set(z, 1);
       }
-      ended = true;
+      LIVES.forEach((k) => pals.add(k));
+      ended = unsaved = true;
       mode = "play";
       root.dataset.free = "";
       root.dataset.mode = "play";
@@ -1708,8 +1704,8 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       me.goal = 1;
       home = 190;
       talk.close();
-      save();
     },
+    save,
     again() {
       localStorage.removeItem(KEY);
       location.reload();
@@ -1726,7 +1722,8 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
         text: todo.text,
         next: Object.values(route({ x: todo.to.x, y: todo.to.y })),
       },
-      pal,
+      pals: [...pals],
+      unsaved,
       mate: [Math.round(mate.x), Math.round(mate.y)],
       met: met.size,
       x: me.x,

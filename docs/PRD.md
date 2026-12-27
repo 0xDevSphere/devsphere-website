@@ -5,7 +5,7 @@
 | Product | DevSphere club website, version 2 |
 | Author | Harshul Kala, Tech Lead, DevSphere |
 | Organisation | DevSphere, RV University |
-| Document version | 2.1, 27 December 2026 |
+| Document version | 2.2, 27 December 2026 |
 | Status | For review. Not yet approved by the core team |
 | Preview | https://devsphere-web-web.kiseki-kiroku.workers.dev |
 | Source code | https://github.com/l41n-pr0t0/DevSphere-web-web |
@@ -201,8 +201,8 @@ The page is a valley crossed by a power line drawn as a Git branch. As the visit
 
 | Area | Approach |
 |---|---|
-| Hosting | Astro on Vercel, where the current club website runs. Every push to the production branch is built and published automatically |
-| Content | Events, team, notices and festival dates are held in an Upstash Redis database connected to Vercel and edited in the admin panel. Other text is kept in content files |
+| Hosting | Astro on Vercel, where the current club website runs, with a preview on Cloudflare built from the same code. Every push is built and published automatically |
+| Content | Events, team, notices and festival dates are held in an Upstash Redis database connected to Vercel (on the preview, in Cloudflare storage) and edited in the admin panel. Other text is kept in content files |
 | Scene | Drawn by code with WebGL 2, so there are no large scenery images to download. A plain page is shown if the scene cannot run |
 | Portraits | Photos are converted to 72-pixel portraits on the editor's own computer. The original is not uploaded |
 | Speed | Vercel keeps a copy of the home page for about a minute. Saving in the admin panel is designed to clear that copy at once |
@@ -264,4 +264,5 @@ The site is ready to launch when:
 | 1.3 | 26 December 2026 | Restoring earlier saves; browser tests on GitHub |
 | 2.0 | 26 December 2026 | Restructured for core team review: evidence for each requirement, launch criteria, ownership risk, decisions |
 | 2.1 | 27 December 2026 | Changes after the first core team feedback: club logo, team list, wooden boards, new phone layout, award email. Search engine support and hosting on Vercel |
+| 2.2 | 27 December 2026 | Preview on Cloudflare; story mode saves only when asked and is played sideways on phones |
 | 2.2 | 27 December 2026 | Words stand in the scene without boxes. Story mode at `/city` with a film. Easier picture for slow devices |

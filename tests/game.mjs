@@ -17,8 +17,11 @@ async function start(mine, { saved, raw, hash = "", ...o } = {}) {
   p.on("console", (m) => m.type() === "error" && faults.push(m.text()));
   if (saved || raw)
     await p.addInitScript(
-      ([k, v]) => sessionStorage.seeded || (localStorage.setItem(k, v), (sessionStorage.seeded = 1)),
-      ["devsphere-city", raw ?? JSON.stringify(saved)],
+      ([k, v]) =>
+        location.origin === "null" ||
+        sessionStorage.seeded ||
+        (localStorage.setItem(k, v), (sessionStorage.seeded = 1)),
+      ["devsphere-save", raw ?? JSON.stringify(saved)],
     );
   p.setDefaultTimeout(9000);
   await p.goto(url + hash);
@@ -66,8 +69,10 @@ const runs = {
     assert.equal(await g.p.locator("[data-locked]").isVisible(), true, "closed until the lantern is home");
     assert.equal(await g.p.locator("[data-film]").first().isVisible(), false);
     await g.p.goto("about:blank");
-    await g.p.goto(url + "#film-quiet");
-    await g.until(() => document.querySelector("#film").currentTime > 2 && window.__city);
+    await g.p.goto(url + "#film");
+    await g.until(() => window.__city);
+    if (await g.p.locator("[data-roll]").isVisible()) await g.p.click("[data-roll]"); // the address was typed: a browser wants a press
+    await g.until(() => document.querySelector("#film").currentTime > 2);
     assert.match(await g.p.locator(".caption").innerText(), /Raven[\s\S]*runs on one machine/);
     assert.deepEqual(
       await g.p.evaluate(() => [Math.round(document.querySelector("#film").duration), window.__city.state().mode]),
@@ -111,9 +116,9 @@ const runs = {
   },
   async workshops(open) {
     const g = await open({ saved: { done: [], end: true } });
-    await g.p.evaluate(() => localStorage.setItem("devsphere-city", '{"done":[],"end":false}'));
+    await g.p.evaluate(() => localStorage.setItem("devsphere-save", '{"done":[],"end":false}'));
     await g.p.goto("about:blank");
-    await g.p.goto(url + "#film-quiet");
+    await g.p.goto(url + "#film");
     await g.until(() => window.__city);
     await g.p.click("[data-leave]");
     await g.until(() => window.__city.state().mode === "play");
@@ -139,32 +144,52 @@ const runs = {
     assert.equal((await g.state()).goal.id, "choice");
   },
   async choice(open) {
-    for (const [pal, x, y] of [
-      ["fox", 1120, 66],
-      ["wolf", 1226, 88],
-    ]) {
-      const g = await open({ saved: { done: ["workshops"], end: false } });
-      await g.put(1170, 74);
+    const g = await open({ saved: { done: ["workshops"], end: false } });
+    const free = async (k, x, y, next) => {
+      await g.put(x - 60, y);
       await g.p.waitForTimeout(200);
       await g.read();
+      assert.equal((await g.state()).goal.text, `Free the ${k}`);
       await g.put(x, y);
-      await g.p.waitForFunction((k) => window.__city.state().near === `Save the ${k}`, pal);
+      await g.p.waitForFunction((k) => window.__city.state().near === `Free the ${k}`, k);
       await g.p.keyboard.press("e");
       await g.until(() => !document.querySelector(".talk").hidden);
       await g.read();
+      await g.p.waitForTimeout(1200);
       const s = await g.state();
-      assert.deepEqual([s.pal, s.goal.id], [pal, "archive"], "one is saved, for good");
-      await g.p.waitForTimeout(1600);
-      const m = (await g.state()).mate;
-      assert.ok(m[0] > x + 20, `the ${pal} runs ahead towards the archive: ${m}`);
-      await g.p.reload();
-      await g.until(() => window.__city);
-      assert.equal((await g.state()).pal, pal, "it is still there at the next visit");
-      await g.p.context().close();
-    }
+      assert.ok(Math.hypot(s.mate[0] - s.x, s.mate[1] - s.y) < 130, `the ${k} is with her: ${s.mate}`);
+      assert.equal(s.goal.id, next);
+    };
+    await free("fox", 1120, 66, "choice");
+    assert.deepEqual(
+      [(await g.state()).pals, (await g.state()).goal.turn],
+      [["fox"], true],
+      "the wolf is on the other side",
+    );
+    await g.flip();
+    await free("wolf", 1226, 88, "archive");
+    // nothing is kept until she asks for it
+    await g.p.reload();
+    await g.until(() => window.__city);
+    assert.deepEqual((await g.state()).pals, [], "no save: as before");
+    await g.p.evaluate(() => sessionStorage.setItem("seeded", 1));
+    await g.put(1120, 66);
+    await g.p.waitForTimeout(200);
+    await g.read();
+    await g.until(() => window.__city.state().near === "Free the fox");
+    await g.p.keyboard.press("e");
+    await g.until(() => !document.querySelector(".talk").hidden);
+    await g.read();
+    assert.equal((await g.state()).unsaved, true);
+    await g.p.keyboard.press("m");
+    await g.p.click("[data-keep]");
+    assert.equal(await g.p.locator("[data-keep]").innerText(), "Saved");
+    await g.p.reload();
+    await g.until(() => window.__city);
+    assert.deepEqual([(await g.state()).pals, (await g.state()).unsaved], [["fox"], false], "saved: it is still there");
   },
   async archive(open) {
-    const g = await open({ saved: { done: ["workshops"], end: false, pal: "fox" } });
+    const g = await open({ saved: { done: ["workshops"], end: false, pals: ["fox", "wolf"] } });
     await g.put(1470, 70);
     await g.p.waitForTimeout(200);
     await g.read();
@@ -184,7 +209,7 @@ const runs = {
     assert.ok((await g.state()).y > 200, "now the way down is open");
   },
   async oak(open) {
-    const g = await open({ saved: { done: ["workshops", "archive"], end: false, pal: "wolf" } });
+    const g = await open({ saved: { done: ["workshops", "archive"], end: false, pals: ["fox", "wolf"] } });
     await g.put(1190, 418);
     await g.p.waitForTimeout(200);
     await g.read();
@@ -225,7 +250,9 @@ const runs = {
     assert.notEqual(await g.p.locator("[data-text]").innerText(), "Ask me anything.");
   },
   async crew(open) {
-    const g = await open({ saved: { done: ["workshops", "archive", "oak", "arcade"], end: false, pal: "fox" } });
+    const g = await open({
+      saved: { done: ["workshops", "archive", "oak", "arcade"], end: false, pals: ["fox", "wolf"] },
+    });
     assert.deepEqual(await g.p.evaluate(() => [window.__city.state().goal?.id]), ["crew"]);
     await g.flip();
     await g.put(460, 677);
@@ -236,6 +263,7 @@ const runs = {
     await g.until(() => window.__city.state().done.includes("crew"));
     await g.read();
     await g.flip();
+    await g.p.evaluate(() => window.__city.save());
     await g.p.reload();
     await g.until(() => window.__city);
     assert.equal((await g.state()).done.length, 5);
@@ -247,7 +275,7 @@ const runs = {
     await g.read();
     await g.hold("d", 700);
     assert.ok((await g.state()).x < 1931, "the pier is closed before the last commit");
-    await g.p.evaluate((d) => localStorage.setItem("devsphere-city", JSON.stringify({ done: d, end: false })), all);
+    await g.p.evaluate((d) => localStorage.setItem("devsphere-save", JSON.stringify({ done: d, end: false })), all);
     await g.p.reload();
     await g.until(() => window.__city);
     await g.put(2320, 690);
@@ -267,7 +295,7 @@ const runs = {
     assert.equal((await g.state()).ended, true);
   },
   async arcade(open) {
-    const g = await open({ saved: { done: ["workshops", "archive", "oak"], end: false, pal: "fox" } });
+    const g = await open({ saved: { done: ["workshops", "archive", "oak"], end: false, pals: ["fox", "wolf"] } });
     await g.put(223, 362);
     await g.p.waitForTimeout(150);
     await g.read();
@@ -296,7 +324,7 @@ const runs = {
     assert.ok((await g.state()).done.includes("arcade"));
   },
   async sound(open) {
-    const g = await open({ saved: { done: ["workshops", "archive", "oak"], end: false, pal: "fox" } });
+    const g = await open({ saved: { done: ["workshops", "archive", "oak"], end: false, pals: ["fox", "wolf"] } });
     assert.equal((await g.p.evaluate(() => window.__music.state())).on, false, "quiet until asked");
     await g.p.click("[data-sound]");
     await g.until(() => window.__music.state().running && window.__music.state().loaded.length >= 3);
@@ -368,12 +396,31 @@ const runs = {
     await p.waitForFunction(() => window.__story.stats().high === 0 && window.__story.stats().down);
     await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
     await p.waitForFunction(() => !document.querySelector("#join [data-door]").hidden, null, { timeout: 15000 });
-    await p.click("#join [data-door] .linkish");
-    await p.waitForFunction(() => window.__city && document.querySelector("#film").currentTime > 1, null, {
+    assert.equal(await p.locator("#join [data-door] a").count(), 1);
+    await p.click("#join [data-door] a");
+    // it opens over the page, so the film plays at once, and with its sound
+    const f = await (await p.waitForSelector("iframe.over")).contentFrame();
+    await f.waitForFunction(() => window.__city && window.__music?.state().running); // the raven in the street, with music
+    assert.equal(await f.evaluate(() => document.documentElement.hasAttribute("data-watch")), false);
+    await f.click(".front [data-film]");
+    await f.waitForFunction(() => window.__city && document.querySelector("#film")?.currentTime > 1, null, {
       timeout: 20000,
     });
-    await p.click("[data-leave]");
-    await p.evaluate(() => localStorage.setItem("devsphere-city", '{"done":["oak","crew"],"end":false}'));
+    assert.deepEqual(await f.evaluate(() => [document.querySelector("#film").muted, window.__music.state().running]), [
+      false,
+      true,
+    ]);
+    const still = () => p.evaluate(() => window.__story.stats().frames),
+      n = await still();
+    await f.click("[data-leave]");
+    await f.waitForFunction(() => window.__city.state().mode === "play" && window.__music.state().want.city > 0);
+    assert.equal(await still(), n, "the valley waits");
+    await p.goBack();
+    await p.waitForFunction(
+      () => !document.querySelector("iframe.over") && !("away" in document.documentElement.dataset),
+    );
+    await p.waitForFunction((n) => window.__story.stats().frames > n, n);
+    await p.evaluate(() => localStorage.setItem("devsphere-save", '{"done":["oak","crew"],"end":false}'));
     await p.goto(home);
     await up();
     assert.match(await p.locator("#join [data-door]").textContent(), /2 of 5[\s\S]*Continue/);
@@ -403,8 +450,15 @@ const runs = {
       hasTouch: true,
       isMobile: true,
     });
+    assert.equal(await g.p.locator(".upright").isVisible(), true, "held upright: turn it");
+    await g.p.tap("[data-tall]");
+    assert.equal(await g.p.locator(".upright").isVisible(), false, "or play like this");
+    await g.p.evaluate(() => document.documentElement.removeAttribute("data-tall"));
+    await g.p.setViewportSize({ width: 844, height: 390 });
+    assert.equal(await g.p.locator(".upright").isVisible(), false, "sideways it is gone");
+    await g.p.waitForTimeout(300);
     const a = await g.state();
-    await g.p.touchscreen.tap(330, 600);
+    await g.p.touchscreen.tap(620, 300);
     await g.p.waitForTimeout(900);
     assert.ok((await g.state()).x > a.x + 15, "a tap sends her");
     await g.p.tap(".thumbs [data-turn]");

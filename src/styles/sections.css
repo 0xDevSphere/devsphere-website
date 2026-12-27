@@ -11,11 +11,14 @@ section {
 }
 .hero {
   min-height: 100svh;
-  padding-block: 88px 48px;
+  align-items: flex-start;
+  padding-block: clamp(76px, 11svh, 150px) 48px;
   overflow: clip;
 }
+/* the headline stands in the sky, and the valley lies below it */
 .hero .card {
-  width: min(47rem, 54vw);
+  width: min(56rem, 62vw);
+  padding-top: 0;
 }
 .lead {
   max-width: 37rem;
@@ -35,7 +38,6 @@ section {
   font-size: 1.2rem;
 }
 #programs li {
-  color: var(--soft);
   font-weight: 600;
 }
 #programs li + li {
@@ -57,7 +59,6 @@ section {
   color: var(--teal);
 }
 .steps p {
-  color: var(--soft);
   font-weight: 600;
   line-height: 1.35;
 }

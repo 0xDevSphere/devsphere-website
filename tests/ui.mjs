@@ -555,7 +555,7 @@ const world = async () => {
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await p.waitForTimeout(150);
     assert.equal(await lit(), 1);
-    await p.evaluate(() => scrollTo({ top: innerHeight * 0.5, behavior: "instant" }));
+    await p.evaluate(() => scrollTo({ top: innerHeight * 0.3, behavior: "instant" }));
     await p.waitForTimeout(150);
     assert.ok((await lit()) < 1);
     const under = await p.evaluate(() => {
@@ -567,6 +567,28 @@ const world = async () => {
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await p.waitForTimeout(150);
     assert.equal(await lit(), 1);
+  });
+  await check("three presses on the lit books in the tree open the password window, two do not", async () => {
+    await p.evaluate(() => window.__story.go(document.querySelector("#apprenticeship")));
+    const spot = await (
+      await p.waitForFunction(
+        () => {
+          for (let y = 60; y < innerHeight; y += 6)
+            for (let x = 6; x < innerWidth; x += 6)
+              if (window.__story.stats().down && window.__story.booksAt(x, y)) return [x + 12, y + 18];
+        },
+        null,
+        { timeout: 9000 },
+      )
+    ).jsonValue();
+    const shown = () => p.evaluate(() => document.querySelector("#keyhole").open);
+    await p.mouse.click(...spot);
+    await p.mouse.click(...spot);
+    assert.equal(await shown(), false);
+    await p.mouse.click(...spot);
+    assert.equal(await shown(), true);
+    assert.equal(await p.evaluate(() => document.activeElement.id), "pw");
+    await p.keyboard.press("Escape");
   });
   await check("the raven flies on, never back, from lamp to lamp", async () => {
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));

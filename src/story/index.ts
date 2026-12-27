@@ -312,6 +312,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     flag = 0,
     perch: { x: number; y: number; face: number }[] = [],
     doorway = 0,
+    trunk = 0,
     tower = 0,
     tall = 226,
     path: { y: number; x: number; i: number }[] = [],
@@ -401,7 +402,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     people([x - 82, "point", false, 1], [x + 72, "phone", true]);
     if (!small) put("rack", x + 98);
     flag = 6;
-    x = put("oak", at(6, 0.24));
+    x = trunk = put("oak", at(6, 0.24));
     owls.push({ x: x - (small ? 50 : 66), y: 122, s: small ? 52 : 64, glasses: true, i: 6 });
     perch.push({ x: x + 62, y: 130, face: -1 });
     lamp(x + 2, 62, 58);
@@ -1588,23 +1589,28 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       px < 3 ? 4 : 3,
       inside > 0.5 ? 1 : hour.night[0],
       shades(),
-      veil,
+      heaven(),
+      ground + 6 - rise,
       root.classList.contains("welcome") ? 0 : 0.8 * (1 - inside),
     );
   }
-  // the words of the page have no boxes: the scene grows dark (by day: misty) on their side while they are on the screen
-  const places = [...document.querySelectorAll<HTMLElement>("main .card, .house, #arcade .card")],
+  // the words of the page have no boxes: on their side there is only clear sky while they are on the screen
+  const places = [...document.querySelectorAll<HTMLElement>("main .card, #arcade .card")],
     rest = document.querySelector<HTMLElement>(".hero .rest")!;
-  let veil = [1, 1, 1],
-    veilOf = "";
+  /** The sky of this hour, a little lighter by day and darker by night, so that words read on all of it. */
+  const heaven = () => {
+    if (inside > 0.5)
+      return Array(3)
+        .fill(rgb(root.dataset.sky === "night" ? "#0f1634" : "#dfe9ee"))
+        .flat();
+    const pale = [0.98, 0.96, 0.95];
+    return [hour.top, hour.mid, hour.haze].flatMap((c) =>
+      c.map((v, i) => (root.dataset.sky === "night" ? v * 0.6 : v + (pale[i] - v) * 0.5)),
+    );
+  };
   function shades() {
-    const key = `${root.dataset.sky}${root.dataset.fest}`,
-      bar = inside > 0.5 ? 0 : document.querySelector("header.top")!.getBoundingClientRect().bottom,
+    const bar = inside > 0.5 ? 0 : document.querySelector("header.top")!.getBoundingClientRect().bottom,
       out: Shade[] = [];
-    if (key !== veilOf) {
-      veilOf = key;
-      veil = rgb(getComputedStyle(root).getPropertyValue("--veil").trim());
-    }
     words = [];
     if (root.classList.contains("welcome")) return out;
     for (const el of places) {
@@ -1615,15 +1621,19 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       el.toggleAttribute("data-lit", k > 0.3);
       const own = (q: DOMRect) => words.push({ x: q.left, y: q.top, w: q.width, h: q.height });
       if (first) own(el.firstElementChild!.getBoundingClientRect());
-      if (!k) continue;
+      if (!k) {
+        el.style.setProperty("--lit", "0"); // after a jump it would still stand behind the menu
+        continue;
+      }
       own(b);
       el.style.setProperty("--lit", String(first ? 1 : Math.round(k * 20) / 20));
       el.style.setProperty("--cut", `${Math.round(Math.max(0, bar - el.getBoundingClientRect().top))}px`); // nothing shows behind the menu
-      const mid = (b.left + b.width / 2) / innerWidth;
+      const mid = (b.left + b.width / 2) / innerWidth,
+        end = narrow || inside > 0.5 ? 9999 : (b.bottom + 14) / px;
       if (narrow || el.matches(".house") || Math.abs(mid - 0.5) < 0.1)
-        out.push([(b.top - 6) / px, 0, narrow ? 34 : 70, 0.9 * k]);
-      else if (mid < 0.5) out.push([(b.right - b.width * 0.2) / px, -1, W * 0.3, 0.8 * k]);
-      else out.push([(b.left + b.width * 0.06) / px, 1, W * 0.24, 0.8 * k]);
+        out.push([(b.top - 6) / px, 0, narrow ? 34 : 70, 0.96 * k, end]);
+      else if (mid < 0.5) out.push([(b.right - b.width * 0.12) / px, -1, W * 0.16, 0.96 * k, end]);
+      else out.push([(b.left + b.width * 0.02) / px, 1, W * 0.12, 0.96 * k, end]);
     }
     return out;
   }
@@ -1677,7 +1687,7 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
     raf = requestAnimationFrame(tick);
     const dt = (t - last) / 1000;
     last = t;
-    if (dt <= 0) return;
+    if (dt <= 0 || "away" in root.dataset) return; // story mode lies over the page
     const a = performance.now();
     draw(Math.min(0.04, dt));
     if (!inside && speed.slow(dt)) layout();
@@ -1732,6 +1742,9 @@ export async function startStory(canvas: HTMLCanvasElement, progress: (p: number
       Math.round(at) === ARC &&
       Math.abs(x / px - doorway + cam) < 74 &&
       Math.abs(y / px - (ground - 48)) < 54,
+    /** True when a point of the window is on the books in the old tree, once they are lit. */
+    booksAt: (x: number, y: number) =>
+      inside === 0 && on[6] > 0.5 && Math.abs(x / px - trunk + cam) < 20 && Math.abs(y / px - (ground - 58)) < 28,
     /** Press the raven and it takes off, turns a loop and lands again. */
     ravenAt: (x: number, y: number) =>
       inside === 0 &&

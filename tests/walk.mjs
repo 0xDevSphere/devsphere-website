@@ -11,7 +11,7 @@ const url = process.argv[2] ?? "http://localhost:4321",
 p.on("pageerror", (e) => {
   throw e;
 });
-await p.goto(url + "/city#film-quiet");
+await p.goto(url + "/city#film");
 await p.waitForFunction(() => window.__city, null, { timeout: 20000 });
 await p.click("[data-leave]");
 const t0 = Date.now();
