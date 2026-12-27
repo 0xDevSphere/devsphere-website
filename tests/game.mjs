@@ -73,6 +73,7 @@ const runs = {
     await g.until(() => window.__city);
     if (await g.p.locator("[data-roll]").isVisible()) await g.p.click("[data-roll]"); // the address was typed: a browser wants a press
     await g.until(() => document.querySelector("#film").currentTime > 2);
+    assert.match(await g.p.evaluate(() => document.querySelector("#film").currentSrc), /film\.mp4$/, "the large film");
     assert.match(await g.p.locator(".caption").innerText(), /Raven[\s\S]*Every light in this city/);
     assert.deepEqual(
       await g.p.evaluate(() => [Math.round(document.querySelector("#film").duration), window.__city.state().mode]),

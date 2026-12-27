@@ -91,9 +91,10 @@ const map = $<HTMLDialogElement>("#map");
 // the film: a video over the game, which waits behind it
 const root = document.documentElement,
   film = $<HTMLVideoElement>("#film");
-// a phone or a slow line gets the lighter film
-const { downlink = 9 } = (navigator as Navigator & { connection?: { downlink?: number } }).connection ?? {};
-if (Math.min(screen.width, screen.height) < 600 || downlink < 3) film.src = "/video/film-small.mp4";
+// a phone or a slow line gets the lighter film (not by `downlink`: Chrome says 1.6 to every new visitor)
+const { effectiveType = "4g" } =
+  (navigator as Navigator & { connection?: { effectiveType?: string } }).connection ?? {};
+if (Math.min(screen.width, screen.height) < 600 || effectiveType !== "4g") film.src = "/video/film-small.mp4";
 let seen = false;
 const play = () => {
   if (film.error) film.load(); // it could not be fetched before: ask again
