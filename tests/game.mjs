@@ -286,6 +286,32 @@ const runs = {
     await g.until(() => window.__city.state().done.includes("crew"));
     await g.read();
     await g.until(() => !window.__city.state().peek);
+    // now they have time to talk, each by their role
+    const team = await g.p.evaluate(() => JSON.parse(document.querySelector("#facts").textContent).team);
+    await g.until(() => window.__city.state().near?.startsWith("Talk to "));
+    await g.p.keyboard.press("e");
+    const picks = g.p.locator("[data-picks] button"),
+      line = () => g.p.locator(".talk [data-text]").textContent();
+    assert.equal(await picks.count(), 5);
+    const who = await g.p.locator(".talk [data-who]").innerText();
+    assert.ok(
+      team.some((m) => m.name.toLowerCase() === who.toLowerCase()),
+      who,
+    );
+    const said = new Set([await line()]);
+    for (let left = 5; left > 2; left--) {
+      assert.equal(await picks.count(), left, "an asked question is gone");
+      await picks.first().click();
+      said.add(await line());
+    }
+    assert.equal(said.size, 4, "a hello and three answers");
+    await g.p.getByRole("button", { name: "See profile" }).click();
+    await g.p.waitForSelector(".who[open]");
+    await g.p.keyboard.press("Escape");
+    await g.until(() => window.__city.state().near?.startsWith("Talk to ")); // the game goes on in its next frame
+    await g.p.keyboard.press("e");
+    await g.p.getByRole("button", { name: "Goodbye" }).click();
+    assert.equal(await g.p.locator(".talk").isVisible(), false);
     await g.flip();
     await g.p.evaluate(() => window.__city.save());
     await g.p.reload();

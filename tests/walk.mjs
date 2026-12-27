@@ -70,7 +70,11 @@ while (Date.now() - t0 < 95000) {
     await p.waitForTimeout(80);
     continue;
   }
-  if (s.near && (g.id !== "oak" || Math.hypot(g.next[0] - s.x, g.next[1] - s.y) < 30)) {
+  if (
+    s.near &&
+    !s.near.startsWith("Talk to ") &&
+    (g.id !== "oak" || Math.hypot(g.next[0] - s.x, g.next[1] - s.y) < 30)
+  ) {
     await keys([]);
     await p.keyboard.press("e");
     await p.waitForTimeout(150);

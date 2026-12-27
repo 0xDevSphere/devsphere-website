@@ -28,6 +28,7 @@ import {
 } from "../world";
 import { citizen, FOLK, type Do } from "./folk";
 import { lookOf } from "./crew";
+import { ASKS, BYE, callName, chatsOf, HELLO, PROFILE } from "./chats";
 import * as C from "./art";
 import * as H from "./her";
 import { createStage, WATER, WET, type Look, type Tex } from "./stage";
@@ -38,7 +39,7 @@ import type { Cue, Mood } from "./music";
 import type { startTalk } from "./talk";
 
 export type Facts = {
-  team: { id: string; name: string; photo: string; group: string }[];
+  team: { id: string; name: string; role: string; photo: string; group: string }[];
   programs: { id: string; title: string; body: string; points: string[] }[];
   faq: { question: string; answer: string }[];
   voices: { name: string; quote: string }[];
@@ -68,8 +69,17 @@ type Thing = {
   side?: number;
   way?: boolean; // a sign to the next street
 };
-/** `step`: the part of the story it belongs to. Everything else waits until the story is over. */
-type Spot = { side?: number; x: number; y: number; name: string; step?: Step; off?(): boolean; run(): void };
+/** `step`: the part of the story it belongs to. Everything else waits until the story is over. `stays`: also after its part. */
+type Spot = {
+  side?: number;
+  x: number;
+  y: number;
+  name: string;
+  step?: Step;
+  stays?: boolean;
+  off?(): boolean;
+  run(): void;
+};
 type Step = "workshops" | "choice" | "archive" | "oak" | "arcade" | "crew" | "pier";
 
 const KEY = "devsphere-save", // written by Save in the menu, and at the end
@@ -253,27 +263,55 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
   houses(392, 1352, Q, 80);
   houses(1432, 1900, Q, 95);
   // the people who run the club live in the valley
-  const asked: string[] = [], // who has shown her their copy, in this order
+  const chats = chatsOf(facts.team.map((m) => m.role)),
+    asked: string[] = [], // who has shown her their copy, in this order
     crew = facts.team.map((m, i) => {
       const core = m.group === "core",
         n = facts.team.slice(0, i).filter((o) => o.group === m.group).length;
-      return { ...m, core, x: (core ? 460 : 1000) + n * 104, y: Q + 34 + ((n * 23) % 44), k: i, look: lookOf(m.id) };
+      return {
+        ...m,
+        core,
+        x: (core ? 460 : 1000) + n * 104,
+        y: Q + 34 + ((n * 23) % 44),
+        k: i,
+        look: lookOf(m.id),
+        called: callName(m.name),
+      };
     });
+  /** A few questions, each asked once; the next ones stand under the answer. */
+  const chat = (m: (typeof crew)[number], says = HELLO[ended ? "after" : "before"](m.called), left = [0, 1, 2]) =>
+    talk.ask(
+      [m.name, says],
+      [
+        ...left.map((q): [string, () => void] => [
+          ASKS[q],
+          () =>
+            chat(
+              m,
+              chats[m.k][q],
+              left.filter((o) => o !== q),
+            ),
+        ]),
+        [PROFILE, () => (talk.close(), ui.open(`who-${m.id}`))],
+        [BYE, () => talk.close()],
+      ],
+    );
   for (const m of crew)
     spots.push({
       side: 1,
       step: "crew",
+      stays: true,
       x: m.x,
       y: m.y,
       get name() {
-        return ended ? m.name : `Ask ${m.name.split(" ")[0]}`;
+        return `${ended || done.has("crew") ? "Talk to" : "Ask"} ${m.called}`;
       },
-      off: () => !ended && asked.includes(m.id),
+      off: () => !ended && !done.has("crew") && asked.includes(m.id),
       run: () => {
-        if (ended) return ui.open(`who-${m.id}`);
+        if (ended || done.has("crew")) return chat(m);
         asked.push(m.id);
         ui.cue(`piece${asked.length as 1 | 2 | 3}`);
-        talk.say([T.COPIES[asked.length - 1](m.name.split(" ")[0])], true, () => {
+        talk.say([T.COPIES[asked.length - 1](m.called)], true, () => {
           if (asked.length < COPIES) return;
           COPIES < 3 ? restore("crew") : trust();
         });
@@ -652,7 +690,10 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
       );
     };
   /** Can this be used now, on this side? */
-  const ready = (s: Spot) => (s.side === undefined || s.side === side) && !s.off?.() && (ended || s.step === step());
+  const ready = (s: Spot) =>
+    (s.side === undefined || s.side === side) &&
+    !s.off?.() &&
+    (ended || s.step === step() || (!!s.stays && done.has(s.step!)));
   let peek: { x: number; row: number; t: number } | null = null; // a look at the street that has just opened
   const restore = (z: string) => {
     if (done.has(z)) return;
@@ -1402,7 +1443,7 @@ export async function startCity(canvas: HTMLCanvasElement, facts: Facts, ui: Hoo
         if (x < -40 || x > W + 40 || d < -0.4 || d > 1.3) continue;
         const n = Math.floor(clock * 4 + m.k * 2.3) % 8,
           a: Do =
-            Math.hypot(me.x - m.x, me.y - m.y) < 60 && !asked.includes(m.id)
+            Math.hypot(me.x - m.x, me.y - m.y) < 60 && (done.has("crew") || !asked.includes(m.id))
               ? "wave"
               : m.k % 3 === 1
                 ? "phone"

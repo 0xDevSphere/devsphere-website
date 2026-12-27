@@ -24,7 +24,7 @@ const [programs, faq, voices, partners] = await Promise.all([
 ]);
 const feasts = spans(live.festivals);
 const facts = JSON.stringify({
-  team: live.team.map(({ id, name, photo, group }) => ({ id, name, photo, group })),
+  team: live.team.map(({ id, name, role, photo, group }) => ({ id, name, role, photo, group })),
   programs: programs.map((p) => ({ id: p.id, ...p.data })),
   faq: faq.map((f) => f.data),
   voices: voices.map((v) => v.data),
