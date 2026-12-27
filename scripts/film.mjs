@@ -1,6 +1,7 @@
 // Makes public/video/film.mp4: the game plays its film one frame at a time, and every frame is kept, so nothing is ever dropped.
 // Needs the dev server, Chrome and ffmpeg: node scripts/film.mjs [address] [--stills 3,20,38 <folder>]
-import { spawn, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
+import { promisify } from "node:util";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -204,37 +205,30 @@ if (stills) {
   const list = join(tmp, "list.txt");
   writeFileSync(list, (await Promise.all([0, 1, 2, 3].map(reel))).join("\n"));
   mkdirSync(out, { recursive: true });
-  // The large picture, and a light one for phones. The colours are named in the file: a player that has to guess them
-  // shows them pale.
-  const BT709 = "-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv".split(" ");
-  for (const [name, wide, crf] of [
-    ["film", 1920, process.env.CRF ?? "33"],
-    ["film-small", 1280, "31"],
-  ])
-    execFileSync(
-      "ffmpeg",
-      [
-        "-v",
-        "error",
-        "-y",
-        "-f",
-        "concat",
-        "-safe",
-        "0",
-        "-i",
+  // The large picture twice: AV1 needs a quarter less, H.264 plays everywhere. A light one for phones and slow lines.
+  // The colours are named in the file: a player that has to guess them shows them pale.
+  const h264 = "-c:v libx264 -preset slower -tune animation -g 120",
+    av1 = "-c:v libsvtav1 -preset 6 -g 240 -svtav1-params tune=0:lp=5",
+    encode = promisify(execFile);
+  await Promise.all(
+    [
+      ["film", 1920, "yuv420p", `${h264} -crf 33`],
+      ["film-av1", 1920, "yuv420p10le", `${av1} -crf 57`], // from 60 on, people who walk leave a smear
+      ["film-small", 1280, "yuv420p", `-r 30 ${h264} -crf 32`],
+    ].map(([name, wide, pix, how]) =>
+      encode("ffmpeg", [
+        ..."-v error -y -f concat -safe 0 -i".split(" "),
         list,
-        "-i",
-        "public/sounds/story/film.m4a",
-        "-t",
-        String(END),
-        "-vf",
-      ]
-        .concat(
-          `scale=${wide}:-2:flags=area:in_range=pc:out_range=tv:out_color_matrix=bt709,fade=in:0:${FPS},fade=out:st=${END - 0.8}:d=0.8,format=yuv420p`,
-        )
-        .concat("-c:v libx264 -preset slower -tune animation -g 120".split(" "), BT709)
-        .concat("-c:a copy -movflags +faststart -crf".split(" "), crf, `${out}/${name}.mp4`),
-    );
+        ...`-i public/sounds/story/film.m4a -t ${END} -vf`.split(" "),
+        `scale=${wide}:-2:flags=area:in_range=pc:out_range=tv:out_color_matrix=bt709,fade=in:0:${FPS},fade=out:st=${END - 0.8}:d=0.8,format=${pix}`,
+        ...how.split(" "),
+        ..."-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a copy -movflags +faststart".split(
+          " ",
+        ),
+        `${out}/${name}.mp4`,
+      ]),
+    ),
+  );
   execFileSync(
     "ffmpeg",
     `-v error -y -ss 12 -i ${out}/film.mp4 -frames:v 1 -vf scale=1280:-2 -q:v 3 ${out}/film.jpg`.split(" "),

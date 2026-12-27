@@ -95,6 +95,8 @@ const root = document.documentElement,
 const { effectiveType = "4g" } =
   (navigator as Navigator & { connection?: { effectiveType?: string } }).connection ?? {};
 if (Math.min(screen.width, screen.height) < 600 || effectiveType !== "4g") film.src = "/video/film-small.mp4";
+else if (film.canPlayType('video/mp4; codecs="av01.0.09M.10, mp4a.40.2"') === "probably")
+  film.src = "/video/film-av1.mp4";
 let seen = false;
 const play = () => {
   if (film.error) film.load(); // it could not be fetched before: ask again
