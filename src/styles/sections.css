@@ -1,0 +1,74 @@
+section,
+footer {
+  position: relative;
+  padding-inline: calc(var(--gut) + env(safe-area-inset-left)) calc(var(--gut) + env(safe-area-inset-right));
+}
+section {
+  min-height: 200svh;
+  display: flex;
+  align-items: center;
+  padding-block: 100px;
+}
+.hero {
+  min-height: 100svh;
+  align-items: flex-start;
+  padding-block: clamp(76px, 11svh, 150px) 48px;
+  overflow: clip;
+}
+/* the headline stands in the sky, and the valley lies below it */
+.hero .card {
+  width: min(56rem, 62vw);
+  padding-top: 0;
+}
+.lead {
+  max-width: 37rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.rest > .acts {
+  margin-top: 26px;
+}
+.right .card {
+  margin-left: auto;
+}
+.mid .card {
+  margin-inline: auto;
+}
+.stop :is(.card > p, .card > ul) {
+  font-size: 1.2rem;
+}
+#programs li {
+  font-weight: 600;
+}
+#programs li + li {
+  margin-top: 4px;
+}
+.track .card {
+  width: min(42rem, 100%);
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 0 18px;
+  padding: 10px 0;
+}
+.steps :is(b, h3) {
+  font: 400 31px/1.05 var(--pixel);
+}
+.steps b {
+  color: var(--teal);
+}
+.steps p {
+  font-weight: 600;
+  line-height: 1.35;
+}
+@media (max-width: 480px) {
+  .steps li {
+    grid-template-columns: 104px 1fr;
+    gap: 0 8px;
+    padding: 6px 0;
+  }
+  .steps :is(b, h3) {
+    font-size: 26px;
+  }
+}

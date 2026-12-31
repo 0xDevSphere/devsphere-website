@@ -1,0 +1,20 @@
+---
+import { ordered } from "../../lib/site";
+const partners = await ordered("partners");
+---
+
+<section class="stop mid partners" data-stop>
+  <div class="wrap">
+    <div class="card">
+      <h2>Supported by</h2>
+      <ul class="logos">
+        {partners.map((p) => (
+          <li>
+            <img class="by-day" src={p.data.day} alt={p.data.name} loading="lazy" decoding="async" />
+            <img class="by-night" src={p.data.logo} alt={p.data.name} loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

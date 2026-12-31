@@ -1,0 +1,277 @@
+:root {
+  /* one job per colour. ink: words and structure. paper: things to read. straw: light, and the main button. teal: the raven's fire, Git, and focus. rose: club news and nothing else. */
+  --ink: #28325a;
+  --soft: #55608a;
+  --paper: #fbf4e6;
+  --edge: #dccbb6;
+  --rose: #a83a63;
+  --straw: #e2b23c;
+  --teal: #2f6f86;
+  --night: #28325a;
+  --veil: #dfe9ee; /* mist by day, night after dark: what the scene fades to behind words */
+  --line: #b9c6d4;
+  --alt: #ecdfca;
+  --alt-edge: #cbb89f;
+  --hover: #f5ead7;
+  --sky: #28325a;
+  --wood: #7d5b55;
+  --gut: clamp(16px, 4vw, 64px);
+  --pixel: "Jersey 10", ui-monospace, monospace;
+}
+/* night: light words on a warm dark, never on blue */
+[data-sky="night"] {
+  --ink: #f6ecd9;
+  --soft: #bfb0b8;
+  --paper: #17121f;
+  --edge: #0c0911;
+  --rose: #f08fae;
+  --straw: #f0c04f;
+  --teal: #8fd6dd;
+  --night: #17121f;
+  --veil: #0f1634;
+  --line: #46507e;
+  --alt: #2b2334;
+  --alt-edge: #0c0911;
+  --hover: #413650;
+  --sky: #fbf4e6;
+  --wood: #6f4d49;
+  color-scheme: only dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+html {
+  font-size: clamp(100%, 0.55rem + 0.5vw, 125%);
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+  background: #cfdbe2;
+  color-scheme: only light;
+}
+body {
+  font:
+    500 1.125rem/1.55 "Familjen Grotesk Variable",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  overflow-x: clip;
+  background: linear-gradient(
+    #8fb3cd,
+    #f7e0d0 12%,
+    #b4d6df 30%,
+    #f6e8c6 45%,
+    #cfb0bb 58%,
+    #5169a4 72%,
+    #5169a4 88%,
+    #ffe5b4
+  );
+}
+[data-sky="night"] body {
+  background: linear-gradient(#1d2c5c, #36508c 50%, #7480b4);
+}
+.story body {
+  background: none;
+}
+a {
+  color: inherit;
+}
+ul,
+ol {
+  list-style: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--straw);
+  color: #28325a;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  padding: 12px 18px;
+  background: var(--straw);
+  color: #28325a;
+}
+#valley {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  display: none;
+  image-rendering: pixelated;
+}
+.story #valley {
+  display: block;
+}
+
+/* story mode, opened over the home page */
+.over {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  background: #0d0b15;
+}
+[data-away] {
+  overflow: hidden;
+}
+
+h1,
+h2 {
+  font: 400 clamp(56px, 6.4vw, 124px)/0.8 var(--pixel);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(56px, min(7.4vw, 13svh), 132px);
+  line-height: 0.78;
+  max-width: 9.4em;
+  color: var(--ink);
+}
+.wrap {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+}
+.card {
+  width: min(38rem, 100%);
+  padding: clamp(22px, 2.6vw, 44px);
+  background: var(--paper);
+}
+.card > * + * {
+  margin-top: 18px;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.card > .acts {
+  margin-top: 22px;
+}
+/* one plain block in the colour of the words; the other choice is only its outline */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 28px 3px;
+  font: 400 28px/1 var(--pixel);
+  text-decoration: none;
+  color: var(--paper);
+  background: var(--ink);
+  transition:
+    color 0.12s,
+    background 0.12s;
+}
+.btn:is(:hover, :focus-visible) {
+  color: #28325a;
+  background: #f0c04f;
+}
+.btn:active {
+  transform: translateY(2px);
+}
+.btn.alt {
+  color: var(--ink);
+  background: none;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.btn.alt:is(:hover, :focus-visible) {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* the list of a select (scripts/choose.ts); font and colours come from the select */
+.options {
+  position: fixed;
+  inset: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+}
+.options div {
+  padding: 10px 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.options div:focus {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  outline-offset: -3px;
+}
+
+/* panels that open over the page */
+dialog:not(#arcade),
+.dial,
+.log,
+.menu nav {
+  border: 4px solid var(--ink);
+}
+.card {
+  position: relative;
+}
+/* in the valley words have no box: the scene fades behind them, see shades() in story/index.ts */
+.story :is(main .card, .house),
+.story #arcade .card {
+  padding-inline: 0;
+  background: none;
+  border: 0;
+  opacity: var(--lit, 0);
+  mask: linear-gradient(transparent var(--cut, 0), #000 calc(var(--cut, 0px) + 1px));
+}
+
+[data-stop]:focus,
+main:focus {
+  outline: 0;
+}
+
+/* no WebGL, or before the valley is there: one calm sheet, no boxes, and the bar covers what scrolls under it */
+html:not(.story) body {
+  background: var(--veil);
+}
+html:not(.story) :is(main .card, .house) {
+  padding-inline: 0;
+  background: none;
+}
+html:not(.story) header.top {
+  inset: 0 0 auto;
+  padding: calc(6px + env(safe-area-inset-top)) var(--gut) 6px;
+  background: var(--veil);
+}
+html:not(.story) section {
+  min-height: 0;
+  padding-block: 40px;
+}
+html:not(.story) .hero {
+  padding-top: calc(90px + env(safe-area-inset-top));
+}
+html:not(.story) .hero .rest {
+  margin-top: 20px;
+}
+html:not(.story) :is([data-quests], [data-closed], .gate) {
+  display: none;
+}

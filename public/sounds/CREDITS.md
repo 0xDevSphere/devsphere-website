@@ -1,0 +1,4 @@
+Shortened, levelled mono loops made from the recordings in Moodist (https://github.com/remvze/moodist, MIT licence).
+Moodist's own sources are under the Pixabay Content License or CC0.
+
+`story/`: our own music, played on the recorded instruments of VSCO 2 Community Edition (https://github.com/sgossner/VSCO-2-CE, CC0) by `scripts/score.py`. The steps are made by `scripts/steps.py` from recordings by Corsica_S (https://opengameart.org/content/42-snow-and-gravel-footsteps), tinyworlds (https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) and rubberduck (https://opengameart.org/content/100-cc0-sfx-2), all CC0. Rain and wings are made by the same script. The voices in the film are made with Qwen3-TTS (https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign, Apache-2.0) by `scripts/voices.py`.

@@ -1,0 +1,298 @@
+/* tall screens: the scene on top, the words below it. The same rule is STACK in src/story/index.ts */
+@media (max-aspect-ratio: 1/1) and (max-width: 1100px), (max-width: 480px) {
+  /* the game is a panel at the bottom; the picture moves up, so the machine and the raven stay in sight above it */
+  html.story:has(#arcade[open]) #valley {
+    transform: translateY(-36svh);
+    transition: transform 0.4s steps(6) 0.3s;
+  }
+  #arcade {
+    padding: 0;
+    overflow: hidden;
+  }
+  #arcade .card {
+    width: min(680px, 100%);
+    max-height: max(66svh, min(100svh - 56px, 660px));
+    margin: auto auto 0;
+    padding: 0 12px calc(8px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform-origin: bottom;
+  }
+  /* the room is dark down to the edge of the screen, wherever the picture ends */
+  html.story #arcade .card {
+    padding-inline: 14px;
+    background: var(--paper);
+  }
+  #arcade .card > * + * {
+    margin-top: 10px;
+  }
+  #arcade .head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-bottom: -4px;
+    padding: 10px 0 6px;
+    background: var(--paper);
+  }
+  #arcade .head h2 {
+    font-size: 32px;
+    white-space: nowrap;
+  }
+  #arcade .levels {
+    flex-wrap: nowrap;
+    gap: 2px;
+    margin-inline: -4px;
+  }
+  #arcade .levels button {
+    flex: 1 1 auto;
+    padding-inline: 5px;
+    font-size: 23px;
+    white-space: nowrap;
+  }
+  #arcade canvas {
+    width: 100%;
+    max-width: calc((66svh - 310px) * 1.6);
+    min-width: min(100%, 300px);
+    margin-inline: auto;
+  }
+  #arcade .best {
+    padding-bottom: 8px;
+  }
+  .card,
+  .track .card,
+  .voices .card,
+  .mid .card,
+  .faq .card {
+    width: min(680px, 100%);
+    margin-inline: auto;
+  }
+  /* one screen per section: the picture above, its card held at the bottom of the screen while the raven arrives */
+  section {
+    display: block;
+    min-height: 0;
+    padding-block: 0;
+  }
+  .story :is(.stop, .track) > .wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 118svh;
+    padding-top: 32svh; /* the place itself is seen before its words */
+  }
+  .story :is(.stop, .track) .card {
+    position: sticky;
+    bottom: 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  /* words have no box: the sky of the hour rises behind them with a soft edge, and moves with them */
+  .story :is(main .card:not(.hero .card), .hero .rest) {
+    --side: max(var(--gut), 50vw - 340px);
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(var(--side) + env(safe-area-inset-left)) calc(var(--side) + env(safe-area-inset-right));
+    padding-top: var(--fade, 64px);
+    background: linear-gradient(transparent, var(--air, var(--veil)) var(--fade, 64px));
+  }
+  .story main .card {
+    mask: none;
+  }
+  .story :is(main .card:not(.hero .card), .hero .rest)::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 56px;
+    background: linear-gradient(var(--air, var(--veil)), transparent);
+    pointer-events: none;
+  }
+  .hero .rest {
+    position: relative;
+  }
+  /* the raven sits between the headline and the text: the empty part of the words must not take its press */
+  .story .hero .card {
+    pointer-events: none;
+  }
+  .story .hero .rest > * {
+    pointer-events: auto;
+  }
+  .story header.top {
+    background: var(--air-top, var(--veil));
+  }
+  .card {
+    padding-block: 16px 18px;
+  }
+  .card > * + * {
+    margin-top: 10px;
+  }
+  .card > .acts {
+    margin-top: 16px;
+  }
+  h2 {
+    font-size: clamp(38px, 11vw, 60px);
+  }
+  .hero {
+    padding-block: calc(70px + env(safe-area-inset-top)) 0;
+  }
+  .story .hero {
+    min-height: 100svh;
+  }
+  .hero .rest {
+    margin-top: max(15svh, 100svh - 440px);
+  }
+  .story .hero .rest {
+    --fade: min(64px, 15svh); /* the fade takes its room from the gap, so the button stays on the first screen */
+    margin-top: calc(max(15svh, 100svh - 440px) - var(--fade));
+  }
+  .team {
+    padding-block: 40svh 0;
+  }
+  .house {
+    padding-block: 24px 32px;
+  }
+  .story .last > .wrap {
+    min-height: 104svh;
+  }
+  footer {
+    padding: 14px 0 0;
+  }
+  footer .bar {
+    padding: 8px 18px calc(10px + env(safe-area-inset-bottom));
+  }
+  /* the arcade's card is part of the row here, so it does not wait for the raven */
+  .story .gate {
+    transform: none;
+    transition: none;
+  }
+  header.top {
+    inset: 0 0 auto;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 calc(6px + env(safe-area-inset-left));
+  }
+  header.top::before {
+    inset: 100% 0 auto;
+  }
+  .dial,
+  .log,
+  .menu nav {
+    top: 50px;
+  }
+  /* the quest list hangs from the bar, not from its button */
+  .quests {
+    position: static;
+  }
+  .log {
+    left: 8px;
+    top: calc(50px + env(safe-area-inset-top));
+  }
+  .partners .logos {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .partners .logos li {
+    height: 74px;
+    padding: 8px 10px;
+  }
+  .week,
+  .days {
+    gap: 3px;
+  }
+  .hero .card {
+    width: 100%;
+    padding-block: 12px 24px;
+  }
+  h1 {
+    max-width: 8em;
+    font-size: clamp(44px, min(13vw, 6.6svh), 96px);
+    line-height: 0.82;
+  }
+  .lead {
+    font-size: 1.1rem;
+  }
+  .say[data-at="0"] {
+    display: none;
+  }
+  .story .cloth {
+    width: min(200px, 44vw);
+    padding: 8px 10px 11px;
+    font-size: 21px;
+  }
+  .say {
+    font-size: 26px;
+  }
+}
+@media (max-width: 600px) {
+  .dial .btn,
+  .acts .btn {
+    font-size: 25px;
+  }
+}
+/* phones on their side: less air around everything */
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) and (min-width: 481px) {
+  .card {
+    padding: 14px 16px 16px;
+  }
+  section {
+    min-height: 230svh;
+    padding-block: 76px;
+  }
+  .hero {
+    min-height: 100svh;
+  }
+  .hero .card {
+    width: 56vw;
+  }
+  .lead {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .rest > .acts {
+    margin-top: 10px;
+  }
+  h1 {
+    font-size: clamp(30px, 6vw, 56px);
+  }
+  .card,
+  .track .card,
+  .voices .card,
+  .faq .card {
+    width: min(56vw, 560px);
+  }
+  .mid .card {
+    width: min(72vw, 560px);
+  }
+  .story .cloth {
+    width: 200px;
+    font-size: 20px;
+    padding: 7px 10px 9px;
+  }
+  .say {
+    font-size: 20px;
+    max-width: 220px;
+  }
+  h2 {
+    font-size: 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  html:not(.story) .say {
+    display: none;
+  }
+  *,
+  ::details-content {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (max-width: 400px) {
+  .days button {
+    min-height: 40px;
+  }
+  .calendar [data-list] li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

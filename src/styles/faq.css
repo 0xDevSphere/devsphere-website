@@ -1,0 +1,77 @@
+.faq .card {
+  width: min(42rem, 100%);
+}
+.faq details {
+  margin: 0;
+  border-top: 2px solid var(--line);
+}
+.faq h2 + details {
+  margin-top: 18px;
+}
+summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 58px;
+  font: 400 30px/1 var(--pixel);
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:hover,
+details[open] summary {
+  color: var(--teal);
+}
+summary svg {
+  flex: none;
+  margin-right: 4px; /* room to turn */
+  width: 18px;
+  height: 18px;
+  transition: transform 0.12s steps(2);
+}
+details[open] summary svg {
+  transform: rotate(45deg);
+}
+details p {
+  padding-bottom: 18px;
+}
+details p a,
+.still a:not(.btn) {
+  font-weight: 700;
+}
+/* the answer slides open where the browser can animate to its real height */
+@supports (interpolate-size: allow-keywords) {
+  .faq details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.32s cubic-bezier(0.2, 0.8, 0.3, 1),
+      content-visibility 0.32s allow-discrete;
+  }
+  .faq details[open]::details-content {
+    height: auto;
+  }
+}
+.still {
+  padding-top: 20px;
+  border-top: 2px solid var(--line);
+}
+.still > * + * {
+  margin-top: 12px;
+}
+.still h3 {
+  font: 400 34px/1 var(--pixel);
+}
+.last {
+  min-height: 125svh;
+  align-items: center;
+}
+.last h2 {
+  font-size: clamp(52px, 5vw, 82px);
+}
+.small {
+  font-size: 1rem;
+}

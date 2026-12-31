@@ -1,0 +1,89 @@
+---
+---
+
+<div id="loader" role="status">
+  <canvas width="152" height="56" aria-hidden="true"></canvas>
+  <p>
+    <span class="sr">Loading </span>
+    <span data-pct>0</span>%
+  </p>
+</div>
+<script is:inline>
+  // A raven walks the wire and the lamps come on behind it as the real work finishes. Inline, so it paints first.
+  (function () {
+    var root = document.documentElement,
+      box = document.getElementById("loader"),
+      g = box.querySelector("canvas").getContext("2d"),
+      out = box.querySelector("[data-pct]");
+    var bird = [
+        "............###...",
+        "...........#o###..",
+        "...........#######",
+        "..........yyyy..##",
+        "........##yyyy....",
+        "......#######.....",
+        "....########......",
+        "..#########.......",
+        "####..##..........",
+        "......#.#.........",
+      ],
+      tone = { "#": "#28325a", y: "#e2b23c", o: "#f6ead6" };
+    var goal = 0.05,
+      now = 0,
+      done;
+    function wire(x) {
+      return Math.round(26 + 14 * 4 * (x / 152) * (1 - x / 152) * 0.5);
+    }
+    function leave() {
+      root.classList.remove("boot");
+      if (done) {
+        done();
+        done = null;
+      }
+    }
+    function tick(t) {
+      if (!root.classList.contains("boot")) return;
+      now = Math.min(goal, now + Math.max(0.006, (goal - now) * 0.12));
+      g.clearRect(0, 0, 152, 56);
+      for (var x = 0; x < 152; x++) {
+        g.fillStyle = "#28325a";
+        g.fillRect(x, wire(x), 1, 1);
+      }
+      for (var i = 0; i < 8; i++) {
+        var X = 10 + i * 19,
+          Y = wire(X),
+          on = now * 152 > X;
+        g.fillStyle = "#28325a";
+        g.fillRect(X, Y, 1, 4);
+        g.fillRect(X - 3, Y + 4, 7, 9);
+        g.fillStyle = on ? "#f2c14e" : "#c9b7ae";
+        g.fillRect(X - 2, Y + 6, 5, 6);
+      }
+      var bx = Math.round(now * 134),
+        hop = Math.floor(t / 110) % 2 && now < 1 ? 1 : 0;
+      bird.forEach(function (r, y) {
+        for (var x = 0; x < r.length; x++)
+          if (tone[r[x]]) {
+            g.fillStyle = tone[r[x]];
+            g.fillRect(bx + x, wire(bx + 8) - 10 + y - hop, 1, 1);
+          }
+      });
+      out.textContent = Math.round(now * 100);
+      if (now >= 1 && done) return leave();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    window.__load = {
+      set: function (p) {
+        goal = Math.max(goal, p);
+      },
+      end: function (cb) {
+        goal = 1;
+        done = cb;
+        if (!root.classList.contains("boot")) leave();
+      },
+      skip: leave,
+    };
+    setTimeout(leave, 9000); // never hold the page hostage
+  })();
+</script>

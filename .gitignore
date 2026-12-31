@@ -1,32 +1,33 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# build output
+dist/
+# generated types
+.astro/
 
 # dependencies
-/node_modules
+node_modules/
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# debug
+# logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
+pnpm-debug.log*
 
-# env files
+
+# environment variables
 .env*
-.env.local
+!.env.example
 
-# vercel
-.vercel
+# macOS-specific files
+.DS_Store
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# jetbrains setting folder
+.idea/
 
-# archive
-/public/archive/
-/public/Old core team, advisor/
+# Vercel build output and project link
+.vercel/
+# left from the Cloudflare version; holds a password
+.dev.vars*
+.wrangler/
+
+# Python
+__pycache__/

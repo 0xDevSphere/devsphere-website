@@ -1,0 +1,40 @@
+---
+import { GAMES } from "../../lib/games";
+// The machines, opened from the door (ArcadeDoor.astro). Rules: lib/games.ts, screen and scores: story/arcade.ts.
+---
+
+<dialog id="arcade" aria-labelledby="arcade-t" tabindex="-1" autofocus>
+  <div class="card">
+    <div class="head">
+      <h2 id="arcade-t">The arcade</h2>
+      <form method="dialog">
+        <button class="btn alt">Leave</button>
+      </form>
+    </div>
+    <div class="levels" role="group" aria-label="Machines">
+      {GAMES.map((g) => (
+        <button type="button" data-game={g.id} aria-pressed="false">
+          {g.name}
+        </button>
+      ))}
+    </div>
+    <canvas width="240" height="150" tabindex="0" role="img"></canvas>
+    <div class="info">
+      <p data-about></p>
+      <div class="by-key" data-keys></div>
+      <p class="by-touch" data-touch></p>
+      <button type="button" class="btn" data-play>
+        Start
+      </button>
+    </div>
+    <div class="best">
+      <h3>Best on this device</h3>
+      <ol data-board></ol>
+      <form data-entry hidden>
+        <label for="who">Your name</label>
+        <input id="who" maxlength="10" autocomplete="nickname" spellcheck="false" />
+        <button class="btn">Save</button>
+      </form>
+    </div>
+  </div>
+</dialog>

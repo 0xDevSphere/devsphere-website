@@ -1,0 +1,22 @@
+---
+import { ordered } from "../../lib/site";
+const programs = await ordered("programs");
+---
+
+<div id="programs">
+  {programs.map((p, i) => (
+    <section class:list={["stop", i % 2 === 0 && "right"]} id={p.id} data-stop>
+      <div class="wrap">
+        <div class="card">
+          <h2>{p.data.title}</h2>
+          <p>{p.data.body}</p>
+          <ul>
+            {p.data.points.map((x) => (
+              <li>{x}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  ))}
+</div>

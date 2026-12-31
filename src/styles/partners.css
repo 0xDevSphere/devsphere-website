@@ -1,0 +1,30 @@
+.mid .card {
+  width: min(56rem, 100%);
+}
+.logos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.logos li {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  padding: 14px 20px;
+}
+/* every logo keeps its colours; only its white letters are dark by day */
+html:not([data-sky="night"]) .by-night,
+[data-sky="night"] .by-day {
+  display: none;
+}
+.logos img {
+  width: 100%;
+  max-width: 168px;
+  height: 56px;
+  object-fit: contain;
+}
+@media (max-width: 520px) {
+  .logos {
+    grid-template-columns: 1fr 1fr;
+  }
+}

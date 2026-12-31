@@ -1,0 +1,160 @@
+/* the whole club on one screen: two rows, each standing on its own ground */
+.team {
+  padding-block: 70px;
+}
+.story .team .house {
+  width: 100%;
+}
+.house > h3 {
+  margin-top: clamp(10px, 2.4svh, 30px);
+  font: 400 clamp(26px, 2.2vw, 38px) / 1 var(--pixel);
+}
+.house h2 {
+  font-size: clamp(38px, min(4.6vw, 8svh), 84px);
+}
+.house h2 + h3 {
+  margin-top: 8px;
+}
+.house ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 14px;
+}
+.person {
+  flex: 0 0 20%;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  grid-template: auto auto auto 1fr / minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+.nophoto {
+  display: grid;
+  place-items: center;
+  font: 400 96px/1 var(--pixel);
+  color: var(--ink);
+}
+.person img,
+.person canvas,
+.who img,
+.nophoto {
+  display: block;
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+.person :is(img, canvas, .nophoto) {
+  width: min(100%, clamp(96px, 19svh, 250px));
+}
+/* the ground they stand on */
+.person::before {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: end;
+  width: 100%;
+  height: 5px;
+  background: var(--ink);
+  z-index: 1;
+}
+.who img {
+  border-bottom: 5px solid var(--ink);
+}
+/* point at someone and see what they are made of */
+.person canvas {
+  visibility: hidden;
+}
+.person:is(:hover, :focus-within) canvas {
+  visibility: visible;
+}
+.person:is(:hover, :focus-within):has(canvas) img {
+  visibility: hidden;
+}
+.person h4 {
+  grid-row: 2;
+  padding: 10px 6px 0;
+  font: 400 clamp(25px, 2vw, 36px) / 0.9 var(--pixel);
+}
+.person h4 button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.person h4 button:focus-visible {
+  outline: 0;
+}
+.person:has(h4 button:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+.person .role {
+  grid-row: 3;
+  padding-top: 2px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.person .links {
+  grid-row: 4;
+  align-self: start;
+  margin-top: -4px;
+  justify-content: center;
+}
+.links a {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.links a:hover {
+  color: var(--teal);
+}
+.links svg {
+  width: 26px;
+  height: 26px;
+}
+.who {
+  width: min(620px, calc(100vw - 28px));
+}
+.who .body {
+  display: grid;
+  grid-template-columns: 224px 1fr;
+  gap: 26px;
+  padding-bottom: 26px;
+}
+.who .body > * {
+  margin: 0;
+}
+.who .body h3 {
+  margin: 6px 0 10px;
+  font-size: 32px;
+}
+.who .links {
+  margin: 14px 0 0 -10px;
+}
+@media (max-width: 560px) {
+  .who .body {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .person {
+    flex-basis: 33.333%;
+  }
+  .person h4 {
+    font-size: 23px;
+  }
+  .person .role {
+    font-size: 0.9rem;
+  }
+}

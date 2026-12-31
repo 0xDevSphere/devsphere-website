@@ -1,0 +1,35 @@
+/* the wooden door */
+#welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  touch-action: none;
+}
+.welcome #welcome {
+  display: block;
+}
+.welcome body {
+  overflow: hidden;
+}
+#welcome canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+#welcome > div {
+  position: absolute;
+  inset: calc(var(--under, 70%) + 3svh) 16px auto;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: #f3e3c6;
+  opacity: calc(1 - var(--go, 0) * 9);
+}
+.welcome[data-burning="1"] #welcome > div {
+  pointer-events: none;
+}
+#welcome p {
+  padding: 5px 12px 7px;
+  font: 400 25px/1 var(--pixel);
+  background: #2b2032;
+}

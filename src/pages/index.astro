@@ -1,0 +1,71 @@
+---
+import Base from "../layouts/Base.astro";
+import FirstPaint from "../components/shell/FirstPaint.astro";
+import Loader from "../components/shell/Loader.astro";
+import Welcome from "../components/shell/Welcome.astro";
+import Header from "../components/shell/Header.astro";
+import Speech from "../components/shell/Speech.astro";
+import Footer from "../components/shell/Footer.astro";
+import Dialogs from "../components/shell/Dialogs.astro";
+import Hero from "../components/sections/Hero.astro";
+import Programs from "../components/sections/Programs.astro";
+import Calendar from "../components/sections/Calendar.astro";
+import Apprenticeship from "../components/sections/Apprenticeship.astro";
+import ArcadeDoor from "../components/sections/ArcadeDoor.astro";
+import Arcade from "../components/sections/Arcade.astro";
+import Team from "../components/sections/Team.astro";
+import Voices from "../components/sections/Voices.astro";
+import Partners from "../components/sections/Partners.astro";
+import Faq from "../components/sections/Faq.astro";
+import Join from "../components/sections/Join.astro";
+import { keep, publicSite } from "../lib/store";
+import { spans } from "../lib/schema";
+import { homeFacts } from "../lib/seo";
+import Facts from "../components/seo/Facts.astro";
+
+export const prerender = false; // events, team and notice come from the admin panel
+
+const { live, sure } = await publicSite();
+// browsers ask every time; the host may answer from its copy (see forget() in lib/store.ts). Never keep a page made while the store was down.
+Astro.response.headers.set("Cache-Control", "no-cache");
+if (sure) for (const [name, value] of Object.entries(keep)) Astro.response.headers.set(name, value);
+const feasts = spans(live.festivals);
+const data = JSON.stringify({ events: live.events, notice: live.notice, feasts }).replaceAll("<", "\\u003c");
+---
+
+<Base>
+  <FirstPaint slot="head" feasts={feasts} />
+  <Facts slot="head" facts={await homeFacts(live, Astro.site!)} />
+
+  <Loader />
+  <Welcome live={live} />
+  <canvas id="valley" aria-hidden="true"></canvas>
+  <script is:inline type="application/json" id="live" set:html={data}></script>
+  <a class="sr skip" href="#main">
+    Skip to content
+  </a>
+  <Header live={live} />
+
+  <!-- The order here is the raven's route. Each data-stop needs its place in story/index.ts, build(). -->
+  <main id="main">
+    <Hero />
+    <Programs />
+    <Calendar />
+    <Apprenticeship />
+    <ArcadeDoor />
+    <Team live={live} />
+    <Voices />
+    <Partners />
+    <Faq />
+    <Join />
+  </main>
+
+  <Speech />
+  <Arcade />
+  <Footer />
+  <Dialogs live={live} />
+</Base>
+
+<script>
+  import "../scripts/home";
+</script>

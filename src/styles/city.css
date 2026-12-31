@@ -1,0 +1,1015 @@
+/* the game: the city fills the screen, and words only come when someone speaks */
+html:has(#city),
+html:has(#city) body {
+  height: 100%;
+  overflow: hidden;
+  background: #0d0b15;
+}
+#city {
+  position: fixed;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+}
+html:has(#city) :is(header, .act, .keys, .thumbs, .talk) {
+  position: fixed;
+  z-index: 1;
+  font: 400 30px/1 var(--pixel);
+  color: #fbf4e6;
+}
+.place {
+  position: fixed;
+  z-index: 1;
+  top: 132px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 400 clamp(44px, 5vw, 72px) / 1 var(--pixel);
+  color: #fbf4e6;
+  text-shadow: 0 5px 0 #0d0b15;
+  opacity: 0;
+  pointer-events: none;
+}
+html:has(#city) header {
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 20px var(--gut);
+  pointer-events: none;
+}
+html:has(#city) header :is(a, button) {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  pointer-events: auto;
+  text-decoration: none;
+  text-shadow: 0 3px 0 #0d0b15;
+}
+html:has(#city) header div {
+  display: flex;
+  gap: clamp(10px, 2vw, 28px);
+}
+#map label {
+  gap: 8px;
+}
+#map select {
+  min-height: 40px;
+  padding: 0 8px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--alt);
+  border: 0;
+}
+html:has(#city) header :is(a, button):hover {
+  color: #ffe2a0;
+}
+html:has(#city) header svg {
+  width: 24px;
+  height: 24px;
+}
+html:has(#city) [data-sound][aria-pressed="false"] {
+  opacity: 0.55;
+}
+html:has(#city):not([data-mode="play"]) header [data-open="map"] {
+  display: none;
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 32px;
+  padding: 0 8px 4px;
+  font: 400 24px/1 var(--pixel);
+  color: #1f1a30;
+  background: #fbf4e6;
+  border-bottom: 4px solid #b9a98f;
+}
+/* the first screen says what the club is, in the dark street below its own sign */
+.front {
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 64px var(--gut) calc(34px + env(safe-area-inset-bottom));
+  text-align: center;
+  color: #fbf4e6;
+  background: linear-gradient(transparent, rgb(13 11 21 / 0.82) 34%, #0d0b15);
+  pointer-events: none;
+}
+.front :is(button, a) {
+  pointer-events: auto;
+}
+.front :is(h1, h2) {
+  max-width: none;
+  font: 400 clamp(38px, 4.7vw, 76px) / 0.9 var(--pixel);
+  color: #fbf4e6;
+  text-wrap: balance;
+}
+.front :is(h1, h2) + p {
+  margin: 14px auto 0;
+  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+  font-weight: 500;
+}
+.front .acts {
+  justify-content: center;
+  align-items: center;
+  margin-top: 22px;
+}
+.front [hidden] {
+  display: none;
+}
+.front .linkish,
+.front .news {
+  min-height: 44px;
+  font: 400 28px/1 var(--pixel);
+  color: #ffd98a;
+}
+.front .news {
+  margin-top: 8px;
+}
+html[data-door] .front .club,
+html:not([data-door]) .front .door {
+  display: none;
+}
+.front .door h2 {
+  font-size: clamp(56px, 8vw, 124px);
+}
+html:not([data-mode="title"]) .front,
+html:is([data-mode="title"], [data-watch]):has(#city) header :is(a, [data-open]) {
+  display: none;
+}
+.act {
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -44px 0 0;
+  translate: -50% 0;
+  min-height: 44px;
+  text-shadow: 0 3px 0 #0d0b15;
+  white-space: nowrap;
+}
+.act[hidden],
+.talk[hidden] {
+  display: none !important;
+}
+.keys {
+  left: var(--gut);
+  bottom: 26px;
+  display: none;
+  gap: 26px;
+  text-shadow: 0 3px 0 #0d0b15;
+}
+.keys li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+html[data-mode="play"] .keys {
+  display: flex;
+  animation: leave 0.6s steps(4) 22s forwards;
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.thumbs {
+  display: none;
+  right: 16px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  gap: 10px;
+}
+.thumbs button {
+  min-width: 84px;
+  min-height: 64px;
+  color: #1f1a30;
+  background: #fbf4e6;
+  border-bottom: 5px solid #b9a98f;
+}
+@media (pointer: coarse) {
+  html[data-mode="play"] .keys,
+  .act kbd {
+    display: none;
+  }
+  html[data-mode="play"] .thumbs {
+    display: flex;
+  }
+}
+/* who speaks, and what: a band like the bottom of a film */
+.talk {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 172px;
+  padding: 22px max(var(--gut), 50% - 520px) calc(26px + env(safe-area-inset-bottom));
+  background: #0d0b15;
+  cursor: pointer;
+}
+.talk [data-who] {
+  color: #ffd98a;
+}
+.talk [data-text] {
+  margin-top: 8px;
+  max-width: 44em;
+  font:
+    500 clamp(1.15rem, 1.9vw, 1.65rem) / 1.4 "Familjen Grotesk Variable",
+    sans-serif;
+}
+.talk i {
+  visibility: hidden;
+}
+.talk [data-picks] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 30px;
+  margin-top: 12px;
+}
+.talk [data-picks] > * {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  text-decoration: none;
+  color: #9ff5ee;
+}
+.talk [data-picks] > :is(:hover, :focus-visible) {
+  color: #ffd98a;
+  outline: 0;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.talk:not([hidden]) ~ .thumbs,
+html:has(.talk:not([hidden])) :is(.thumbs, .keys) {
+  visibility: hidden;
+}
+/* panels: one plain dark sheet, only when asked for */
+html:has(#city) dialog {
+  border: 0;
+  background: #17121f;
+  color: #f6ecd9;
+}
+html:has(#city) dialog::backdrop {
+  background: rgb(8 6 14 / 0.72);
+}
+:is(#map, #events, #card, #club, #circuit)[open] {
+  width: min(620px, calc(100vw - 24px));
+  max-height: 94dvh;
+  padding: 30px clamp(18px, 4vw, 40px) 34px;
+}
+:is(#map, #events, #card, #club, #circuit) > form[method="dialog"] {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+:is(#map, #events, #card, #club, #circuit) > form[method="dialog"] button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+:is(#map, #events, #card, #club, #circuit) > form[method="dialog"] svg {
+  width: 22px;
+  height: 22px;
+}
+:is(#map, #events, #card, #club, #circuit) h2 {
+  font: 400 46px/0.9 var(--pixel);
+}
+#map ul {
+  margin: 18px 0 14px;
+}
+#map li button {
+  width: 100%;
+  min-height: 50px;
+  text-align: left;
+  font: 400 32px/1 var(--pixel);
+}
+#map li button:is(:hover, :focus-visible) {
+  color: #ffd98a;
+}
+#map p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding-top: 14px;
+  border-top: 2px solid var(--line);
+}
+#map p > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soft);
+}
+#map p > :hover {
+  color: var(--ink);
+}
+#events .month {
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#events [data-list] {
+  margin-top: 18px;
+}
+#events [data-list] li {
+  padding: 8px 0;
+}
+#card > * + * {
+  margin-top: 16px;
+}
+#card[open] {
+  width: min(1080px, calc(100vw - 24px));
+}
+[data-maker] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+#card canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+#card h2 {
+  padding-right: 48px;
+}
+#card .acts {
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+#card .acts .btn {
+  min-height: 48px;
+  padding: 0 clamp(12px, 3vw, 24px) 3px;
+  white-space: nowrap;
+}
+.preview {
+  padding-bottom: 10px;
+  background: var(--paper);
+}
+.small-acts {
+  display: flex;
+  gap: 24px;
+  margin-top: 8px;
+}
+.small-acts button {
+  min-height: 44px;
+}
+.small-acts :disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.choices [role="tablist"] {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--line);
+}
+.choices [role="tab"] {
+  min-height: 48px;
+  padding: 0 4px;
+  font: 400 26px/1 var(--pixel);
+  color: var(--soft);
+}
+.choices [role="tab"]:hover {
+  color: #ffd98a;
+}
+.choices [role="tab"][aria-selected="true"] {
+  color: #1f1a30;
+  background: #fbf4e6;
+}
+.choices [role="tabpanel"]:not([hidden]) {
+  display: grid;
+  gap: 8px;
+}
+.choices [role="tabpanel"] > input {
+  min-width: 0;
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 0 14px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--alt);
+  border: 0;
+}
+.choices fieldset:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.choices legend {
+  padding: 0 0 4px;
+  font-weight: 600;
+}
+.choices fieldset label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px 2px;
+  font: 400 23px/1 var(--pixel);
+  background: var(--alt);
+  cursor: pointer;
+}
+.choices fieldset input[type="color"] {
+  width: 56px;
+  height: 40px;
+  padding: 4px;
+  background: var(--alt);
+  border: 0;
+  cursor: pointer;
+}
+.choices fieldset input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choices label[style]::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: var(--col);
+  outline: 1px solid #8a85a0;
+}
+.choices label:hover {
+  color: #ffd98a;
+}
+.choices label:has(:checked) {
+  color: #1f1a30;
+  background: #fbf4e6;
+}
+.choices label:has(:focus-visible) {
+  outline: 3px solid #ffd98a;
+  outline-offset: 2px;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  [data-maker] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html:has(#city) .logos {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  align-items: center;
+  background: none;
+}
+html:has(#city) .logos li {
+  height: 40px;
+  padding: 0;
+  background: none;
+}
+html:has(#city) .logos img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
+}
+/* the lamp in the arcade: switches on the left, current runs through the parts to the lamp on the right */
+#circuit[open] {
+  width: min(760px, calc(100vw - 24px));
+  transition: background 0.4s steps(4);
+}
+#circuit[data-lit] {
+  background: #33253a;
+}
+#circuit .board {
+  position: relative;
+  margin: 18px 0 6px;
+}
+#circuit .board svg {
+  display: block;
+  width: 100%;
+}
+#circuit :is(.edge, .wire) {
+  fill: none;
+  stroke-width: 12;
+  stroke: #17121f;
+}
+#circuit[data-lit] .edge {
+  stroke: #33253a;
+}
+#circuit .wire {
+  stroke-width: 6;
+  stroke: #4a4366;
+}
+#circuit .wire.on {
+  stroke: #8fe6e0;
+  stroke-dasharray: 14 5;
+  animation: current 0.5s linear infinite;
+}
+@keyframes current {
+  to {
+    stroke-dashoffset: -19;
+  }
+}
+#circuit .gate rect {
+  fill: #2b2545;
+  stroke: #6f668f;
+  stroke-width: 3;
+}
+#circuit .gate.on rect {
+  fill: #1f4a55;
+  stroke: #8fe6e0;
+}
+#circuit .plug {
+  fill: #17121f;
+  stroke: #6f668f;
+  stroke-width: 3;
+}
+#circuit .plug.on {
+  fill: #8fe6e0;
+  stroke: #d8fffb;
+}
+#circuit svg text {
+  font: 400 24px/1 var(--pixel);
+  fill: #fbf4e6;
+  text-anchor: middle;
+}
+#circuit .iron {
+  fill: #8d86ab;
+}
+#circuit .glass {
+  fill: #221d38;
+}
+#circuit :is(.glow, .fire) {
+  fill: none;
+}
+#circuit .lamp.on .glow {
+  fill: rgb(255 217 138 / 0.22);
+}
+#circuit .lamp.on .glass {
+  fill: #ffe2a0;
+}
+#circuit .lamp.on .fire {
+  fill: #fff;
+}
+/* how many lamps are done */
+#circuit [data-count] {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+#circuit [data-count] i {
+  width: 26px;
+  height: 10px;
+  background: #4a4366;
+}
+#circuit [data-count] .on {
+  background: #ffe2a0;
+}
+#circuit output {
+  display: block;
+  min-height: 1.7em;
+  font-weight: 600;
+  color: #ffe2a0;
+}
+/* a lever: up and bright is on */
+#circuit [data-switches] button {
+  position: absolute;
+  left: 0;
+  width: 10.4%;
+  min-width: 44px;
+  height: clamp(46px, 25%, 74px);
+  translate: 0 -50%;
+  background: #2b2545;
+  border: 3px solid #6f668f;
+}
+#circuit [data-switches] button::after {
+  content: "";
+  position: absolute;
+  inset: 52% 5px 5px;
+  background: #8d86ab;
+}
+#circuit [data-switches] button:hover {
+  border-color: #fbf4e6;
+}
+#circuit [data-switches] [aria-pressed="true"] {
+  background: #1f4a55;
+  border-color: #8fe6e0;
+}
+#circuit [data-switches] [aria-pressed="true"]::after {
+  inset: 5px 5px 52%;
+  background: #8fe6e0;
+}
+/* everything about the club, to read */
+#club[open] {
+  width: min(860px, calc(100vw - 24px));
+}
+#club .lead {
+  margin: 16px 0 20px;
+  max-width: 38em;
+  font-size: 1.2rem;
+}
+#club h3 {
+  margin: 44px 0 10px;
+  font: 400 36px/1 var(--pixel);
+  color: #ffd98a;
+}
+#club .acts {
+  align-items: center;
+  margin-top: 16px;
+}
+#club dl > div {
+  display: grid;
+  grid-template-columns: 11em 1fr;
+  gap: 4px 24px;
+  padding: 14px 0;
+  border-top: 2px solid var(--line);
+}
+#club dt {
+  font: 400 27px/1.05 var(--pixel);
+}
+#club dd {
+  margin: 0;
+}
+#club dd ul {
+  margin-top: 8px;
+  color: var(--soft);
+}
+#club .crew {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 22px;
+}
+#club .crew li {
+  display: flex;
+  gap: 14px;
+}
+#club .crew img {
+  flex: none;
+  image-rendering: pixelated;
+}
+#club .crew button {
+  min-height: 44px;
+  font: 400 26px/1 var(--pixel);
+  text-align: left;
+}
+#club .crew button:hover {
+  color: #ffd98a;
+}
+#club .crew p {
+  color: var(--soft);
+}
+#club figure {
+  margin: 0;
+  padding: 14px 0;
+  border-top: 2px solid var(--line);
+}
+#club figcaption {
+  margin-top: 6px;
+  color: var(--soft);
+}
+@media (max-width: 560px) {
+  #club dl > div {
+    grid-template-columns: 1fr;
+  }
+}
+#map [data-done]::after {
+  content: " repaired";
+  color: #9ff5ee;
+}
+html[data-mode="title"] header div {
+  margin-left: auto;
+}
+/* by daylight the words are dark */
+html[data-side="valley"]:has(#city) :is(header, .act, .keys),
+html[data-side="valley"] .place {
+  color: #28325a;
+}
+html[data-side="valley"]:has(#city) :is(header :is(a, button), .act, .keys),
+html[data-side="valley"] .place {
+  text-shadow:
+    0 0 3px #fdf8ec,
+    0 2px 0 #fdf8ec;
+}
+html[data-side="valley"]:has(#city) header :is(a, button):hover {
+  color: #8f2f52;
+}
+html[data-side="valley"]:has(#city) header [data-sound][aria-pressed="false"] {
+  opacity: 0.8;
+}
+@media (max-width: 560px) {
+  #map li button {
+    font-size: 26px;
+  }
+}
+/* the film: a strip of picture between two dark bands, with one line below */
+html[data-watch] header {
+  display: none; /* the film has its own sound button */
+}
+#film {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  image-rendering: pixelated;
+  object-fit: contain; /* the film is as wide as in a cinema: dark above and below */
+  background: #0d0b15;
+}
+.roll {
+  position: fixed;
+  z-index: 7;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+html[data-watch] #film {
+  animation: dawn 1.6s steps(8);
+}
+@keyframes dawn {
+  from {
+    opacity: 0;
+  }
+}
+.caption,
+.leave {
+  position: fixed;
+  z-index: 7;
+  bottom: 0;
+  height: 12dvh;
+  font: 400 clamp(26px, 3vw, 44px) / 1 var(--pixel);
+  color: #fbf4e6;
+  text-shadow:
+    2px 0 #0d0b15,
+    -2px 0 #0d0b15,
+    0 2px #0d0b15,
+    0 -2px #0d0b15,
+    2px 2px #0d0b15,
+    -2px 2px #0d0b15; /* on a phone held sideways it stands on the picture */
+}
+.caption {
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0 clamp(20px, 12vw, 200px);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.leave {
+  right: 0;
+  min-width: 72px;
+  padding: 0 var(--gut);
+  font-size: 28px;
+  color: #b9a9c4;
+}
+.hear {
+  right: auto;
+  left: 0;
+}
+.leave:hover {
+  color: #ffe2a0;
+}
+html:not([data-watch]) :is(#film, .caption, .leave, .roll),
+html[data-rolling] .roll {
+  display: none;
+}
+/* the one thing to do now */
+.goal {
+  position: fixed;
+  z-index: 1;
+  top: 20px;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(760px, calc(100vw - 480px));
+  text-align: center;
+  font: 400 30px/1 var(--pixel);
+  color: #fbf4e6;
+  background: #0d0b15;
+  padding: 10px 24px 14px;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.goal p {
+  margin-top: 4px;
+}
+.goal button {
+  display: none;
+  min-height: 44px;
+  margin: 2px auto 0;
+  align-items: center;
+  gap: 10px;
+  color: #9ff5ee;
+  text-shadow: inherit;
+  pointer-events: auto;
+}
+.goal button:hover {
+  color: #ffe2a0;
+}
+html[data-other] .goal button {
+  display: inline-flex;
+}
+.goal[hidden] {
+  display: none;
+}
+@media (max-width: 900px) {
+  .goal {
+    top: 74px;
+    max-width: calc(100vw - 32px);
+    font-size: 26px;
+  }
+  .place {
+    top: 190px;
+  }
+  /* a phone: the lines get a deeper band of their own */
+  .caption {
+    height: 21dvh;
+  }
+  .caption {
+    padding-inline: 20px;
+  }
+  .leave {
+    top: 0;
+    bottom: auto;
+    right: auto;
+    left: 0;
+  }
+  .hear {
+    right: 0;
+    left: auto;
+  }
+}
+@media (pointer: coarse) {
+  html[data-other] .goal button {
+    display: none; /* the big Turn button lights up instead */
+  }
+  html[data-other] .thumbs [data-turn] {
+    background: #ffd98a;
+    border-color: #b98a4a;
+  }
+}
+.caption b {
+  font-weight: 400;
+  font-size: 0.72em;
+  color: #ffd98a;
+}
+.goal small {
+  display: block;
+  font-size: 0.72em;
+  color: #ffd98a;
+}
+/* places can be flown to, and turned over, freely once the story is told */
+html:not([data-free]) :is(.fly, .mine),
+html:not([data-free], [data-other]) .thumbs [data-turn] {
+  display: none;
+}
+/* a phone held upright: the middle of the film, larger */
+@media (max-aspect-ratio: 1) {
+  #film {
+    top: 22dvh;
+    height: 50dvh;
+    object-fit: cover;
+    box-shadow: 0 0 0 100dvh #0d0b15;
+  }
+  .caption {
+    bottom: 4dvh;
+  }
+}
+/* a phone held upright is asked to turn */
+.upright {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  font: 400 40px/1 var(--pixel);
+  color: #fbf4e6;
+  background: #0d0b15;
+}
+.upright .linkish {
+  min-height: 44px;
+  font: 400 26px/1 var(--pixel);
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  html:is([data-mode="play"], [data-watch]):not([data-tall]) .upright {
+    display: grid;
+  }
+}
+/* a phone held sideways: every bar is lower, so the street stays in sight */
+@media (max-height: 480px) and (orientation: landscape) {
+  html:has(#city) header {
+    padding-block: 6px;
+  }
+  html:has(#city) header img {
+    width: 34px;
+    height: 34px;
+  }
+  /* between the logo and the buttons, never under them */
+  .goal {
+    top: 6px;
+    left: calc(var(--gut) + 48px);
+    translate: none;
+    max-width: calc(100vw - 2 * var(--gut) - 306px);
+    padding: 5px 14px 8px;
+    font-size: 21px;
+    text-align: left;
+  }
+  .caption {
+    justify-content: flex-end;
+    padding-bottom: 7px;
+    font-size: clamp(20px, 3.2vw, 28px);
+  }
+  :is(#map, #events, #card, #club, #circuit)[open] {
+    padding-block: 16px 18px;
+  }
+  :is(#map, #events, #card, #club, #circuit) > form[method="dialog"] {
+    top: 6px;
+  }
+  :is(#map, #events, #card, #club, #circuit) h2 {
+    font-size: 34px;
+  }
+  /* the whole puzzle is seen at once */
+  #circuit[open] {
+    width: min(760px, 100vw - 24px, (94dvh - 118px) * 2.3 + 2 * clamp(18px, 4vw, 40px));
+  }
+  #circuit [data-count] {
+    margin-top: 6px;
+  }
+  #circuit .board {
+    margin: 8px 0 2px;
+  }
+  #card > form[method="dialog"] {
+    margin: 0;
+  }
+  /* the picture and all its buttons are seen at once */
+  #card canvas {
+    width: 78%;
+  }
+  .small-acts {
+    margin-top: 0;
+  }
+  #card .acts {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #card .acts .btn {
+    padding-inline: clamp(8px, 1.6vw, 20px);
+    font-size: clamp(19px, 2.8vw, 26px);
+  }
+  /* the name of the street gives way to what can be done here */
+  body:has(.act:not([hidden])) .place {
+    visibility: hidden;
+  }
+  .place {
+    top: 84px;
+  }
+  .talk {
+    min-height: 104px;
+    padding-block: 12px calc(12px + env(safe-area-inset-bottom));
+    font-size: 24px;
+  }
+  .talk [data-text] {
+    margin-top: 4px;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  .talk [data-picks] {
+    margin-top: 4px;
+  }
+  .front {
+    padding-block: 40px 14px;
+  }
+  .front :is(h1, h2) {
+    font-size: 34px;
+  }
+  .front :is(h1, h2) + p {
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+  .front .acts {
+    margin-top: 10px;
+  }
+  .thumbs {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}

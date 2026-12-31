@@ -1,0 +1,382 @@
+header.top {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  left: calc(max(var(--gut), 50% - 740px) + env(safe-area-inset-left)); /* in line with .wrap */
+  right: calc(max(var(--gut), 50% - 740px) + env(safe-area-inset-right));
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+header.top > * {
+  pointer-events: auto;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  padding: 0 16px 0 0;
+  font: 400 31px/1 var(--pixel);
+  text-decoration: none;
+}
+.logo img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.tools-top {
+  display: flex;
+}
+.nav {
+  display: flex;
+}
+.nav a,
+.menu :is(a, button),
+.tools-top summary,
+.tools-top .join {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 0 15px 3px;
+  font: 400 24px/1 var(--pixel);
+  text-decoration: none;
+}
+.nav a:hover,
+.menu :is(a, button):hover,
+.tools-top summary:hover {
+  color: var(--teal);
+}
+.tools-top .join {
+  color: var(--paper);
+  background: var(--ink);
+}
+.tools-top .join:hover {
+  color: #28325a;
+  background: #f0c04f;
+}
+.clock,
+.menu {
+  position: relative;
+}
+.clock svg {
+  width: 32px;
+  height: 32px;
+}
+.clock time {
+  min-width: 2.35em;
+}
+[data-hand] {
+  transform-origin: 12px 12px;
+  transition: transform 0.3s;
+}
+.dial {
+  position: absolute;
+  right: 0;
+  top: 58px;
+  width: min(330px, calc(100vw - 32px));
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  background: var(--paper);
+}
+.dial label {
+  font: 400 27px/1 var(--pixel);
+}
+.dial .btn {
+  justify-self: start;
+}
+.dial input {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: linear-gradient(90deg, #1d2c5c 18%, #dcc3cb 26%, #78afcf 34% 66%, #fbd5a0 73%, #8f78a5 78%, #1d2c5c 84%)
+    center / 100% 20px no-repeat;
+  cursor: grab;
+}
+.dial input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 36px;
+  background: #ffe9a8;
+  border: 5px solid #28325a;
+}
+.dial input::-moz-range-thumb {
+  width: 18px;
+  height: 26px;
+  border-radius: 0;
+  background: #ffe9a8;
+  border: 5px solid #28325a;
+}
+[data-sky="night"] .dial input::-webkit-slider-thumb {
+  background: #f3f0e2;
+  border-color: #8f9bd0;
+}
+[data-sky="night"] .dial input::-moz-range-thumb {
+  background: #f3f0e2;
+  border-color: #8f9bd0;
+}
+.dial select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  font:
+    600 1rem/1 "Familjen Grotesk Variable",
+    sans-serif;
+  color: var(--ink);
+  background: var(--alt);
+  border: 0;
+  border-bottom: 5px solid var(--alt-edge);
+}
+.dial label + select {
+  margin-top: -8px;
+}
+.sound {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 50px;
+  justify-content: center;
+}
+.sound svg {
+  width: 26px;
+  height: 26px;
+}
+.tools-top > .sound:hover {
+  color: var(--teal);
+}
+.sound .cross,
+.sound[aria-pressed="false"] .waves {
+  display: none;
+}
+.sound[aria-pressed="false"] .cross {
+  display: block;
+}
+.small-only {
+  display: none;
+}
+.quests {
+  position: relative;
+  display: none;
+  margin-right: auto;
+}
+.story .quests {
+  display: block;
+}
+.quests > summary {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 0 14px 3px;
+  font: 400 24px/1 var(--pixel);
+}
+.quests > summary svg {
+  width: 21px;
+  height: 25px;
+  color: var(--straw);
+  transform: none !important;
+}
+.quests > summary:hover,
+.quests[open] > summary {
+  color: var(--teal);
+}
+.quests.fresh > summary {
+  color: #28325a;
+  background: #f0c04f;
+}
+.quests.fresh > summary svg {
+  color: #28325a;
+}
+.log {
+  position: absolute;
+  left: 0;
+  top: 58px;
+  width: min(340px, calc(100vw - 24px));
+  padding: 8px 12px 12px;
+  background: var(--paper);
+}
+.log li {
+  display: flex;
+}
+.log [data-tick] {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.log [data-tick]:hover i {
+  outline: 2px solid var(--straw);
+}
+.log a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 8px 2px;
+  font: 400 25px/1 var(--pixel);
+  text-decoration: none;
+}
+.log a:hover {
+  background: var(--alt);
+}
+.log i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 4px solid var(--ink);
+}
+.log i svg {
+  width: 14px;
+  height: 14px;
+  visibility: hidden;
+}
+.log .won i {
+  color: #28325a;
+  background: #e2b23c;
+}
+.log .won i svg {
+  visibility: visible;
+}
+.log .won [data-name] {
+  color: var(--soft);
+}
+.promise,
+.log .door {
+  padding: 8px 8px 0;
+  font-weight: 600;
+}
+.log .door {
+  padding-bottom: 6px;
+}
+.all :is(ul, .promise) {
+  display: none;
+}
+.door .acts {
+  align-items: center;
+  margin-top: 12px;
+}
+.card .door {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 2px solid var(--line);
+}
+/* at the last tower the door is on the board */
+[data-at="12"] .quests.all {
+  visibility: hidden;
+}
+@media (pointer: coarse) {
+  .by-key {
+    display: none;
+  }
+}
+.menu {
+  display: none;
+}
+.menu nav {
+  position: absolute;
+  right: 0;
+  top: 58px;
+  width: 230px;
+  background: var(--paper);
+}
+.menu nav button {
+  width: 100%;
+}
+.menu nav :is(a, button) + :is(a, button) {
+  border-top: 2px solid var(--line);
+}
+@media (max-width: 1400px) {
+  .nav a {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 1180px) {
+  .nav {
+    display: none;
+  }
+  .menu {
+    display: block;
+  }
+}
+@media (max-width: 620px) {
+  .logo {
+    font-size: 26px;
+    padding-inline: 8px 11px;
+    gap: 7px;
+  }
+  .logo img {
+    width: 34px;
+    height: 34px;
+  }
+  .quests .word {
+    display: none;
+  }
+  .quests > summary {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .clock time {
+    display: none;
+  }
+  .tools-top summary,
+  .tools-top .join {
+    padding-inline: 11px;
+  }
+  .dial {
+    right: -70px;
+  }
+  .tools-top > .sound {
+    display: none;
+  }
+  .small-only {
+    display: inline-flex;
+  }
+}
+@media (max-width: 400px) {
+  .logo {
+    font-size: 22px;
+  }
+  .logo img {
+    width: 28px;
+    height: 28px;
+  }
+  .quests [data-count] {
+    display: none;
+  }
+  .tools-top summary,
+  .tools-top .join {
+    padding-inline: 9px;
+    font-size: 22px;
+  }
+  .clock svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (max-width: 430px) {
+  .quests [data-count] {
+    display: none;
+  }
+  .quests > summary {
+    padding-inline: 6px;
+  }
+}
+/* the badge alone says who we are; the flag, the way to story mode, always stays */
+@media (max-width: 360px) {
+  .logo {
+    font-size: 0;
+  }
+}
+/* between a phone and a tablet the flag and the count are enough */
+@media (max-width: 680px) {
+  .quests .word {
+    display: none;
+  }
+}

@@ -1,0 +1,32 @@
+---
+import { apprenticeship, settings } from "../../lib/site";
+const site = await settings();
+---
+
+<section class="track right" id="apprenticeship" data-stop>
+  <div class="wrap">
+    <div class="card">
+      <h2>Apprenticeship</h2>
+      <p>Three months of real tasks with a mentor.</p>
+      <ol class="steps">
+        {apprenticeship.map(([cmd, t, b]) => (
+          <li>
+            <b>{cmd}</b>
+            <div>
+              <h3>{t}</h3>
+              <p>{b}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="acts">
+        <a class="btn" href={site.apprenticeForm} target="_blank" rel="noopener">
+          Apply as an apprentice
+        </a>
+        <a class="btn alt" href="/apprenticeship" data-open="apprentice-guide">
+          How it works
+        </a>
+      </p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,29 @@
+# Every push and pull request: the build, the game rules, the page in Chrome and the admin panel.
+name: Checks
+on: { push: { branches: [main, new-website] }, pull_request: {} }
+permissions: { contents: read }
+concurrency: { group: "checks-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { part: [desktop, phone, parts, clock, valley, world, sizes, fallbacks, admin] }
+    env: { BASE_URL: "http://localhost:4321", PART: "${{ matrix.part }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Start the site with a password made up for this run
+        run: |
+          sh scripts/db.sh
+          sed "s/^ADMIN_PASSWORD=/&$(openssl rand -hex 16)/" .env.example > .env
+          nohup pnpm astro dev > server.log 2>&1 &
+          curl -s --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null --fail "$BASE_URL/"
+      - run: if [ "$PART" = admin ]; then pnpm test:admin; else pnpm test:ui "$PART"; fi
+      - if: failure()
+        run: tail -50 server.log

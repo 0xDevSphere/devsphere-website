@@ -1,0 +1,88 @@
+/* words that belong to the scene: the engine holds them beside the raven, the owl and the balloon */
+.story section {
+  pointer-events: none;
+}
+.story :is(.card, .house, .cloth) {
+  pointer-events: auto;
+}
+.story :is(.card, .house) {
+  position: relative;
+  z-index: 1;
+}
+.say,
+.story .cloth {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  visibility: hidden;
+}
+.say[data-on],
+.story .cloth[data-on] {
+  visibility: visible;
+}
+/* what the raven and the owl say: words in the air above them, edged with the sky's own colour */
+.say {
+  width: max-content;
+  max-width: min(330px, 66vw);
+  padding: 4px 6px 12px;
+  font: 400 31px/0.95 var(--pixel);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  text-shadow:
+    3px 0 var(--veil),
+    -3px 0 var(--veil),
+    0 3px var(--veil),
+    0 -3px var(--veil),
+    3px 3px var(--veil),
+    -3px 3px var(--veil),
+    3px -3px var(--veil),
+    -3px -3px var(--veil);
+}
+/* the raven has more to show: press its words to fly on */
+.say[data-say="raven"]:not([data-at="12"]) {
+  cursor: pointer;
+}
+.say[data-say="raven"]:not([data-at="12"]):hover {
+  color: var(--teal);
+}
+.say[data-say="owl"],
+.say[data-at="12"] {
+  pointer-events: none;
+}
+.cloth {
+  display: block;
+  width: fit-content;
+  max-width: 290px;
+  padding: 12px 18px 15px;
+  font: 400 26px/1 var(--pixel);
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  color: #fffaf0;
+  background: #a83a63;
+  border: 4px solid #6d2341;
+}
+.cloth[hidden] {
+  display: none;
+}
+.cloth:hover {
+  background: #c04a76;
+}
+.story .cloth {
+  width: 290px;
+}
+.story .cloth::before,
+.story .cloth::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 14px);
+  width: 3px;
+  height: 14px;
+  background: #28325a;
+}
+.story .cloth::after {
+  left: calc(50% + 11px);
+}

@@ -1,0 +1,59 @@
+.voices .card {
+  width: min(52rem, 100%);
+}
+.voices fieldset {
+  border: 0;
+  min-width: 0;
+}
+.notes {
+  display: grid;
+}
+.notes figure {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  display: grid;
+  gap: 14px;
+  align-content: end; /* the name stays in its place whatever the length */
+}
+.notes blockquote {
+  font-size: var(--size);
+  font-weight: 600;
+  line-height: 1.34;
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+.notes figcaption {
+  color: var(--soft);
+}
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.names label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.names label:hover {
+  background: var(--hover);
+}
+.names label:has(:checked) {
+  background: var(--straw);
+  color: #28325a;
+}
+.names label:has(:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.names input {
+  position: absolute;
+  opacity: 0;
+  appearance: none;
+}

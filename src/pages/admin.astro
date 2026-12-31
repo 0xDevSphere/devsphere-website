@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+import Month from "../components/Month.astro";
+import "../styles/admin.css";
+// Only the login form is public. Every read and write goes through /api, which checks the session.
+---
+
+<Base title="Admin | DevSphere" noindex>
+  <main id="admin">
+    <form id="login" class="card" hidden>
+      <h1>Admin</h1>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required />
+      <button class="btn">Sign in</button>
+      <p class="msg" role="alert"></p>
+    </form>
+    <div id="desk" hidden>
+      <header>
+        <h1>DevSphere admin</h1>
+        <p>
+          <a href="/" target="_blank">
+            See the site
+          </a>
+          <button type="button" class="linkish" data-out>
+            Sign out
+          </button>
+        </p>
+      </header>
+      <div class="tabs" role="tablist" aria-label="What to change"></div>
+      <div id="when" class="calendar" hidden>
+        <Month as="h2" />
+      </div>
+      <section role="tabpanel" id="panel" tabindex="-1"></section>
+      <div class="save">
+        <p class="msg" role="status"></p>
+        <button type="button" class="btn alt" data-discard>
+          Undo changes
+        </button>
+        <button type="button" class="btn" data-save>
+          Save
+        </button>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import "../scripts/admin/panel";
+</script>

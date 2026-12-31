@@ -1,0 +1,38 @@
+---
+// One icon style for every profile link. Only links that exist are shown.
+const ICONS = {
+  github: [
+    "GitHub",
+    "M3 1h2v1h1v1h4V2h1V1h2v4h1v5h-1v1h-1v1h-2v3H6v-1H4v-1H3v-1h2v1h1v-1H5v-1H4v-1H3V9H2V5h1zM5 6v3h6V6z",
+  ],
+  linkedin: ["LinkedIn", "M1 1h4v3H1zM1 6h4v9H1zM6 6h4v1h3v1h2v7h-4v-5h-1v5H6z"],
+  instagram: [
+    "Instagram",
+    "M3 1h10v1h1v1h1v10h-1v1h-1v1H3v-1H2v-1H1V3h1V2h1zM3 3v10h10V3zM6 5h4v1h1v4h-1v1H6v-1H5V6h1zM7 7v2h2V7zM11 4h1v1h-1z",
+  ],
+  x: [
+    "X",
+    "M1 1h4v2h1v2h1v1h2V5h1V3h1V1h4v2h-1v2h-1v1h-1v1h-1v2h1v1h1v1h1v2h1v2h-4v-2h-1v-2H9v-1H7v1H6v2H5v2H1v-2h1v-2h1v-1h1V9h1V7H4V6H3V5H2V3H1z",
+  ],
+} as const;
+const { person } = Astro.props;
+---
+
+<p class="links">
+  {Object.entries(ICONS).map(
+    ([k, [label, d]]) =>
+      person[k] && (
+        <a href={person[k]} target="_blank" rel="noopener" aria-label={`${person.name} on ${label}`}>
+          <svg
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            fill-rule="evenodd"
+            shape-rendering="crispEdges"
+            aria-hidden="true"
+          >
+            <path d={d} />
+          </svg>
+        </a>
+      ),
+  )}
+</p>

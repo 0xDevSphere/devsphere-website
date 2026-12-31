@@ -1,0 +1,36 @@
+/* a longer page at its own address */
+body:has(.document) {
+  background: linear-gradient(#8fb3cd, #dfe6ea 70vh);
+}
+.document {
+  padding: 96px 16px 40px;
+}
+.document .card {
+  width: min(760px, 100%);
+  margin-inline: auto;
+}
+.document h1 {
+  max-width: none;
+  color: var(--ink);
+  font-size: clamp(44px, 8vw, 76px);
+}
+.document .card > * {
+  max-width: 65ch;
+}
+.document h2 {
+  margin-top: 28px;
+  font-size: 36px;
+}
+.document h3 {
+  margin-top: 20px;
+  font: 400 27px/1 var(--pixel);
+  color: var(--teal);
+}
+.document ul {
+  list-style: square;
+  padding-left: 22px;
+}
+.document ol {
+  list-style: decimal;
+  padding-left: 22px;
+}

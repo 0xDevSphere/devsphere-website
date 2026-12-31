@@ -1,0 +1,329 @@
+---
+// The Last Backup: story mode. The home page opens it once its quests are done and the lantern is home.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import Month from "../components/Month.astro";
+import Club from "../components/sections/Club.astro";
+import Dialogs from "../components/shell/Dialogs.astro";
+import FirstPaint from "../components/shell/FirstPaint.astro";
+import { ordered, settings } from "../lib/site";
+import { spans } from "../lib/schema";
+import { GROUPS } from "../story/card";
+import { keep, publicSite } from "../lib/store";
+
+export const prerender = false;
+const site = await settings();
+const { live, sure } = await publicSite();
+Astro.response.headers.set("Cache-Control", "no-cache"); // as on the home page, see index.astro
+if (sure) for (const [name, value] of Object.entries(keep)) Astro.response.headers.set(name, value);
+const [programs, faq, voices, partners] = await Promise.all([
+  ordered("programs"),
+  ordered("faq"),
+  ordered("testimonials"),
+  ordered("partners"),
+]);
+const feasts = spans(live.festivals);
+const facts = JSON.stringify({
+  team: live.team.map(({ id, name, role, photo, group }) => ({ id, name, role, photo, group })),
+  programs: programs.map((p) => ({ id: p.id, ...p.data })),
+  faq: faq.map((f) => f.data),
+  voices: voices.map((v) => v.data),
+  apply: site.apprenticeForm,
+  events: live.events,
+  feasts,
+  notice: live.notice,
+}).replaceAll("<", "\\u003c");
+const places = [
+  ["workshops", "Workshops and hackathons"],
+  ["archive", "Open source and events"],
+  ["oak", "Apprenticeship and questions"],
+  ["arcade", "Arcade"],
+  ["crew", "The team"],
+  ["pier", "The pier"],
+];
+---
+
+<Base noindex>
+  <FirstPaint slot="head" feasts={feasts} />
+  <script is:inline>
+    document.documentElement.dataset.sky = "night";
+  </script>
+  <script is:inline type="application/json" id="facts" set:html={facts}></script>
+
+  <canvas id="city" role="img" aria-label="A pixel city at night, by a canal"></canvas>
+
+  <header>
+    <a href="/" aria-label="DevSphere home">
+      <img src="/icon-192.png" width="44" height="44" alt="" />
+    </a>
+    <div>
+      <button type="button" data-sound aria-pressed="false" aria-label="Sound">
+        <Icon name="sound" />
+      </button>
+      <button type="button" data-open="club">
+        About
+      </button>
+      <button type="button" data-open="map">
+        Menu
+      </button>
+      <a href={site.joinForm} target="_blank" rel="noopener">
+        Join
+      </a>
+    </div>
+  </header>
+
+  <main class="front">
+    <div class="club">
+      <h1>RV University’s open source and Web3 club</h1>
+      <p>Learn Git, build at hackathons, get real work merged. Free for every RVU student.</p>
+      <p class="acts">
+        <button type="button" class="btn" data-film hidden>
+          Enter story mode
+        </button>
+        <a class="btn" href="/" data-locked>
+          Bring the lantern home first
+        </a>
+        <a class="btn alt" href={site.joinForm} target="_blank" rel="noopener">
+          Join DevSphere
+        </a>
+        <button type="button" class="linkish" data-open="club">
+          About the club
+        </button>
+      </p>
+      <button type="button" class="news" data-open="events" hidden></button>
+    </div>
+    <div class="door">
+      <h2>The Last Backup</h2>
+      <p>A whole city has forgotten itself. One raven still carries the light.</p>
+      <p class="acts">
+        <button type="button" class="btn" data-film>
+          Begin
+        </button>
+      </p>
+    </div>
+  </main>
+  <p class="place" aria-live="polite"></p>
+  <video
+    id="film"
+    src="/video/film.mp4"
+    poster="/video/film.jpg"
+    preload="none"
+    playsinline
+    aria-label="The film before the story"
+  ></video>
+  <p class="caption" aria-live="polite"></p>
+  <button type="button" class="btn roll" data-roll>
+    Play
+  </button>
+  <button type="button" class="leave hear" data-hear></button>
+  <button type="button" class="leave" data-leave>
+    Skip
+  </button>
+  <div class="goal" hidden>
+    <small></small>
+    <p aria-live="polite"></p>
+    <button type="button" data-turn>
+      <kbd>Q</kbd> Turn the world
+    </button>
+  </div>
+  <button type="button" class="act" hidden>
+    <kbd>E</kbd>
+    <span></span>
+  </button>
+  <ul class="keys" aria-label="Keys">
+    <li>
+      <kbd>W</kbd>
+      <kbd>A</kbd>
+      <kbd>S</kbd>
+      <kbd>D</kbd> Walk
+    </li>
+    <li>
+      <kbd>Space</kbd> Fly
+    </li>
+  </ul>
+  <div class="thumbs">
+    <button type="button" data-turn>
+      Turn
+    </button>
+    <button type="button" data-wing>
+      Fly
+    </button>
+  </div>
+  <div class="talk" hidden aria-live="polite">
+    <p data-who></p>
+    <p data-text></p>
+    <div data-picks></div>
+  </div>
+
+  <div class="upright">
+    <p>Turn your phone sideways to play</p>
+    <button type="button" class="btn" data-wide hidden>
+      Turn the picture
+    </button>
+    <button type="button" class="linkish" data-tall>
+      Play upright
+    </button>
+  </div>
+
+  <dialog id="map" aria-labelledby="map-t">
+    <h2 id="map-t">Menu</h2>
+    <ul class="fly" aria-label="Fly to">
+      {places.map(([id, name]) => (
+        <li>
+          <button type="button" data-go={id}>
+            {name}
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p>
+      <button type="button" data-keep>
+        Save
+      </button>
+      <button type="button" data-film hidden>
+        Watch the film
+      </button>
+      <button type="button" class="mine" data-open="card">
+        My card
+      </button>
+      <button type="button" data-skip>
+        Skip the story
+      </button>
+      <button type="button" data-again>
+        Start again
+      </button>
+    </p>
+    <p>
+      <label>
+        Valley time
+        <select data-dress="hour">
+          <option value="">Now</option>
+          <option value="9">Morning</option>
+          <option value="12">Midday</option>
+          <option value="18">Evening</option>
+        </select>
+      </label>
+      <label>
+        Season
+        <select data-dress="season">
+          <option value="">Today’s</option>
+          {["winter", "spring", "summer", "autumn"].map((x) => (
+            <option value={x}>{x[0].toUpperCase() + x.slice(1)}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Festival
+        <select data-dress="festival">
+          <option value="">Today’s, if any</option>
+          {live.festivals.map((f) => (
+            <option value={f.id}>{f.name}</option>
+          ))}
+        </select>
+      </label>
+    </p>
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+  </dialog>
+
+  <dialog id="events" class="calendar" aria-label="What’s on">
+    <Month as="h2" />
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+  </dialog>
+
+  <dialog id="card" aria-labelledby="card-t">
+    <h2 id="card-t">Your contribution</h2>
+    <form data-maker>
+      <div class="preview">
+        <canvas width="320" height="180" role="img" aria-label="Your contribution card"></canvas>
+        <p class="acts">
+          <button class="btn">Save the card</button>
+          <button type="button" class="btn alt" data-chance>
+            Surprise me
+          </button>
+        </p>
+        <p class="small-acts">
+          <button type="button" class="linkish" data-undo disabled>
+            Undo
+          </button>
+          <button type="button" class="linkish" data-fresh>
+            Start over
+          </button>
+        </p>
+      </div>
+      <div class="choices">
+        <div class="tabs" role="tablist" aria-label="Parts of the card">
+          {GROUPS.map(([name]) => (
+            <button type="button" role="tab" aria-selected="false" aria-controls={`card-${name}`}>
+              {name}
+            </button>
+          ))}
+        </div>
+        {GROUPS.map(([name]) => (
+          <div role="tabpanel" id={`card-${name}`} data-group={name} aria-label={name} hidden={name !== "Words"}>
+            {name === "Words" && (
+              <>
+                <label for="handle">Your name</label>
+                <input
+                  id="handle"
+                  maxlength="30"
+                  autocomplete="name"
+                  spellcheck="false"
+                  placeholder="Any name you like"
+                />
+                <label for="card-line">Your words</label>
+                <input id="card-line" maxlength="48" value="brought the city’s memory home" />
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+    </form>
+    <p>That was a story. This part is real.</p>
+    <a class="btn" href={site.joinForm} target="_blank" rel="noopener">
+      Join DevSphere
+    </a>
+    <ul class="logos" aria-label="Supported by">
+      {partners.map((p) => (
+        <li>
+          <img src={p.data.logo} alt={p.data.name} loading="lazy" />
+        </li>
+      ))}
+    </ul>
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+  </dialog>
+  <Club live={live} />
+  <dialog id="circuit" aria-labelledby="circuit-t">
+    <h2 id="circuit-t">Light the lamp</h2>
+    <p data-count role="img"></p>
+    <div class="board">
+      <div data-wires></div>
+      <div data-switches role="group" aria-label="Switches"></div>
+    </div>
+    <output data-says></output>
+    <form method="dialog">
+      <button aria-label="Close">
+        <Icon name="close" />
+      </button>
+    </form>
+  </dialog>
+  <Dialogs live={live} />
+</Base>
+
+<script>
+  import "../scripts/city";
+</script>
+<style is:global>
+  @import "../styles/city.css";
+</style>

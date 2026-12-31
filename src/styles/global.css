@@ -1,0 +1,18 @@
+/* The order matters: later files win. phone.css and halloween.css change what comes before them. */
+@import "./base.css";
+@import "./header.css";
+@import "./scene.css";
+@import "./sections.css";
+@import "./team.css";
+@import "./voices.css";
+@import "./calendar.css";
+@import "./partners.css";
+@import "./arcade.css";
+@import "./faq.css";
+@import "./footer.css";
+@import "./dialogs.css";
+@import "./welcome.css";
+@import "./festivals.css";
+@import "./loader.css";
+@import "./phone.css";
+@import "./halloween.css";

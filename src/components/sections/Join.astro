@@ -1,0 +1,32 @@
+---
+import { settings } from "../../lib/site";
+import StoryDoor from "../StoryDoor.astro";
+const site = await settings();
+---
+
+<section class="stop last" id="join" data-stop>
+  <div class="wrap">
+    <div class="card">
+      <h2>Make your first commit with us</h2>
+      <p>One form, two minutes. No fee and no entrance test.</p>
+      <p class="acts">
+        <a class="btn" href={site.joinForm} target="_blank" rel="noopener">
+          Join DevSphere
+        </a>
+      </p>
+      <p class="small">
+        We never ask for money.{" "}
+        <a class="linkish" href="/safety/scam-warning" data-open="scam-warning">
+          Scam warning
+        </a>
+      </p>
+      <p class="small" data-closed>
+        Do five small quests and story mode opens.{" "}
+        <button type="button" class="linkish" data-quests>
+          See the quests
+        </button>
+      </p>
+      <StoryDoor />
+    </div>
+  </div>
+</section>

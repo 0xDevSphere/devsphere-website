@@ -1,0 +1,46 @@
+---
+import type { Site } from "../../lib/schema";
+import Links from "../Links.astro";
+type Props = { live: Site };
+const { live } = Astro.props;
+const { team } = live;
+const groups = [
+  ["core", "Core team"],
+  ["advisor", "Founders and advisors"],
+] as const;
+---
+
+<section class="team" id="team" data-stop>
+  <div class="wrap">
+    <div class="card house">
+      <h2>The people who run it</h2>
+      {groups.map(([group, label]) => (
+        <Fragment>
+          <h3>{label}</h3>
+          <ul>
+            {team
+              .filter((m) => m.group === group)
+              .map((m) => (
+                <li class="person">
+                  {m.photo ? (
+                    <img src={m.photo} alt="" width="72" height="72" loading="lazy" />
+                  ) : (
+                    <span class="nophoto" aria-hidden="true">
+                      {m.name[0]}
+                    </span>
+                  )}
+                  <h4>
+                    <button type="button" data-open={`who-${m.id}`}>
+                      {m.name}
+                    </button>
+                  </h4>
+                  <p class="role">{m.role}</p>
+                  <Links person={m} />
+                </li>
+              ))}
+          </ul>
+        </Fragment>
+      ))}
+    </div>
+  </div>
+</section>
